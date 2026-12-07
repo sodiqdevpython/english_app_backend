@@ -98,6 +98,35 @@ services:
     mem_limit: 512m
     networks: [internal]
 
+  # B rejim: jonli qo'ng'iroq agenti (LiveKit Agents worker: Silero VAD -> STT (noutbuk/Groq) -> Claude -> Kokoro TTS).
+  # LiveKit'ga ichki tarmoq orqali ulanadi (LIVEKIT_INTERNAL_URL=ws://livekit:7880). Tashqariga port ochmaydi.
+  live_agent:
+    <<: *app
+    command: ["sh", "/app/deploy/entrypoint.sh", "live_agent"]
+    environment:
+      LIVE_TTS_THREADS: "2"
+      OMP_NUM_THREADS: "2"
+      LIVE_AGENT_HTTP_PORT: "8081"
+      MALLOC_ARENA_MAX: "2"  # ko'p oqimli jarayonda glibc xotirasi shishib ketmasin
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_healthy  # migratsiyalar web'da bajariladi
+      livekit:
+        condition: service_started
+    mem_limit: 2g
+    cpus: 2
+    stop_grace_period: 40s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8081/',timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 300s
+
   # Har kecha 02:30 da bazaning zaxira nusxasi (oxirgi 14 kun saqlanadi)
   backup:
     image: postgres:17-alpine

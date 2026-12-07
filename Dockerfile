@@ -14,8 +14,12 @@ RUN apt-get update \
 WORKDIR /app
 
 COPY requirements.txt requirements-ml.txt ./
+# torch faqat CPU varianti; keyingi paketlar (kokoro, misaki) uni CUDA'li torch bilan almashtirmasligi uchun
+# o'rnatilgan versiya constraint sifatida qotiriladi.
 RUN pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.4,<3" \
-    && pip install -r requirements.txt -r requirements-ml.txt
+    && pip freeze | grep -i "^torch==" > /tmp/torch-cpu.txt \
+    && pip install -r requirements.txt -r requirements-ml.txt -c /tmp/torch-cpu.txt \
+    && python -c "import torch; assert not torch.version.cuda, torch.version.cuda"
 
 COPY . .
 

@@ -17,7 +17,9 @@ Xato javoblari doim bir xil ko'rinishda:
 | `ai_unavailable` | 503 | AI vaqtincha ishlamayapti |
 | `not_authenticated` / `permission_denied` | 401 / 403 | ruxsat yo'q |
 | `conversation_closed` | 409 | suhbat allaqachon tugagan |
-| `live_unavailable` | 503 | B rejim hali sozlanmagan |
+| `live_unavailable` | 503 | B rejim sozlanmagan yoki admin'da o'chirilgan |
+| `live_not_allowed` | 403 | B rejim faqat premium foydalanuvchilar uchun |
+| `live_wrong_mode` | 400 | jonli token A rejimdagi suhbatga so'raldi |
 | `not_found` | 404 | topilmadi |
 | `validation_error` | 400 | noto'g'ri ma'lumot |
 
@@ -99,6 +101,54 @@ Xato javoblari doim bir xil ko'rinishda:
 `POST /speaking/devices/` `{"token": "<FCM token>", "platform": "android"|"ios"}` → 201.
 Hisobot tayyor bo'lganda FCM data: `{"type": "report_ready", "conversation_id": "12"}`.
 
-## B rejim
+## B rejim — jonli qo'ng'iroq (LiveKit)
 
-`POST /speaking/live-token/` `{"conversation_id": 12}` → `{"url": "wss://...", "token": "...", "room": "conv-12"}` yoki 503 `live_unavailable`.
+Tugma yo'q: o'quvchi erkin gapiradi, AI gapirayotganda uni bo'lishi mumkin. Ovoz LiveKit orqali oqadi, AI javobini
+serverda Kokoro o'qiydi. Barcha gaplar (o'quvchi audiosi bilan) A rejimdagi kabi `turns` sifatida saqlanadi va
+hisobot xuddi A rejimdagidek ishlaydi. Premium funksiya: `premium` guruhidagi foydalanuvchilar va xodimlar
+(admin'da `live_premium_only` o'chirilsa — hamma).
+
+**Oqim:**
+
+1. `POST /speaking/conversations/` `{"topic_id": 1, "mode": "B"}` → 201 (javob A rejimdagidek, `"mode": "B"`,
+   `turns[0]` — AI'ning birinchi gapi). Xatolar: 403 `live_not_allowed`, 503 `live_unavailable`, 429 `daily_limit_reached`.
+2. `POST /speaking/live-token/` `{"conversation_id": 12}` → 200
+
+   ```json
+   {"url": "wss://oydinov.uz", "token": "<JWT, 15 daqiqa>", "room": "conv-12",
+    "agent_name": "lingvo-tutor", "max_seconds": 840}
+   ```
+
+   `max_seconds` — shu qo'ng'iroqda qolgan vaqt: min(kunlik limitdan qolgan, bitta qo'ng'iroq chegarasi
+   `live_max_call_minutes` − shu suhbatda o'tgan vaqt). Token ichida agent dispatch bor — xonaga kirilganda agent
+   o'zi qo'shiladi. Faqat suhbat egasi, faqat B rejim, faqat `active` holatda. Xatolar: 404 `not_found`,
+   400 `live_wrong_mode`, 409 `conversation_closed`, 403 `live_not_allowed`, 503 `live_unavailable`,
+   429 `daily_limit_reached`.
+3. Ilova `url` + `token` bilan xonaga ulanadi, mikrofon trekini e'lon qiladi va agentning audio trekini o'ynaydi.
+   AI birinchi bo'lib mavzuning `opening_line` gapini aytadi.
+4. Tugatish: ilova `{"type": "end"}` yuboradi → agent `ended` (reason `client`) va hammasi saqlangach `saved`
+   yuboradi → ilova xonadan chiqadi va `POST /speaking/conversations/{id}/finish/` chaqiradi (hisobot A rejimdagidek).
+   `saved` kelmasa ham 10 soniyadan keyin `finish` chaqirish mumkin. Agent o'zi tugatganda ham (`daily_limit`, `idle`,
+   `error`) ilova `saved`ni kutib, keyin `finish` chaqiradi.
+
+**Xona ichidagi xabarlar** — LiveKit data packet, `reliable`, `topic = "lingvo"`, UTF-8 JSON:
+
+| Kimdan | Xabar | Qachon |
+| --- | --- | --- |
+| agent | `{"type":"state","state":"connecting\|listening\|thinking\|speaking"}` | holat o'zgarganda |
+| agent | `{"type":"transcript","role":"user","turn":3,"text":"...","final":true}` | o'quvchi gapi tanilgach |
+| agent | `{"type":"transcript","role":"ai","turn":4,"text":"...","final":true}` | AI gapira boshlaganda |
+| agent | `{"type":"limit","remaining_seconds":60}` | 60 soniya qolganda (bir marta) |
+| agent | `{"type":"ended","reason":"daily_limit\|idle\|error\|client"}` | qo'ng'iroq tugaganda |
+| agent | `{"type":"saved"}` | `ended`dan keyin, hamma gaplar bazaga yozilgach; so'ng agent chiqadi |
+| ilova | `{"type":"end"}` | o'quvchi "Tugatish"ni bosganda |
+
+- `turn` — `turns[].order` bilan bir xil raqam (AI'ning birinchi gapi `turn: 0`). O'quvchi AI'ni bo'lsa, o'sha `turn`
+  raqami bilan qisqartirilgan (aslida aytilgan) matn yana keladi — ilova matnni shu raqam bo'yicha almashtiradi.
+- `ended.reason`: `client` — ilova tugatdi yoki uzildi; `daily_limit` — kunlik limit yoki bitta qo'ng'iroq chegarasi
+  tugadi; `idle` — o'quvchi `live_idle_seconds` (standart 90 s) davomida gapirmadi; `error` — STT/AI qayta-qayta ishlamadi.
+- Noma'lum `type` li xabarlarni e'tiborsiz qoldiring (kelajakda yangilari qo'shilishi mumkin). Agent LiveKit'ning
+  o'z `lk.transcription` matn oqimini ham yuboradi — uni ishlatish shart emas.
+- Kunlik limitga B rejimda qo'ng'iroq davomiyligi (devor soati) hisoblanadi, A rejimda — o'quvchi gapirgan vaqt;
+  ikkalasi bitta kunlik limitni bo'lishadi.
+- `POST /speaking/conversations/{id}/turns/` B rejim suhbati uchun 400 qaytaradi (gaplar faqat LiveKit orqali).

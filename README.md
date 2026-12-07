@@ -13,6 +13,7 @@ Ingliz tilini o'rganuvchilar uchun AI bilan ovozli suhbat moduli backendi. To'li
 | STT (zaxira) | Groq Whisper (`whisper-large-v3-turbo` / `whisper-large-v3`) | bulut |
 | AI suhbatdosh va hisobot | Claude Haiku 5.5 (`claude-haiku-5-5`, effort `medium`, prompt caching) | bulut |
 | Talaffuz | wav2vec2 fonema modeli + espeak-ng | VPS, `analysis` konteyneri (CPU) |
+| B rejim (jonli qo'ng'iroq) | LiveKit server + LiveKit Agents (Silero VAD, Kokoro TTS) | VPS, `livekit` va `live_agent` konteynerlari (CPU) |
 
 ```
 speaking/
@@ -23,6 +24,9 @@ speaking/
   services/stt/          laptop.py, groq.py, router.py (noutbuk -> Groq zaxira, 30 s "o'chiq" belgisi)
   services/llm/claude.py suhbat javobi va hisobot tahlili (structured output)
   services/analysis/     fluency.py, pronunciation.py, report.py
+  services/live.py       B rejim: premium tekshiruvi, limit, LiveKit token (agent dispatch bilan)
+  live/                  B rejim agenti: agent.py (worker), call.py (qo'ng'iroq), stt.py, llm.py, tts.py (Kokoro),
+                         persistence.py (Turn'larni saqlash), protocol.py (ilova bilan data xabarlar)
 learning/                profil, kunlik faollik/streak, /home, kurslar, darslar (YouTube), topshiriqlar, natijalar (docs/API_learning.md)
 vocab/                   lug'at: qidiruv, AI bilan so'z yaratish (Claude + SVG rasm), FSRS (2 trek), takrorlash sessiyalari, hikoya (docs/API_vocab.md)
 shadowing/               shadowing videolari va segmentlari (YouTube subtitrlari / STT importi), sessiyalar (docs/API_shadowing.md)
@@ -88,4 +92,21 @@ python manage.py test speaking
 
 * **Telegram ogohlantirishlari** (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`): noutbuk 1 soatdan ko'p o'chiq bo'lsa, Groq ketma-ket 5 marta xato qaytarsa, kunlik xarajat chegaradan oshsa yoki hisobotlar tiqilib qolsa xabar yuboriladi.
 * **Bildirishnomalar** (`FCM_CREDENTIALS_FILE`): Firebase service account JSON fayli. Hisobot tayyor bo'lganda yuboriladi.
-* **B rejim** (`LIVEKIT_*`): sozlanmaguncha `live-token` endpointi `live_unavailable` qaytaradi.
+* **B rejim** (`LIVEKIT_*`): sozlanmaguncha B suhbat yaratish va `live-token` `live_unavailable` qaytaradi.
+
+## B rejim — jonli qo'ng'iroq (ishlatish)
+
+Quvur: ilova mikrofoni → LiveKit → `live_agent` (Silero VAD: navbat va AI'ni bo'lish → STT: noutbuk/Groq →
+Claude, A rejimdagi prompt → Kokoro TTS, CPU) → ilova. Har bir gap `Turn` bo'lib saqlanadi (o'quvchi audiosi
+OGG/Opus), hisobot A rejimdagidek. Xabarlar protokoli: [docs/API.md](docs/API.md#b-rejim--jonli-qongiroq-livekit).
+
+* `.env`: `LIVEKIT_URL=wss://oydinov.uz` (ilovaga), `LIVEKIT_INTERNAL_URL=ws://livekit:7880` (agentga),
+  `LIVEKIT_API_KEY`/`LIVEKIT_API_SECRET` (`LIVEKIT_KEYS` dagi juftlik bilan bir xil), ixtiyoriy `LIVE_MAX_CONCURRENT_CALLS` (standart 3).
+* Ishga tushirish: `docker compose up -d --build web live_agent` → `docker compose logs -f live_agent`
+  (`registered worker` chiqishi kerak). Birinchi ishga tushishda Kokoro modeli (~350 MB) `models` volume'ga yuklanadi.
+* Admin → AI sozlamalari → "Jonli rejim (B)": yoqish/o'chirish, faqat premium, Kokoro ovozi (`af_heart` — en-US,
+  `bf_emma` — en-GB), tezlik, bitta qo'ng'iroq chegarasi, jimlik chegarasi, "avval Groq STT" (kechikishni ~2 s kamaytiradi, pullik).
+* Premium foydalanuvchi: admin → Users → foydalanuvchini `premium` guruhiga qo'shing (xodimlar avtomatik premium).
+* Kunlik limit A va B rejimlar uchun umumiy: B rejimda qo'ng'iroq davomiyligi hisoblanadi.
+* Resurslar: `live_agent` 2 CPU / 2 GB; Kokoro CPU'da gaplarni navbat bilan sintez qiladi, shuning uchun bir vaqtda 2–3 qo'ng'iroq tavsiya etiladi.
+* Lokal sinov: `livekit-server --dev` + `LIVEKIT_URL=ws://127.0.0.1:7880 LIVEKIT_API_KEY=devkey LIVEKIT_API_SECRET=secret python -m speaking.live.agent start`.

@@ -173,11 +173,15 @@ class ApiFlowTests(TestCase):
         self.assertEqual(resp.status_code, 401)
         self.assertEqual(resp.json()["code"], "not_authenticated")
 
-    def test_live_token_unconfigured(self):
-        cid = self.start()
-        resp = self.client.post("/api/v1/speaking/live-token/", {"conversation_id": cid}, format="json")
+    def test_live_unconfigured(self):
+        resp = self.client.post("/api/v1/speaking/conversations/", {"topic_id": self.topic.id, "mode": "B"},
+                                format="json")
         self.assertEqual(resp.status_code, 503)
         self.assertEqual(resp.json()["code"], "live_unavailable")
+        cid = self.start()  # A rejim suhbatiga jonli token berilmaydi
+        resp = self.client.post("/api/v1/speaking/live-token/", {"conversation_id": cid}, format="json")
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp.json()["code"], "live_wrong_mode")
 
 
 @override_settings(MEDIA_ROOT=MEDIA)

@@ -1,6 +1,6 @@
 # Talaffuz tahlili (wav2vec2 fonema modeli + espeak-ng). Faqat "analysis" ishchisida kerak.
 # torch CPU versiyasi Dockerfile'da alohida o'rnatiladi (--index-url https://download.pytorch.org/whl/cpu).
 transformers>=4.48
-phonemizer>=3.3
+phonemizer-fork>=3.3.2  # = phonemizer 3.3 API (misaki[en] ham shuni talab qiladi)
 soundfile>=0.12
 numpy>=1.26

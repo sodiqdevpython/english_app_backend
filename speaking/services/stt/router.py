@@ -88,9 +88,18 @@ def _call(provider, audio_path, mode, cfg):
         raise STTError(f"{provider.name}: {exc.__class__.__name__}: {exc}") from exc
 
 
-def transcribe(audio_path: str, mode: str = "chat", *, conversation=None, user=None) -> STTResult:
+def transcribe(audio_path: str, mode: str = "chat", *, conversation=None, user=None,
+               prefer_cloud: bool = False) -> STTResult:
+    """prefer_cloud=True (jonli rejim sozlamasi): avval Groq, u ishlamasa noutbuk."""
     cfg = AISettings.load()
     purpose = mode
+    if prefer_cloud:
+        try:
+            return _transcribe_fallbacks(audio_path, mode, cfg, conversation, user)
+        except errors.STTUnavailable:
+            if not laptop_available(cfg):
+                raise
+            logger.warning("Groq ishlamadi, noutbukka o'tilmoqda")
     if laptop_available(cfg):
         try:
             result = _call(LAPTOP, audio_path, mode, cfg)
@@ -101,7 +110,15 @@ def transcribe(audio_path: str, mode: str = "chat", *, conversation=None, user=N
             mark_laptop_failed(cfg, str(exc))
             costs.log_stt(provider="laptop", purpose=purpose, success=False, error=str(exc),
                           conversation=conversation, user=user)
+            if prefer_cloud:
+                raise errors.STTUnavailable() from exc
+    if prefer_cloud:
+        raise errors.STTUnavailable()
+    return _transcribe_fallbacks(audio_path, mode, cfg, conversation, user)
 
+
+def _transcribe_fallbacks(audio_path, mode, cfg, conversation, user) -> STTResult:
+    purpose = mode
     last_error = None
     for provider in FALLBACK_PROVIDERS:
         for attempt in range(GROQ_RETRIES):

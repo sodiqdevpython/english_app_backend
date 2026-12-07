@@ -1,0 +1,101 @@
+"""LLM adapteri: AgentSession'ning suhbat tarixini (ChatContext) A rejimdagi Turn ko'rinishiga aylantirib,
+mavjud `ClaudeLLM.chat_reply` mantiqini (AISettings'dagi system prompt, mavzu bloki, keshlash, xarajat jurnali)
+chaqiradi. Javob matni bitta bo'lak bo'lib qaytadi; TTS uni gaplarga bo'lib, birinchi gapni darhol o'qiydi.
+"""
+import logging
+import re
+from collections.abc import Awaitable, Callable
+from types import SimpleNamespace
+from typing import Any
+
+from livekit.agents import Agent, llm, utils
+from livekit.agents.types import DEFAULT_API_CONNECT_OPTIONS, NOT_GIVEN, APIConnectOptions, FlushSentinel, NotGivenOr
+
+logger = logging.getLogger(__name__)
+
+ReplyFn = Callable[[list], Awaitable[str]]
+
+
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+_CLAUSE_BREAK = re.compile(r"(?<=[,;:])\s+|\s+(?=—)")
+
+
+def split_for_tts(text: str, long_first_words: int = 7, min_words: int = 3) -> list[str]:
+    """Javobni TTS bo'laklariga ajratadi: har bir gap alohida, birinchi gap uzun bo'lsa vergulda bo'linadi —
+    shunda birinchi ovoz tezroq boshlanadi, qolganlari u o'ynalayotganda tayyorlanadi."""
+    text = re.sub(r"\s+", " ", text or "").strip()
+    if not text:
+        return []
+    sentences = [s for s in _SENTENCE_END.split(text) if s.strip()]
+    first = sentences[0]
+    words = first.split()
+    pieces = [first]
+    if len(words) > long_first_words:
+        for match in _CLAUSE_BREAK.finditer(first):
+            head, tail = first[:match.start()].strip(), first[match.end():].strip()
+            if len(head.split()) >= min_words and len(tail.split()) >= min_words:
+                pieces = [head, tail]
+                break
+    return pieces + sentences[1:]
+
+
+def turns_from_chat_ctx(chat_ctx: llm.ChatContext) -> list[SimpleNamespace]:
+    """ChatContext -> [SimpleNamespace(role="ai"|"user", text=...)] (build_chat_messages uchun)."""
+    turns = []
+    for item in chat_ctx.items:
+        if getattr(item, "type", None) != "message" or item.role not in ("user", "assistant"):
+            continue
+        text = (item.text_content or "").strip()
+        if not text:
+            continue
+        turns.append(SimpleNamespace(role="ai" if item.role == "assistant" else "user", text=text))
+    return turns
+
+
+class TutorLLM(llm.LLM):
+    def __init__(self, reply_fn: ReplyFn, model: str = "claude"):
+        super().__init__()
+        self._reply_fn = reply_fn
+        self._model = model
+
+    @property
+    def model(self) -> str:
+        return self._model
+
+    @property
+    def provider(self) -> str:
+        return "anthropic"
+
+    def chat(self, *, chat_ctx: llm.ChatContext, tools: list | None = None,
+             conn_options: APIConnectOptions = DEFAULT_API_CONNECT_OPTIONS,
+             parallel_tool_calls: NotGivenOr[bool] = NOT_GIVEN, tool_choice: NotGivenOr[Any] = NOT_GIVEN,
+             extra_kwargs: NotGivenOr[dict[str, Any]] = NOT_GIVEN) -> "TutorLLMStream":
+        return TutorLLMStream(self, chat_ctx=chat_ctx, tools=tools or [], conn_options=conn_options)
+
+
+class TutorLLMStream(llm.LLMStream):
+    async def _run(self) -> None:
+        text = await self._llm._reply_fn(turns_from_chat_ctx(self._chat_ctx))
+        if text:
+            self._event_ch.send_nowait(
+                llm.ChatChunk(id=utils.shortuuid(), delta=llm.ChoiceDelta(role="assistant", content=text))
+            )
+
+
+class TutorAgent(Agent):
+    """LLM javobini TTS bo'laklariga bo'lib beradi (FlushSentinel — har bo'lak alohida sintez qilinadi,
+    keyingisi oldingisi o'ynalayotganda tayyorlanadi)."""
+
+    async def llm_node(self, chat_ctx, tools, model_settings):
+        async for chunk in Agent.default.llm_node(self, chat_ctx, tools, model_settings):
+            if isinstance(chunk, str):
+                text = chunk
+            elif isinstance(chunk, llm.ChatChunk) and chunk.delta and chunk.delta.content:
+                text = chunk.delta.content
+            else:
+                continue
+            pieces = split_for_tts(text)
+            for i, piece in enumerate(pieces):
+                if i:
+                    yield FlushSentinel()
+                yield piece if i == len(pieces) - 1 else piece + " "

@@ -2,12 +2,10 @@ import logging
 import mimetypes
 import os
 import tempfile
-from datetime import datetime, time
-
 from django.conf import settings
 from django.core.files import File
 from django.db import transaction
-from django.db.models import Max, Sum
+from django.db.models import Max
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -32,6 +30,7 @@ from .serializers import (
 from .services import live
 from .services.llm.claude import get_llm
 from .services.stt import router as stt_router
+from .services.usage import used_seconds_today
 
 logger = logging.getLogger(__name__)
 MIN_AUDIO_SECONDS = 0.5
@@ -48,17 +47,6 @@ def audio_duration(path):
     except Exception:
         logger.debug("mutagen davomiylikni aniqlay olmadi: %s", path)
     return None
-
-
-def used_seconds_today(user):
-    tz = timezone.get_current_timezone()
-    start = timezone.make_aware(datetime.combine(timezone.localdate(), time.min), tz)
-    return (
-        Turn.objects.filter(conversation__user=user, role=Turn.Role.USER, created_at__gte=start).aggregate(
-            s=Sum("audio_seconds")
-        )["s"]
-        or 0.0
-    )
 
 
 class TopicListView(generics.ListAPIView):
@@ -83,10 +71,10 @@ class ConversationListCreateView(APIView):
 
         serializer = ConversationCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        if serializer.validated_data["mode"] == Conversation.Mode.B and not live.is_configured():
-            raise errors.LiveUnavailable()
-        topic = Topic.objects.get(pk=serializer.validated_data["topic_id"])
         cfg = AISettings.load()
+        if serializer.validated_data["mode"] == Conversation.Mode.B:
+            live.ensure_allowed(request.user, cfg)
+        topic = Topic.objects.get(pk=serializer.validated_data["topic_id"])
         if used_seconds_today(request.user) >= cfg.daily_limit_minutes * 60:
             raise errors.DailyLimitReached(cfg.daily_limit_minutes)
         with transaction.atomic():
@@ -124,6 +112,8 @@ class TurnCreateView(APIView):
                                          user=request.user)
         if conversation.status != Conversation.Status.ACTIVE:
             raise errors.ConversationClosed()
+        if conversation.mode == Conversation.Mode.B:
+            raise errors.AppError("Jonli (B) suhbatga gaplar LiveKit orqali yuboriladi.")
         upload = request.FILES.get("audio")
         if upload is None or upload.size == 0:
             raise errors.AudioTooShort()
@@ -255,7 +245,16 @@ class LiveTokenView(APIView):
         serializer.is_valid(raise_exception=True)
         conversation = get_object_or_404(Conversation, pk=serializer.validated_data["conversation_id"],
                                          user=request.user)
-        return Response(live.create_token(request.user, conversation))
+        if conversation.mode != Conversation.Mode.B:
+            raise errors.LiveWrongMode()
+        if conversation.status != Conversation.Status.ACTIVE:
+            raise errors.ConversationClosed()
+        cfg = AISettings.load()
+        live.ensure_allowed(request.user, cfg)
+        max_seconds = live.remaining_seconds(request.user, cfg, conversation)
+        if max_seconds <= 0:
+            raise errors.DailyLimitReached(cfg.daily_limit_minutes)
+        return Response(live.create_token(request.user, conversation, max_seconds))
 
 
 # Hammaga ochiq kontent papkalari (mavzu, kurs, dars, lug'at, shadowing rasmlari)

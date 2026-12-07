@@ -21,6 +21,10 @@ case "$1" in
   analysis)
     exec celery -A config worker -Q analysis -n analysis@%h --concurrency 1 --max-tasks-per-child 50 --loglevel INFO
     ;;
+  live_agent)
+    # B rejim: LiveKit agent ishchisi (Kokoro/Silero modellari /models'ga keshlanadi, birinchi ishga tushishda yuklanadi)
+    exec python -m speaking.live.agent start
+    ;;
   beat)
     exec celery -A config beat --loglevel INFO --schedule /tmp/celerybeat-schedule
     ;;

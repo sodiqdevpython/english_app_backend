@@ -41,6 +41,9 @@ class AISettingsAdmin(admin.ModelAdmin):
         ("Promptlar", {"fields": ["chat_system_prompt", "report_system_prompt"]}),
         ("Limitlar", {"fields": ["max_utterance_seconds", "daily_limit_minutes", "audio_retention_days",
                                  "daily_cost_alert_usd"]}),
+        ("Jonli rejim (B) — LiveKit + Kokoro", {"fields": ["live_enabled", "live_premium_only", "live_tts_voice",
+                                                         "live_tts_speed", "live_stt_cloud_first", "live_max_call_minutes",
+                                                         "live_idle_seconds"]}),
         (None, {"fields": ["updated_at"]}),
     ]
 
@@ -108,7 +111,7 @@ class ConversationAdmin(admin.ModelAdmin):
     list_filter = ["status", "mode", "topic", ("started_at", admin.DateFieldListFilter)]
     search_fields = ["user__username", "topic__title_en"]
     readonly_fields = ["user", "topic", "mode", "status", "started_at", "ended_at", "total_audio_seconds",
-                       "focus_notes", "error_message", "latency_summary"]
+                       "live_seconds", "focus_notes", "error_message", "latency_summary"]
     inlines = [TurnInline]
     actions = [regenerate_reports]
     date_hierarchy = "started_at"

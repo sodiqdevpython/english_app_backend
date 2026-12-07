@@ -60,6 +60,18 @@ class LiveUnavailable(AppError):
     message = "Jonli suhbat rejimi hali ishga tushirilmagan."
 
 
+class LiveNotAllowed(AppError):
+    code = "live_not_allowed"
+    status_code = status.HTTP_403_FORBIDDEN
+    message = "Jonli suhbat rejimi faqat premium foydalanuvchilar uchun."
+
+
+class LiveWrongMode(AppError):
+    code = "live_wrong_mode"
+    status_code = status.HTTP_400_BAD_REQUEST
+    message = "Bu suhbat jonli (B) rejimda emas."
+
+
 _DEFAULT_MESSAGES = {
     exceptions.NotAuthenticated: ("not_authenticated", "Iltimos, avval tizimga kiring."),
     exceptions.AuthenticationFailed: ("not_authenticated", "Kirish ma'lumotlari noto'g'ri yoki muddati o'tgan."),

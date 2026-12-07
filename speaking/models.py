@@ -75,6 +75,28 @@ class AISettings(models.Model):
         "Kunlik xarajat ogohlantirish chegarasi ($)", max_digits=8, decimal_places=2, default=Decimal("5.00")
     )
 
+    # B rejim — jonli qo'ng'iroq (LiveKit + Kokoro)
+    live_enabled = models.BooleanField("Jonli rejim (B) yoqilgan", default=True)
+    live_premium_only = models.BooleanField(
+        "Faqat premium uchun", default=True,
+        help_text="Premium = \"premium\" guruhidagi foydalanuvchilar va xodimlar (staff).",
+    )
+    live_tts_voice = models.CharField(
+        "Kokoro ovozi", max_length=32, default="af_heart",
+        help_text="a… — Amerika (af_heart, af_bella, am_michael), b… — Britaniya (bf_emma, bm_george).",
+    )
+    live_tts_speed = models.FloatField("Ovoz tezligi", default=0.95, help_text="1.0 — oddiy; 0.9 — sekinroq.")
+    live_max_call_minutes = models.PositiveSmallIntegerField("Bitta qo'ng'iroq maksimal uzunligi (daqiqa)",
+                                                             default=15)
+    live_stt_cloud_first = models.BooleanField(
+        "Jonli rejimda avval Groq STT", default=False,
+        help_text="Yoqilsa, jonli qo'ng'iroqda gaplar avval Groq'ga yuboriladi (~1 s, pullik), noutbuk zaxira bo'ladi. "
+                  "O'chiq bo'lsa A rejimdagidek: avval noutbuk (~3 s), keyin Groq.",
+    )
+    live_idle_seconds = models.PositiveSmallIntegerField(
+        "Jimlik chegarasi (s)", default=90, help_text="O'quvchi shuncha vaqt gapirmasa, qo'ng'iroq tugatiladi."
+    )
+
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -112,6 +134,9 @@ class Conversation(models.Model):
     started_at = models.DateTimeField("Boshlangan", default=timezone.now)
     ended_at = models.DateTimeField("Tugagan", null=True, blank=True)
     total_audio_seconds = models.FloatField("Umumiy audio (s)", default=0)
+    live_seconds = models.FloatField(
+        "Jonli qo'ng'iroq vaqti (s)", default=0, help_text="B rejim: kunlik limitga shu vaqt hisoblanadi."
+    )
     focus_notes = models.TextField(
         "O'quvchining takrorlanuvchi xatolari", blank=True, help_text="Suhbat boshida oldingi hisobotlardan olinadi."
     )

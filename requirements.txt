@@ -14,6 +14,15 @@ pydantic>=2.10
 mutagen>=1.47
 firebase-admin>=6.6
 livekit-api>=1.0
+# B rejim — jonli qo'ng'iroq agenti (live_agent): LiveKit Agents + Silero VAD + Kokoro TTS (CPU).
+# torch (CPU) Dockerfile'da alohida o'rnatiladi; kokoro uni qayta o'rnatmasligi uchun versiya cheklanadi.
+livekit-agents==1.9.1
+livekit-plugins-silero==1.9.1
+livekit==1.2.1
+kokoro==0.9.4
+misaki[en]==0.9.4
+soundfile==0.14.0
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
 # shadowing: segment import (YouTube subtitrlari; zaxira — yt-dlp audio + STT). yt-dlp tez-tez yangilanadi.
 youtube-transcript-api==1.2.6
 yt-dlp>=2026.12.6
