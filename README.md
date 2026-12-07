@@ -23,8 +23,14 @@ speaking/
   services/stt/          laptop.py, groq.py, router.py (noutbuk -> Groq zaxira, 30 s "o'chiq" belgisi)
   services/llm/claude.py suhbat javobi va hisobot tahlili (structured output)
   services/analysis/     fluency.py, pronunciation.py, report.py
+learning/                profil, kunlik faollik/streak, /home, kurslar, darslar (YouTube), topshiriqlar, natijalar (docs/API_learning.md)
+vocab/                   lug'at: qidiruv, AI bilan so'z yaratish (Claude + SVG rasm), FSRS (2 trek), takrorlash sessiyalari, hikoya (docs/API_vocab.md)
+shadowing/               shadowing videolari va segmentlari (YouTube subtitrlari / STT importi), sessiyalar (docs/API_shadowing.md)
 stt_worker/              noutbukdagi Whisper servisi (FastAPI) + start.ps1 (jprq tunneli bilan)
 ```
+
+Seed buyruqlari (`web` ishga tushganda avtomatik, idempotent, tarmoqsiz): `seed_topics`, `seed_learning`, `seed_shadowing`, `seed_vocab`.
+Kontent yaratish (lokal, Claude bilan): `generate_lesson_content --course <slug>`, `import_segments <video_id>`; natijani `export_lesson_content` / `export_shadowing_seed` bilan seed fayliga yozing.
 
 ## STT qanday tanlanadi
 
@@ -62,7 +68,8 @@ docker compose up -d --build
 docker compose exec web python manage.py createsuperuser
 ```
 
-* API: `http://<server>:8100/api/v1/`, admin: `http://<server>:8100/admin/`
+* API: `https://oydinov.uz/api/v1/`, admin: `https://oydinov.uz/admin/` (zaxira: `http://<server>:8100/...`)
+* HTTPS: akm loyihasining Caddy'si (80/443) `/opt/akm/deploy/Caddyfile` oxiridagi alohida `oydinov.uz` bloki orqali `172.18.0.1:8100` ga proksi qiladi (zaxira nusxa `/root/Caddyfile.akm.bak-*`). O'zgartirgandan keyin: `docker exec akm-caddy-1 caddy reload --config /etc/caddy/Caddyfile`.
 * Yangilash: `git pull && docker compose up -d --build`
 * Loglar: `docker compose logs -f web analysis`
 * Zaxira nusxalar: `backups` volume (`docker compose exec backup ls /backups`)
