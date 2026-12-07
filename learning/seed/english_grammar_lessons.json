@@ -1,0 +1,1124 @@
+{
+ "version": 1,
+ "course": "english-grammar",
+ "lessons": [
+  {
+   "number": 1,
+   "title": "Parts of Speech",
+   "description_uz": "So‘z turkumlari — ot, fe’l, sifat, ravish, olmosh, predlog, bog‘lovchi va artikl — bilan tanishasiz va ularni gapda to‘g‘ri ishlatishni o‘rganasiz. Videodan so‘ng uchta topshiriqni bajaring.",
+   "review_tip_uz": "Ot — kishi yoki narsa, fe’l — ish-harakat, sifat — ot oldidan keladi. Aziz is a good student.",
+   "notes": {
+    "rules": [
+     {
+      "label": "Ot (noun)",
+      "rule_uz": "kishi, narsa, joy nomi: Tashkent, book",
+      "accent": "kishi, narsa, joy nomi",
+      "example": {
+       "text": "Aziz reads a book.",
+       "bold": [
+        "book"
+       ]
+      }
+     },
+     {
+      "label": "Fe’l (verb)",
+      "rule_uz": "ish-harakat yoki holat: read, go, be",
+      "accent": "ish-harakat yoki holat",
+      "example": {
+       "text": "Malika writes letters.",
+       "bold": [
+        "writes"
+       ]
+      }
+     },
+     {
+      "label": "Sifat (adjective)",
+      "rule_uz": "ot oldidan keladi: a big house",
+      "accent": "ot oldidan keladi",
+      "example": {
+       "text": "It is a big house.",
+       "bold": [
+        "big"
+       ]
+      }
+     }
+    ],
+    "examples": [
+     {
+      "text": "The children were exhausted after the trip.",
+      "tokens": [
+       {
+        "start": 18,
+        "end": 27,
+        "text": "exhausted",
+        "sense_id": null
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "order": 1,
+     "type": "fill_gaps",
+     "title": "Fill in the Gaps",
+     "subtitle_uz": "Bo‘sh joyni to‘ldirish",
+     "required": true,
+     "questions": [
+      {
+       "hint_uz": "“student” — ot. Otni ta’riflaydigan so‘z qaysi turkum?",
+       "correct_feedback_uz": "Ot oldidagi “good” — sifat, u otning sifatini bildiradi.",
+       "full_sentence": "Aziz is a good student from Samarkand.",
+       "wrong_feedback_uz": "Ot oldida keladigan so‘z qanday turkum? Ravish emas, sifatni o‘ylang.",
+       "reveal_title_uz": "To‘g‘ri javob: good",
+       "reveal_explanation_uz": "a good student: sifat ot oldiga keladi va “student” haqida ma’lumot beradi.",
+       "topic_tag": "Sifat (adjective)",
+       "before": "Aziz is a ",
+       "after": " student from Samarkand.",
+       "accepted_answers": [
+        "good"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "good"
+       ]
+      },
+      {
+       "hint_uz": "“to” dan keyin qaysi shakl keladi? Ish-harakatni bildiruvchi so‘zni toping.",
+       "correct_feedback_uz": "“to” dan keyin fe’lning asosiy shakli keladi: to read.",
+       "full_sentence": "Tom likes to read books in the evening.",
+       "wrong_feedback_uz": "Bu so‘z ish-harakatni bildirishi kerak. “to” dan keyin fe’l qanday shaklda turadi?",
+       "reveal_title_uz": "To‘g‘ri javob: read",
+       "reveal_explanation_uz": "to read: “to” dan keyin fe’lning asosiy shakli keladi. “read” — ish-harakat bildiruvchi fe’l.",
+       "topic_tag": "Fe’l (verb)",
+       "before": "Tom likes to ",
+       "after": " (read) books in the evening.",
+       "accepted_answers": [
+        "read"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "read"
+       ]
+      },
+      {
+       "hint_uz": "Holat yoki his-tuyg‘uni bildiradigan so‘z. Qaysi turkum?",
+       "correct_feedback_uz": "“is” dan keyin sifat keladi: happy — sifat.",
+       "full_sentence": "Malika is happy today.",
+       "wrong_feedback_uz": "“is” dan keyin ot yoki fe’l emas, holatni ifodalovchi so‘z keladi.",
+       "reveal_title_uz": "To‘g‘ri javob: happy",
+       "reveal_explanation_uz": "is + sifat: Malika is happy. Sifat ega haqida, ya’ni Malika haqida ma’lumot beradi.",
+       "topic_tag": "Sifat (adjective)",
+       "before": "Malika is ",
+       "after": " (happy) today.",
+       "accepted_answers": [
+        "happy"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "happy"
+       ]
+      },
+      {
+       "hint_uz": "Fe’lni ta’riflaydi: ular qanday gapirishadi? Bunday so‘z ravish bo‘ladi.",
+       "correct_feedback_uz": "“well” — ravish: u “speak” fe’lini qanday bajarilishini bildiradi.",
+       "full_sentence": "They speak English well in class.",
+       "wrong_feedback_uz": "Fe’lni ta’riflaydigan so‘z ravish bo‘ladi. Sifat fe’lni ta’riflamaydi, shuni eslang.",
+       "reveal_title_uz": "To‘g‘ri javob: well",
+       "reveal_explanation_uz": "speak well: “well” — ravish. Sifat “good” fe’l bilan ishlatilmaydi.",
+       "topic_tag": "Ravish (adverb)",
+       "before": "They speak English ",
+       "after": " (well) in class.",
+       "accepted_answers": [
+        "well"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "well"
+       ]
+      },
+      {
+       "hint_uz": "“Anna and Tom” — ot o‘rnida qaysi so‘z ishlatiladi? Ular nechta kishi?",
+       "correct_feedback_uz": "Ot o‘rnida ishlatiladigan so‘z olmosh bo‘ladi: they.",
+       "full_sentence": "Anna and Tom are friends. They live in London.",
+       "wrong_feedback_uz": "Ot o‘rnini bosadigan so‘z kerak. “Anna and Tom” ko‘plik, ya’ni ikki kishi.",
+       "reveal_title_uz": "To‘g‘ri javob: they",
+       "reveal_explanation_uz": "“Anna and Tom” o‘rniga “they” olmoshi ishlatiladi: They live in London. Olmosh otning o‘rnini bosadi.",
+       "topic_tag": "Olmosh (pronoun)",
+       "before": "Anna and Tom are friends. ",
+       "after": " live in London.",
+       "accepted_answers": [
+        "they"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "They"
+       ]
+      },
+      {
+       "hint_uz": "Joyni ko‘rsatadigan so‘z: kalitlar sumka ichida.",
+       "correct_feedback_uz": "“in” — predlog: u ot (“bag”) bilan birga joyni bildiradi.",
+       "full_sentence": "The keys are in the bag.",
+       "wrong_feedback_uz": "Joyni bildiradigan so‘z kerak. Bu yerda ravish yoki fe’l emas, predlog ishlatiladi.",
+       "reveal_title_uz": "To‘g‘ri javob: in",
+       "reveal_explanation_uz": "are in the bag: predlog “in” ot oldida keladi va joyni ko‘rsatadi.",
+       "topic_tag": "Predlog (preposition)",
+       "before": "The keys are ",
+       "after": " the bag.",
+       "accepted_answers": [
+        "in"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "in"
+       ]
+      },
+      {
+       "hint_uz": "Ikki gapni bog‘laydi va ma’noda qarama-qarshilikni bildiradi.",
+       "correct_feedback_uz": "“but” — bog‘lovchi: ikki qismni bog‘lab, qarama-qarshilikni ko‘rsatadi.",
+       "full_sentence": "Malika likes tea but her friend likes coffee.",
+       "wrong_feedback_uz": "Ikki qismni bog‘laydigan so‘z kerak. Ma’no qarama-qarshi, shuning uchun boshqa bog‘lovchini tanlang.",
+       "reveal_title_uz": "To‘g‘ri javob: but",
+       "reveal_explanation_uz": "tea but coffee: “but” — bog‘lovchi, ikki fikrni bir-biriga qarama-qarshi qilib bog‘laydi.",
+       "topic_tag": "Bog‘lovchi (conjunction)",
+       "before": "Malika likes tea ",
+       "after": " her friend likes coffee.",
+       "accepted_answers": [
+        "but"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "but"
+       ]
+      },
+      {
+       "hint_uz": "“doctor” undosh tovush bilan boshlanadi. Qaysi artikl kerak?",
+       "correct_feedback_uz": "“a” — artikl: undosh tovushdan oldin ishlatiladi.",
+       "full_sentence": "Tom is a doctor from London.",
+       "wrong_feedback_uz": "“doctor” undosh bilan boshlanadi. Bu yerda “an” emas, “a” kerak.",
+       "reveal_title_uz": "To‘g‘ri javob: a",
+       "reveal_explanation_uz": "a doctor: artikl “a” undosh tovush bilan boshlanadigan otdan oldin keladi.",
+       "topic_tag": "Artikl (article)",
+       "before": "Tom is ",
+       "after": " doctor from London.",
+       "accepted_answers": [
+        "a"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "a"
+       ]
+      }
+     ]
+    },
+    {
+     "order": 2,
+     "type": "multiple_choice",
+     "title": "Multiple Choice",
+     "subtitle_uz": "Test",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "Which word is a noun?",
+       "options": [
+        "quickly",
+        "table",
+        "beautiful",
+        "under"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“table” — narsa nomi, ya’ni ot. “quickly” ravish, “beautiful” sifat, “under” predlog.",
+       "topic_tag": "Ot (noun)"
+      },
+      {
+       "prompt": "Please ___ the door, it is cold.",
+       "options": [
+        "window",
+        "quiet",
+        "very",
+        "open"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "“open” — fe’l, ish-harakatni bildiradi. “window” ot, “quiet” sifat, “very” ravish.",
+       "topic_tag": "Fe’l (verb)"
+      },
+      {
+       "prompt": "The ___ cat sleeps on the sofa.",
+       "options": [
+        "black",
+        "blackly",
+        "blackness",
+        "in"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "Ot oldida sifat keladi: “black” — sifat. “blackness” ot, “blackly” ravishga o‘xshash, “in” predlog.",
+       "topic_tag": "Sifat (adjective)"
+      },
+      {
+       "prompt": "She sings ___.",
+       "options": [
+        "beautiful",
+        "beauty",
+        "beautifully",
+        "beautify"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "“beautifully” — ravish, fe’lni ta’riflaydi. “beautiful” sifat, “beauty” ot, “beautify” fe’l.",
+       "topic_tag": "Ravish (adverb)"
+      },
+      {
+       "prompt": "Malika and I are students. ___ study at the same school.",
+       "options": [
+        "Us",
+        "Our",
+        "Ours",
+        "We"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "Ega o‘rnida “We” olmoshi ishlatiladi. “Us” ega bo‘la olmaydi, “Our” va “Ours” egalik olmoshlari.",
+       "topic_tag": "Olmosh (pronoun)"
+      },
+      {
+       "prompt": "The bus stop is ___ the school.",
+       "options": [
+        "into",
+        "near",
+        "and",
+        "quickly"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“near” — predlog, joyni ko‘rsatadi. “into” harakat yo‘nalishini, “and” bog‘lovchi, “quickly” ravish.",
+       "topic_tag": "Predlog (preposition)"
+      },
+      {
+       "prompt": "I wanted to go out, ___ it was raining.",
+       "options": [
+        "but",
+        "table",
+        "quickly",
+        "my"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "“but” — bog‘lovchi, ikki qismni qarama-qarshi holda bog‘laydi. “table” ot, “quickly” ravish, “my” egalik olmoshi.",
+       "topic_tag": "Bog‘lovchi (conjunction)"
+      },
+      {
+       "prompt": "She is ___ engineer.",
+       "options": [
+        "a",
+        "an",
+        "the",
+        "some"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“engineer” unli tovush bilan boshlanadi, shuning uchun “an” kerak. “a” undosh uchun ishlatiladi.",
+       "topic_tag": "Artikl (article)"
+      },
+      {
+       "prompt": "We ___ to school by bus.",
+       "options": [
+        "school",
+        "quick",
+        "go",
+        "very"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "“go” — fe’l, ish-harakatni bildiradi. “school” ot, “quick” sifat, “very” ravish.",
+       "topic_tag": "Fe’l (verb)"
+      },
+      {
+       "prompt": "Which word is a verb?",
+       "options": [
+        "teacher",
+        "read",
+        "green",
+        "slowly"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“read” — fe’l, ish-harakatni bildiradi. “teacher” ot, “green” sifat, “slowly” ravish.",
+       "topic_tag": "So‘z turkumlari (parts of speech)"
+      }
+     ]
+    },
+    {
+     "order": 3,
+     "type": "lesson_review",
+     "title": "Lesson Review",
+     "subtitle_uz": "Yakuniy takrorlash",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "Which word in “The new library opens early.” is an adjective?",
+       "options": [
+        "library",
+        "new",
+        "opens",
+        "early"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“new” — sifat, u “library” (ot) oldidan keladi va uni ta’riflaydi. “opens” fe’l, “early” esa ravish.",
+       "topic_tag": "Sifat (adjective)"
+      },
+      {
+       "prompt": "Which word in “Anna bought a car, but she walked home.” is a conjunction?",
+       "options": [
+        "a",
+        "bought",
+        "but",
+        "home"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "“but” — bog‘lovchi, ikki gapni bog‘laydi. “a” artikl, “bought” fe’l, “home” bu yerda ravish.",
+       "topic_tag": "Bog‘lovchi (conjunction)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Nouns",
+   "description_uz": "Otlarning birlik va ko‘plik shakllarini, “a / an” artikllarini hamda egalik shakli (Anna’s) ni o‘rganasiz. Videodan so‘ng uchta topshiriqni bajaring.",
+   "review_tip_uz": "Ot ko‘plikda odatda -s yoki -es oladi, ba’zilari (child → children) maxsus o‘zgaradi. Malika has two cats.",
+   "notes": {
+    "rules": [
+     {
+      "label": "Birlik",
+      "rule_uz": "a / an + ot",
+      "accent": "a / an",
+      "example": {
+       "text": "She is an engineer.",
+       "bold": [
+        "an engineer"
+       ]
+      }
+     },
+     {
+      "label": "Ko‘plik",
+      "rule_uz": "ot + -s/-es",
+      "accent": "-s/-es",
+      "example": {
+       "text": "Malika has two boxes.",
+       "bold": [
+        "boxes"
+       ]
+      }
+     },
+     {
+      "label": "Ko‘plik (maxsus)",
+      "rule_uz": "-y → -ies, child → children",
+      "accent": "-y → -ies",
+      "example": {
+       "text": "Grandma tells funny stories.",
+       "bold": [
+        "stories"
+       ]
+      }
+     }
+    ],
+    "examples": [
+     {
+      "text": "Malika harvested three pumpkins in autumn.",
+      "tokens": [
+       {
+        "start": 23,
+        "end": 31,
+        "text": "pumpkins",
+        "sense_id": null
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "order": 1,
+     "type": "fill_gaps",
+     "title": "Fill in the Gaps",
+     "subtitle_uz": "Bo‘sh joyni to‘ldirish",
+     "required": true,
+     "questions": [
+      {
+       "hint_uz": "Uchtadan ko‘p narsa bo‘lsa, ot qanday shaklda bo‘ladi?",
+       "correct_feedback_uz": "Uchtadan ko‘p bo‘lsa, ot oxiriga -s qo‘shiladi.",
+       "full_sentence": "There are three books on the table.",
+       "wrong_feedback_uz": "“Three” dan keyin ot ko‘plik shaklda bo‘lishi kerak. “book” so‘zini o‘zgartiring.",
+       "reveal_title_uz": "To‘g‘ri javob: books",
+       "reveal_explanation_uz": "book → books. Ko‘pchilik otlarga oddiygina -s qo‘shiladi.",
+       "topic_tag": "Plural nouns",
+       "before": "There are three ",
+       "after": " (book) on the table.",
+       "accepted_answers": [
+        "books"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "books"
+       ]
+      },
+      {
+       "hint_uz": "“box” oxirida -x bor. Ko‘plik shaklda oxiriga nima qo‘shiladi?",
+       "correct_feedback_uz": "-x, -s, -sh, -ch yoki -o bilan tugagan otlarga ko‘pincha -es qo‘shiladi.",
+       "full_sentence": "I need two boxes for my shoes.",
+       "wrong_feedback_uz": "“Box” ning oxirgi harfiga e’tibor bering. Oddiy -s yetarli emas.",
+       "reveal_title_uz": "To‘g‘ri javob: boxes",
+       "reveal_explanation_uz": "box → boxes. -x bilan tugagan so‘zlarga -es qo‘shiladi.",
+       "topic_tag": "Plural nouns",
+       "before": "I need two ",
+       "after": " (box) for my shoes.",
+       "accepted_answers": [
+        "boxes"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "boxes"
+       ]
+      },
+      {
+       "hint_uz": "Bu ot ko‘plik, lekin oddiy -s qoidasiga bo‘ysunmaydi.",
+       "correct_feedback_uz": "“Child” ning ko‘plik shakli maxsus: children.",
+       "full_sentence": "Our children play in the garden every evening.",
+       "wrong_feedback_uz": "“Child” ga -s qo‘shmang. Bu so‘zning ko‘plik shaklini yodlab oling.",
+       "reveal_title_uz": "To‘g‘ri javob: children",
+       "reveal_explanation_uz": "child → children. Bu noqonuniy (irregular) ko‘plik bo‘lib, ko‘pincha yodlab olinadi.",
+       "topic_tag": "Irregular plurals",
+       "before": "Our ",
+       "after": " (child) play in the garden every evening.",
+       "accepted_answers": [
+        "children"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "children"
+       ]
+      },
+      {
+       "hint_uz": "Birlik ot oldida artikl kerak. “artist” qaysi tovush bilan boshlanadi?",
+       "correct_feedback_uz": "Unli tovush bilan boshlangan birlik ot oldida “an” ishlatiladi.",
+       "full_sentence": "Anna is an artist from London.",
+       "wrong_feedback_uz": "Birlik ot oldida “a” yoki “an” bo‘lishi kerak. “Artist” so‘zining birinchi tovushini tekshiring.",
+       "reveal_title_uz": "To‘g‘ri javob: an artist",
+       "reveal_explanation_uz": "artist → an artist. Unli tovush (a, e, i, o, u) oldidan “an” qo‘yiladi.",
+       "topic_tag": "Articles with nouns",
+       "before": "Anna is ",
+       "after": " (artist) from London.",
+       "accepted_answers": [
+        "an artist"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "an artist"
+       ]
+      },
+      {
+       "hint_uz": "Birlik ot oldida artikl kerak. “apple” unli tovush bilan boshlanadimi?",
+       "correct_feedback_uz": "“Apple” unli tovush bilan boshlanadi, shuning uchun “an” ishlatiladi.",
+       "full_sentence": "Tom bought an apple and a banana at the market.",
+       "wrong_feedback_uz": "“A” bilan “an” ni farqlang. Birlik ot oldida artikl unli tovushga qarab tanlanadi.",
+       "reveal_title_uz": "To‘g‘ri javob: an apple",
+       "reveal_explanation_uz": "apple → an apple. Unli tovush oldidan “an” qo‘yiladi, “a” emas.",
+       "topic_tag": "Articles with nouns",
+       "before": "Tom bought ",
+       "after": " (apple) and a banana at the market.",
+       "accepted_answers": [
+        "an apple"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "an apple"
+       ]
+      },
+      {
+       "hint_uz": "Sumka kimga tegishli? Egalik shakli uchun ot oxiriga nima qo‘shiladi?",
+       "correct_feedback_uz": "Kishiga tegishli narsani ko‘rsatish uchun ot oxiriga ’s qo‘shiladi.",
+       "full_sentence": "This is Anna’s bag.",
+       "wrong_feedback_uz": "Egalik uchun “Anna” ga apostrof va s qo‘shing. “Anna bag” shaklida yozmang.",
+       "reveal_title_uz": "To‘g‘ri javob: Anna’s",
+       "reveal_explanation_uz": "Anna → Anna’s. Anna’s bag — Annaning sumkasi.",
+       "topic_tag": "Possessive nouns",
+       "before": "This is ",
+       "after": " (Anna) bag.",
+       "accepted_answers": [
+        "Anna’s",
+        "Anna's"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "Anna’s"
+       ]
+      },
+      {
+       "hint_uz": "“City” undosh + y bilan tugaydi. Ko‘plikda y nima bo‘ladi?",
+       "correct_feedback_uz": "Undosh + y bilan tugagan otlarda y → -ies bo‘ladi.",
+       "full_sentence": "We visited three cities in Uzbekistan.",
+       "wrong_feedback_uz": "“City” oxiridagi y ni o‘zgartiring. Oddiy -s qo‘shish yetarli emas.",
+       "reveal_title_uz": "To‘g‘ri javob: cities",
+       "reveal_explanation_uz": "city → cities. Undosh + y bilan tugagan otlarda y → -ies.",
+       "topic_tag": "Plural nouns",
+       "before": "We visited three ",
+       "after": " (city) in Uzbekistan.",
+       "accepted_answers": [
+        "cities"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "cities"
+       ]
+      },
+      {
+       "hint_uz": "“Knife” -fe bilan tugaydi. Ko‘plikda f harfi qanday o‘zgaradi?",
+       "correct_feedback_uz": "Ba’zi -f va -fe bilan tugagan otlarda f → ves bo‘ladi.",
+       "full_sentence": "Please bring two knives to the kitchen.",
+       "wrong_feedback_uz": "“Knife” oxiridagi harflarni tekshiring. Oddiy -s qo‘shish noto‘g‘ri.",
+       "reveal_title_uz": "To‘g‘ri javob: knives",
+       "reveal_explanation_uz": "knife → knives. -fe bilan tugagan so‘zlarda f → ves.",
+       "topic_tag": "Plural nouns",
+       "before": "Please bring two ",
+       "after": " (knife) to the kitchen.",
+       "accepted_answers": [
+        "knives"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "knives"
+       ]
+      }
+     ]
+    },
+    {
+     "order": 2,
+     "type": "multiple_choice",
+     "title": "Multiple Choice",
+     "subtitle_uz": "Test",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "She has two ___.",
+       "options": [
+        "dog",
+        "dogs",
+        "doges",
+        "dogi"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“Two” dan keyin ot ko‘plik bo‘ladi: dogs. “Dog” birlik, “doges” va “dogi” noto‘g‘ri shakllar.",
+       "topic_tag": "Plural nouns"
+      },
+      {
+       "prompt": "The ___ are playing in the yard.",
+       "options": [
+        "child",
+        "childs",
+        "children",
+        "childrens"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "“Child” ning ko‘plik shakli — children. “Childs” va “childrens” to‘g‘ri emas, “child” esa birlik.",
+       "topic_tag": "Irregular plurals"
+      },
+      {
+       "prompt": "That is ___ car.",
+       "options": [
+        "Aziz’s",
+        "Azizs",
+        "Aziz",
+        "the Aziz’s"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "Egalik uchun ot oxiriga ’s qo‘shiladi: Aziz’s car. “Azizs” da apostrof yo‘q, “Aziz” egalik shaklida emas, “the Aziz’s” da artikl kerak emas.",
+       "topic_tag": "Possessive nouns"
+      },
+      {
+       "prompt": "She is ___ engineer.",
+       "options": [
+        "a engineer",
+        "an engineer",
+        "engineer",
+        "the engineers"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“Engineer” unli tovush bilan boshlanadi, shuning uchun “an” ishlatiladi. “A engineer” noto‘g‘ri, “engineer” birlik oldida artiklsiz bo‘lmaydi, “the engineers” esa ko‘plik.",
+       "topic_tag": "Articles with nouns"
+      },
+      {
+       "prompt": "There are two ___ in the garden.",
+       "options": [
+        "tree",
+        "treeses",
+        "tres",
+        "trees"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "Ikkitadan ko‘p bo‘lsa, ot ko‘plik bo‘ladi: trees. “Tree” birlik, “treeses” va “tres” noto‘g‘ri yozilgan.",
+       "topic_tag": "Plural nouns"
+      },
+      {
+       "prompt": "We bought three ___ at the market.",
+       "options": [
+        "tomato",
+        "tomatos",
+        "tomatoes",
+        "tomatoe"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "-o bilan tugagan ba’zi so‘zlarga -es qo‘shiladi: tomatoes. “Tomatos” va “tomatoe” noto‘g‘ri, “tomato” esa birlik.",
+       "topic_tag": "Plural nouns"
+      },
+      {
+       "prompt": "Malika saw two ___ in the park.",
+       "options": [
+        "mouses",
+        "mice",
+        "mouse",
+        "mices"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“Mouse” ning ko‘plik shakli maxsus: mice. “Mouses” va “mices” qoidaga mos emas, “mouse” esa birlik.",
+       "topic_tag": "Irregular plurals"
+      },
+      {
+       "prompt": "Those ___ are very tall.",
+       "options": [
+        "mans",
+        "man",
+        "men",
+        "menes"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "Ko‘plikda man → men bo‘ladi. “Mans” qoidaga mos emas, “man” birlik, “menes” noto‘g‘ri yozilgan.",
+       "topic_tag": "Irregular plurals"
+      },
+      {
+       "prompt": "Please wash your ___ before dinner.",
+       "options": [
+        "hands",
+        "hand’s",
+        "hand",
+        "handes"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "“Your” dan keyin ko‘plik ot kerak: hands. “Hand’s” egalik shakli, “hand” birlik, “handes” esa noto‘g‘ri.",
+       "topic_tag": "Plural nouns"
+      },
+      {
+       "prompt": "Our ___ is in the living room.",
+       "options": [
+        "sofas",
+        "sofa’s",
+        "sofa",
+        "sofaes"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "“Is” bilan birlik ot ishlatiladi: sofa. “Sofas” ko‘plik, “sofa’s” egalik shakli bo‘lib, bu gapga mos emas, “sofaes” noto‘g‘ri.",
+       "topic_tag": "Plural nouns"
+      }
+     ]
+    },
+    {
+     "order": 3,
+     "type": "lesson_review",
+     "title": "Lesson Review",
+     "subtitle_uz": "Yakuniy takrorlash",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "They have two ___ at the back of the house.",
+       "options": [
+        "babys",
+        "babies",
+        "baby’s",
+        "babyes"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Undosh + y bilan tugagan so‘zlarda y → -ies bo‘ladi: babies. “Babys” va “babyes” noto‘g‘ri, “baby’s” esa egalik shakli, ko‘plik emas.",
+       "topic_tag": "Plural nouns"
+      },
+      {
+       "prompt": "She bought two ___ of bread.",
+       "options": [
+        "loafs",
+        "loafes",
+        "loaf",
+        "loaves"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "loaf → loaves: f → ves. “Loafs” va “loafes” qoidaga mos emas, “loaf” esa birlik.",
+       "topic_tag": "Irregular plurals"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Pronouns",
+   "description_uz": "Ega, predmet va egalik olmoshlarini to‘g‘ri ishlatishni o‘rganasiz. Videodan so‘ng uchta topshiriqni bajaring.",
+   "review_tip_uz": "Ega olmoshi fe’ldan oldin, predmet olmoshi fe’ldan keyin keladi: I, you, he, she, it, we, they va me, him, her, us, them. They help me.",
+   "notes": {
+    "rules": [
+     {
+      "label": "Ega olmoshlari",
+      "rule_uz": "I, you, he, she, it, we, they",
+      "accent": "he, she, it",
+      "example": {
+       "text": "She lives in Samarkand.",
+       "bold": [
+        "She"
+       ]
+      }
+     },
+     {
+      "label": "Predmet olmoshlari",
+      "rule_uz": "fe’ldan keyin: me, you, him, her, it, us, them",
+      "example": {
+       "text": "Tom calls me every day.",
+       "bold": [
+        "me"
+       ]
+      }
+     },
+     {
+      "label": "Egalik olmoshlari",
+      "rule_uz": "my → mine, your → yours",
+      "example": {
+       "text": "This book is mine.",
+       "bold": [
+        "mine"
+       ]
+      }
+     }
+    ],
+    "examples": [
+     {
+      "text": "Nilufar is my classmate, and I often help her with English.",
+      "tokens": [
+       {
+        "start": 14,
+        "end": 23,
+        "text": "classmate",
+        "sense_id": null
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "order": 1,
+     "type": "fill_gaps",
+     "title": "Fill in the Gaps",
+     "subtitle_uz": "Bo‘sh joyni to‘ldirish",
+     "required": true,
+     "questions": [
+      {
+       "hint_uz": "Malika — bitta ayol. Gapning egasi qaysi olmosh bo‘ladi?",
+       "correct_feedback_uz": "Ega olmoshi “she” fe’l oldidan keladi: She lives.",
+       "full_sentence": "Malika is my friend. She lives in Samarkand.",
+       "wrong_feedback_uz": "“Malika” — ayol. Ega o‘rnida qaysi olmosh ishlatiladi? “Malika” ismini qayta yozmang.",
+       "reveal_title_uz": "To‘g‘ri javob: She",
+       "reveal_explanation_uz": "Malika → she. Ega olmoshlari: I, you, he, she, it, we, they.",
+       "topic_tag": "Subject pronouns",
+       "before": "Malika is my friend. ",
+       "after": " lives in Samarkand.",
+       "accepted_answers": [
+        "She"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "She"
+       ]
+      },
+      {
+       "hint_uz": "“like” fe’lidan keyin qaysi olmosh keladi? Aziz — erkak.",
+       "correct_feedback_uz": "Fe’ldan keyin predmet olmoshi keladi: like him.",
+       "full_sentence": "Aziz is my brother. I like him very much.",
+       "wrong_feedback_uz": "Bu yerda ega emas, predmet kerak. “he” ega olmoshi, shuning uchun bu yerda ishlamaydi.",
+       "reveal_title_uz": "To‘g‘ri javob: him",
+       "reveal_explanation_uz": "Aziz → him. Predmet olmoshlari: me, you, him, her, it, us, them.",
+       "topic_tag": "Object pronouns",
+       "before": "Aziz is my brother. I like ",
+       "after": " very much.",
+       "accepted_answers": [
+        "him"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "him"
+       ]
+      },
+      {
+       "hint_uz": "“car” — narsa. Uni qaysi olmosh bilan almashtirasiz?",
+       "correct_feedback_uz": "Narsa yoki hayvon uchun ega olmoshi “it” ishlatiladi.",
+       "full_sentence": "This is my car. It is very fast.",
+       "wrong_feedback_uz": "“car” — odam emas. Odamlar uchun “he” yoki “she”, narsalar uchun esa boshqa olmosh ishlatiladi.",
+       "reveal_title_uz": "To‘g‘ri javob: It",
+       "reveal_explanation_uz": "car → it. Gap boshida “It” bosh harf bilan yoziladi.",
+       "topic_tag": "Subject pronouns",
+       "before": "This is my car. ",
+       "after": " is very fast.",
+       "accepted_answers": [
+        "It"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "It"
+       ]
+      },
+      {
+       "hint_uz": "“Anna and Tom” — ikki kishi. Fe’ldan keyin qaysi shakl kerak?",
+       "correct_feedback_uz": "Ikki yoki undan ko‘p kishi uchun predmet olmoshi “them” ishlatiladi.",
+       "full_sentence": "Anna and Tom are my friends. I often meet them at the cafe.",
+       "wrong_feedback_uz": "“meet” fe’lidan keyin ega emas, predmet olmoshi keladi. “they” bu yerda noto‘g‘ri.",
+       "reveal_title_uz": "To‘g‘ri javob: them",
+       "reveal_explanation_uz": "Anna and Tom → them. Fe’ldan keyin predmet olmoshi keladi: meet them.",
+       "topic_tag": "Object pronouns",
+       "before": "Anna and Tom are my friends. I often meet ",
+       "after": " at the cafe.",
+       "accepted_answers": [
+        "them"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "them"
+       ]
+      },
+      {
+       "hint_uz": "Bu narsa sizniki. Egalik olmoshining qaysi shaklini tanlaysiz?",
+       "correct_feedback_uz": "Egalik olmoshi “yours” ot o‘rnida ishlatiladi: Is this yours?",
+       "full_sentence": "Is this yours?",
+       "wrong_feedback_uz": "“your” ot bilan keladi. Ot o‘rnida ishlatiladigan shaklni tanlang.",
+       "reveal_title_uz": "To‘g‘ri javob: yours",
+       "reveal_explanation_uz": "your → yours. Egalik olmoshi ot o‘rnida turadi va ot bilan birga kelmaydi.",
+       "topic_tag": "Possessive pronouns",
+       "before": "Is this ",
+       "after": "?",
+       "accepted_answers": [
+        "yours"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "yours"
+       ]
+      },
+      {
+       "hint_uz": "Bu so‘z “Tom and Anna”ga tegishli. Ot oldida keladigan egalik shaklini tanlang.",
+       "correct_feedback_uz": "Ot oldida egalik sifati “their” keladi: their favourite singer.",
+       "full_sentence": "Tom and Anna love music. Their favourite singer is from London.",
+       "wrong_feedback_uz": "Bu so‘z “favourite singer” oldida keladi va egalikni bildiradi. Ega shaklini tanlamang.",
+       "reveal_title_uz": "To‘g‘ri javob: Their",
+       "reveal_explanation_uz": "Tom and Anna → their. Egalik sifati ot oldida keladi: their singer.",
+       "topic_tag": "Possessive pronouns",
+       "before": "Tom and Anna love music. ",
+       "after": " favourite singer is from London.",
+       "accepted_answers": [
+        "Their"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "Their"
+       ]
+      },
+      {
+       "hint_uz": "“by” predlogidan keyin “o‘zingiz” ma’nosidagi olmosh kerak. Sizning o‘zingiz haqida.",
+       "correct_feedback_uz": "“by yourself” — o‘zingiz bilan. -self bilan tugagan olmoshlar “o‘zi” ma’nosini beradi.",
+       "full_sentence": "Did you make this cake by yourself?",
+       "wrong_feedback_uz": "“you” yoki “your” bu yerda yetarli emas. “-self” bilan tugagan shaklni tanlang.",
+       "reveal_title_uz": "To‘g‘ri javob: yourself",
+       "reveal_explanation_uz": "by yourself — o‘zingiz bilan. Siz uchun “yourself” ishlatiladi.",
+       "topic_tag": "Reflexive pronouns",
+       "before": "Did you make this cake by ",
+       "after": "?",
+       "accepted_answers": [
+        "yourself"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "yourself"
+       ]
+      },
+      {
+       "hint_uz": "“The children” — ko‘plik. Qaysi ega olmoshi ishlatiladi?",
+       "correct_feedback_uz": "Ko‘plik odamlar uchun ega olmoshi “they” ishlatiladi.",
+       "full_sentence": "The children are happy. They are playing in the park.",
+       "wrong_feedback_uz": "“The children” ko‘plik. “he” yoki “she” bu yerda noto‘g‘ri, chunki birlik.",
+       "reveal_title_uz": "To‘g‘ri javob: They",
+       "reveal_explanation_uz": "The children → they. Ega olmoshi: they.",
+       "topic_tag": "Subject pronouns",
+       "before": "The children are happy. ",
+       "after": " are playing in the park.",
+       "accepted_answers": [
+        "They"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "They"
+       ]
+      }
+     ]
+    },
+    {
+     "order": 2,
+     "type": "multiple_choice",
+     "title": "Multiple Choice",
+     "subtitle_uz": "Test",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "___ am from Uzbekistan.",
+       "options": [
+        "I",
+        "Me",
+        "My",
+        "Mine"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "Gapda ega kerak, shuning uchun “I” to‘g‘ri. “Me” va “My” ega bo‘la olmaydi, “Mine” esa egalik olmoshi.",
+       "topic_tag": "Subject pronouns"
+      },
+      {
+       "prompt": "The teacher gave ___ a book.",
+       "options": [
+        "we",
+        "our",
+        "us",
+        "ours"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "Fe’ldan keyin predmet olmoshi keladi: gave us. “We” ega shakli, “our” va “ours” esa egalikni bildiradi.",
+       "topic_tag": "Object pronouns"
+      },
+      {
+       "prompt": "This pen is ___. Please take it.",
+       "options": [
+        "my",
+        "me",
+        "I",
+        "mine"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "“Is” dan keyin ot o‘rnida egalik olmoshi “mine” keladi. “My” ot oldida keladi, “me” va “I” bu yerda noto‘g‘ri.",
+       "topic_tag": "Possessive pronouns"
+      },
+      {
+       "prompt": "Anna is my sister. ___ lives in London.",
+       "options": [
+        "Her",
+        "She",
+        "Hers",
+        "Him"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“Anna” — u ayol. Gapda ega kerak, shuning uchun “She”. “Her” predmet yoki egalik, “Hers” va “Him” noto‘g‘ri.",
+       "topic_tag": "Subject pronouns"
+      },
+      {
+       "prompt": "Do you know ___?",
+       "options": [
+        "her",
+        "she",
+        "hers",
+        "shes"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "Fe’ldan keyin predmet olmoshi keladi: know her. “She” ega shakli, “hers” egalik olmoshi, “shes” esa noto‘g‘ri yozilgan.",
+       "topic_tag": "Object pronouns"
+      },
+      {
+       "prompt": "Tom and I are friends. ___ often play chess.",
+       "options": [
+        "Our",
+        "Us",
+        "We",
+        "Ours"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "Gap boshida ega kerak: “We” (Tom va men). “Us” predmet, “Our” va “Ours” egalik shakllari.",
+       "topic_tag": "Subject pronouns"
+      },
+      {
+       "prompt": "The dog is hungry. Can you feed ___?",
+       "options": [
+        "its",
+        "they",
+        "it",
+        "them"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "Fe’l (feed) dan keyin predmet olmoshi keladi: “it” — hayvon uchun. “Its” ot oldida keladi, “them” ko‘plik uchun, “they” ega.",
+       "topic_tag": "Object pronouns"
+      },
+      {
+       "prompt": "Ali and Dilnoza are my neighbours. ___ are very kind.",
+       "options": [
+        "They",
+        "Them",
+        "Their",
+        "Theirs"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "Gapda ega o‘rnida “They” keladi. “Them” predmet, “Their” va “Theirs” egalik shakllari.",
+       "topic_tag": "Subject pronouns"
+      },
+      {
+       "prompt": "Those keys are ___. Please take them.",
+       "options": [
+        "your",
+        "yours",
+        "you",
+        "yourself"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“Are” dan keyin ot o‘rnida egalik olmoshi “yours” keladi. “Your” ot bilan ishlatiladi, “you” va “yourself” noto‘g‘ri.",
+       "topic_tag": "Possessive pronouns"
+      },
+      {
+       "prompt": "Sara is busy. Please call ___ later.",
+       "options": [
+        "she",
+        "hers",
+        "herself",
+        "her"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "Fe’ldan keyin predmet olmoshi keladi: call her. “She” ega, “hers” egalik, “herself” esa “o‘zi” ma’nosini beradi.",
+       "topic_tag": "Object pronouns"
+      }
+     ]
+    },
+    {
+     "order": 3,
+     "type": "lesson_review",
+     "title": "Lesson Review",
+     "subtitle_uz": "Yakuniy takrorlash",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "The students finished ___ homework before class.",
+       "options": [
+        "they",
+        "them",
+        "theirs",
+        "their"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "Ot (homework) oldidan egalik sifati “their” keladi. “Theirs” ot o‘rnida ishlatiladi, shuning uchun ot oldida kela olmaydi; “they” va “them” noto‘g‘ri.",
+       "topic_tag": "Possessive pronouns"
+      },
+      {
+       "prompt": "Mr. Karimov has a new report. Please give it to ___ before noon.",
+       "options": [
+        "he",
+        "him",
+        "his",
+        "himself"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Predlogdan (to) keyin predmet olmoshi keladi: to him. “He” ega, “his” egalik, “himself” esa “o‘zi” ma’nosini beradi.",
+       "topic_tag": "Object pronouns"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

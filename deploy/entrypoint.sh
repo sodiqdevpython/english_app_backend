@@ -5,6 +5,9 @@ case "$1" in
   web)
     python manage.py migrate --noinput
     python manage.py seed_topics
+    python manage.py seed_learning
+    python manage.py seed_shadowing
+    python manage.py seed_vocab
     exec gunicorn config.wsgi:application \
       --bind 0.0.0.0:8000 \
       --workers "${GUNICORN_WORKERS:-3}" \

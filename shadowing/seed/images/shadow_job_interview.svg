@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<defs><radialGradient id="g" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#3D3570"></stop><stop offset="1" stop-color="#16152A"></stop></radialGradient></defs>
+<rect width="640" height="360" fill="url(#g)"></rect>
+<circle cx="320" cy="120" r="90" fill="#6542F5" opacity=".25"></circle>
+<rect y="290" width="640" height="70" fill="#23213E"></rect>
+<rect x="250" y="236" width="140" height="12" rx="6" fill="#8C8AA8"></rect><rect x="314" y="248" width="12" height="50" fill="#5D5A80"></rect>
+<path d="M290 236 l-8 -40 M350 236 l8 -40" stroke="#B9B7D6" stroke-width="4"></path><rect x="274" y="178" width="16" height="26" rx="8" fill="#2F2B4A"></rect><rect x="350" y="178" width="16" height="26" rx="8" fill="#2F2B4A"></rect>
+<g><rect x="120" y="190" width="100" height="100" rx="20" fill="#E8655D"></rect><rect x="150" y="280" width="16" height="30" fill="#2F2B4A"></rect>
+<path d="M130 200 C130 160 150 146 174 146 C198 146 214 160 214 200 L216 250 L128 250Z" fill="#ECECF5"></path>
+<circle cx="174" cy="116" r="27" fill="#C98B62"></circle><path d="M146 114 C144 88 166 80 180 82 C200 86 204 100 200 116 C192 102 178 98 164 100 C156 102 150 108 146 114Z" fill="#2B2236"></path>
+<path d="M176 128 q8 5 16 0" stroke="#1F1830" stroke-width="3" fill="none" stroke-linecap="round"></path></g>
+<g><rect x="420" y="190" width="100" height="100" rx="20" fill="#8FA3FF"></rect><rect x="474" y="280" width="16" height="30" fill="#2F2B4A"></rect>
+<path d="M426 200 C426 160 442 146 466 146 C490 146 510 160 510 200 L512 250 L424 250Z" fill="#16764F"></path>
+<circle cx="466" cy="116" r="27" fill="#F5C9A8"></circle><path d="M438 118 C434 86 460 78 476 82 C496 88 498 106 492 124 C490 106 478 98 462 98 C450 100 442 108 438 118Z" fill="#E0A03A"></path>
+<path d="M448 128 q8 5 16 0" stroke="#1F1830" stroke-width="3" fill="none" stroke-linecap="round"></path></g>
+<path d="M60 0 L20 80 M580 0 L620 80" stroke="#4A4670" stroke-width="6"></path><path d="M0 80 h60 l-10 24 h-40z M580 80 h60 l-10 24 h-40z" fill="#FFC94D" opacity=".85"></path>
+</svg>

@@ -18,5 +18,8 @@ urlpatterns = [
     path("healthz", healthz),
     path("api/v1/auth/", include("accounts.urls")),
     path("api/v1/speaking/", include("speaking.urls")),
+    path("api/v1/", include("learning.urls")),
+    path("api/v1/", include("vocab.urls")),
+    path("api/v1/", include("shadowing.urls")),
     re_path(r"^media/(?P<path>.+)$", protected_media, name="protected-media"),
 ]

@@ -53,6 +53,9 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt",
     "accounts",
     "speaking",
+    "learning",
+    "vocab",
+    "shadowing",
 ]
 
 MIDDLEWARE = [
@@ -98,7 +101,7 @@ if env("POSTGRES_DB"):
         }
     }
 else:
-    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": env("SQLITE_PATH", str(BASE_DIR / "db.sqlite3"))}}
 
 REDIS_URL = env("REDIS_URL")
 if REDIS_URL:

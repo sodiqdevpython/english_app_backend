@@ -1,0 +1,1126 @@
+{
+ "version": 1,
+ "course": "general-english-a1",
+ "lessons": [
+  {
+   "number": 1,
+   "title": "Hello and Goodbye",
+   "description_uz": "Salomlashish va xayrlashish uchun oddiy iboralarni o‘rganasiz: “Hello”, “Good morning”, “Goodbye”, “See you”. Videodan so‘ng uchta topshiriqni bajaring.",
+   "review_tip_uz": "Vaqtga qarab salom: ertalab “Good morning”, tushda “Good afternoon”, kechqurun “Good evening”. Good morning, Tom.",
+   "notes": {
+    "rules": [
+     {
+      "label": "Salomlashish",
+      "rule_uz": "Hello / Hi — har qanday vaqtda",
+      "accent": "Hello / Hi",
+      "example": {
+       "text": "Hello, Malika.",
+       "bold": [
+        "Hello"
+       ]
+      }
+     },
+     {
+      "label": "Vaqtga qarab",
+      "rule_uz": "Good + morning / afternoon / evening",
+      "accent": "Good + morning / afternoon / evening",
+      "example": {
+       "text": "Good evening, Tom.",
+       "bold": [
+        "Good evening"
+       ]
+      }
+     },
+     {
+      "label": "Xayrlashish",
+      "rule_uz": "Bye / Goodbye / Good night / See you",
+      "accent": "See you",
+      "example": {
+       "text": "See you tomorrow.",
+       "bold": [
+        "See you"
+       ]
+      }
+     }
+    ],
+    "examples": [
+     {
+      "text": "Pleased to meet you, Anna.",
+      "tokens": [
+       {
+        "start": 0,
+        "end": 7,
+        "text": "Pleased",
+        "sense_id": null
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "order": 1,
+     "type": "fill_gaps",
+     "title": "Fill in the Gaps",
+     "subtitle_uz": "Bo‘sh joyni to‘ldirish",
+     "required": true,
+     "questions": [
+      {
+       "hint_uz": "Har qanday vaqtda aytiladigan oddiy salom so‘zi.",
+       "correct_feedback_uz": "“Hello” va “Hi” — har qanday vaqtda ishlatiladigan oddiy salom.",
+       "full_sentence": "Hello, Malika. Nice to see you.",
+       "wrong_feedback_uz": "Bu xayrlashish emas, salomlashish. Ism oldidan qanday salom beriladi?",
+       "reveal_title_uz": "To‘g‘ri javob: Hello",
+       "reveal_explanation_uz": "“Hello” va “Hi” — norasmiy salom. Ular vaqtga bog‘liq emas: Hello, Malika.",
+       "topic_tag": "Greetings",
+       "before": "",
+       "after": ", Malika. Nice to see you.",
+       "accepted_answers": [
+        "Hello",
+        "Hi"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "Hello"
+       ]
+      },
+      {
+       "hint_uz": "Soat sakkiz — kun vaqtining qaysi qismi?",
+       "correct_feedback_uz": "Ertalab “Good morning” deyiladi.",
+       "full_sentence": "Good morning, Tom. It’s eight o’clock.",
+       "wrong_feedback_uz": "Soatga qarang. “Good” bilan kun vaqtini bildiradigan so‘z kerak.",
+       "reveal_title_uz": "To‘g‘ri javob: morning",
+       "reveal_explanation_uz": "Good morning — ertalab. Good afternoon — tushdan keyin, Good evening — kechqurun salomi.",
+       "topic_tag": "Greetings",
+       "before": "Good ",
+       "after": ", Tom. It’s eight o’clock.",
+       "accepted_answers": [
+        "morning"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "morning"
+       ]
+      },
+      {
+       "hint_uz": "Kun oxirida, kechqurun aytiladigan salom.",
+       "correct_feedback_uz": "Kechqurun salomlashganda “Good evening” deyiladi.",
+       "full_sentence": "Good evening, Anna. How was your day?",
+       "wrong_feedback_uz": "Kun oxiri uchun to‘g‘ri vaqt so‘zini tanlang. “Good” bilan qaysi so‘z keladi?",
+       "reveal_title_uz": "To‘g‘ri javob: evening",
+       "reveal_explanation_uz": "Good evening — kechqurun salomi. Xayrlashish uchun esa Good night ishlatiladi.",
+       "topic_tag": "Greetings",
+       "before": "Good ",
+       "after": ", Anna. How was your day?",
+       "accepted_answers": [
+        "evening"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "evening"
+       ]
+      },
+      {
+       "hint_uz": "Xayrlashganda aytiladigan oddiy so‘z.",
+       "correct_feedback_uz": "Xayrlashganda “Bye” yoki “Goodbye” deyiladi.",
+       "full_sentence": "Bye, Tom. See you tomorrow.",
+       "wrong_feedback_uz": "Bu salom emas, xayrlashish. Gap oxirida “See you tomorrow” keladi.",
+       "reveal_title_uz": "To‘g‘ri javob: Bye",
+       "reveal_explanation_uz": "Bye va Goodbye — xayrlashish. “Hello” esa salomlashish uchun ishlatiladi.",
+       "topic_tag": "Goodbye",
+       "before": "",
+       "after": ", Tom. See you tomorrow.",
+       "accepted_answers": [
+        "Bye",
+        "Goodbye"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "Bye"
+       ]
+      },
+      {
+       "hint_uz": "Ega “My name” — bitta narsa. Qaysi “be” shakli kerak?",
+       "correct_feedback_uz": "“My name” bilan “is” ishlatiladi: My name is Aziz.",
+       "full_sentence": "My name is Aziz. Nice to meet you.",
+       "wrong_feedback_uz": "“Name” bitta so‘z, ya’ni birlik. “be” fe’lining qaysi shakli birlik uchun keladi?",
+       "reveal_title_uz": "To‘g‘ri javob: is",
+       "reveal_explanation_uz": "My name is ... — ismingizni aytish. I am, he / she / it is, we / they are.",
+       "topic_tag": "Introductions",
+       "before": "My name ",
+       "after": " (be) Aziz. Nice to meet you.",
+       "accepted_answers": [
+        "is"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "is"
+       ]
+      },
+      {
+       "hint_uz": "Birinchi marta tanishganda aytiladigan ibora.",
+       "correct_feedback_uz": "Yangi odam bilan tanishganda “Nice to meet you” deyiladi.",
+       "full_sentence": "Nice to meet you, Tom.",
+       "wrong_feedback_uz": "Birinchi marta tanishganda qaysi fe’l ishlatiladi? “to” dan keyin fe’lning asosiy shakli keladi.",
+       "reveal_title_uz": "To‘g‘ri javob: meet",
+       "reveal_explanation_uz": "Nice to meet you — birinchi marta tanishganda. Tanish odam bilan qayta uchrashganda “Nice to see you” ham ishlatiladi.",
+       "topic_tag": "Introductions",
+       "before": "Nice to ",
+       "after": " you, Tom.",
+       "accepted_answers": [
+        "meet"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "meet"
+       ]
+      },
+      {
+       "hint_uz": "Ega “you”. “be” fe’lining qaysi shakli “you” bilan keladi?",
+       "correct_feedback_uz": "“you” bilan “are” ishlatiladi: How are you?",
+       "full_sentence": "How are you today?",
+       "wrong_feedback_uz": "“You” bilan “is” ishlatilmaydi. “be” fe’lining boshqa shaklini sinab ko‘ring.",
+       "reveal_title_uz": "To‘g‘ri javob: are",
+       "reveal_explanation_uz": "You, we, they bilan are ishlatiladi. How are you? — Qalaysiz?",
+       "topic_tag": "Greetings",
+       "before": "How ",
+       "after": " (be) you today?",
+       "accepted_answers": [
+        "are"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "are"
+       ]
+      },
+      {
+       "hint_uz": "Uyquga ketayotganda yoki kechqurun xayrlashganda aytiladi.",
+       "correct_feedback_uz": "Xayrlashganda yoki uxlashdan oldin “Good night” deyiladi.",
+       "full_sentence": "Good night, Aziz. See you later!",
+       "wrong_feedback_uz": "“Good” bilan xayrlashish uchun qaysi so‘z keladi? Kechqurun uxlashdan oldin qanday deyiladi?",
+       "reveal_title_uz": "To‘g‘ri javob: night",
+       "reveal_explanation_uz": "Good night — xayrlashish va uyquga ketishdan oldin. Good morning, Good afternoon, Good evening — salomlashish.",
+       "topic_tag": "Goodbye",
+       "before": "Good ",
+       "after": ", Aziz. See you later!",
+       "accepted_answers": [
+        "night"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "night"
+       ]
+      }
+     ]
+    },
+    {
+     "order": 2,
+     "type": "multiple_choice",
+     "title": "Multiple Choice",
+     "subtitle_uz": "Test",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "Which greeting do you use in the morning?",
+       "options": [
+        "Good night",
+        "Goodbye",
+        "Good morning",
+        "Good evening"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "Ertalab “Good morning” deyiladi. “Good night” — uyquga ketishdan oldin, “Goodbye” — xayrlashish, “Good evening” — kechqurun salomi.",
+       "topic_tag": "Greetings"
+      },
+      {
+       "prompt": "___, Anna! How are you?",
+       "options": [
+        "Goodbye",
+        "Hello",
+        "Good night",
+        "See you"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Salomlashishda “Hello” ishlatiladi. “Goodbye” va “See you” — xayrlashish, “Good night” esa uyquga ketishdan oldin aytiladi.",
+       "topic_tag": "Greetings"
+      },
+      {
+       "prompt": "Good ___, Tom. It is 11 p.m. and I am tired.",
+       "options": [
+        "morning",
+        "afternoon",
+        "evening",
+        "night"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "Soat 23:00 da “Good night” aytiladi. “Good morning” ertalab, “Good afternoon” tushda, “Good evening” kechqurun salomi uchun.",
+       "topic_tag": "Greetings"
+      },
+      {
+       "prompt": "Goodbye, Tom. ___ tomorrow!",
+       "options": [
+        "Hello",
+        "Good",
+        "See you",
+        "Nice"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "Xayrlashishdan keyin “See you tomorrow” deyiladi. “Hello” salom, “Good” va “Nice” bu yerda gap tuzilishiga mos emas.",
+       "topic_tag": "Goodbye"
+      },
+      {
+       "prompt": "___ name is Tom.",
+       "options": [
+        "I",
+        "Me",
+        "Mine",
+        "My"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "“Name” oldidan egalik olmoshi “My” keladi: My name is Tom. “I”, “Me” va “Mine” bu o‘rinda to‘g‘ri emas.",
+       "topic_tag": "Introductions"
+      },
+      {
+       "prompt": "How ___ you today?",
+       "options": [
+        "is",
+        "are",
+        "am",
+        "do"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“You” bilan “are” ishlatiladi: How are you? “Is” va “am” birlik uchun, “do” esa bu gapda mos emas.",
+       "topic_tag": "Greetings"
+      },
+      {
+       "prompt": "Hi, Aziz. I ___ fine, thanks.",
+       "options": [
+        "am",
+        "is",
+        "are",
+        "be"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "Ega “I” bilan “am” ishlatiladi: I am fine. “Is” va “are” boshqa egalar bilan, “be” esa shakl sifatida ishlatilmaydi.",
+       "topic_tag": "Introductions"
+      },
+      {
+       "prompt": "Which goodbye is the most polite for a teacher?",
+       "options": [
+        "Bye!",
+        "See ya!",
+        "Goodbye, Mr. Karimov.",
+        "Hey!"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "Rasmiy muloqotda “Goodbye, Mr. Karimov.” to‘g‘ri. “Bye!” va “See ya!” norasmiy, “Hey!” esa xayrlashish emas.",
+       "topic_tag": "Goodbye"
+      },
+      {
+       "prompt": "Anna: Hi, Tom. Tom: Hi, Anna. ___? Anna: I’m good, thanks.",
+       "options": [
+        "Where are you",
+        "What is your name",
+        "Good morning",
+        "How are you"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "Hol so‘rashda “How are you?” ishlatiladi. “Where are you” joy so‘raydi, “What is your name” ism so‘raydi, “Good morning” esa salom.",
+       "topic_tag": "Greetings"
+      },
+      {
+       "prompt": "Tom: Goodbye, Anna. Anna: ___",
+       "options": [
+        "Hello, Tom.",
+        "See you later, Tom.",
+        "How are you?",
+        "My name is Anna."
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Xayrlashuvga javob “See you later, Tom.” bo‘ladi. “Hello” salom, “How are you?” hol so‘rash, “My name is Anna.” ism aytish uchun.",
+       "topic_tag": "Goodbye"
+      }
+     ]
+    },
+    {
+     "order": 3,
+     "type": "lesson_review",
+     "title": "Lesson Review",
+     "subtitle_uz": "Yakuniy takrorlash",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "Tom: Good evening, Anna. Anna: Good evening, Tom. ___? Tom: Fine, thanks.",
+       "options": [
+        "Where are you from?",
+        "How are you?",
+        "How you are?",
+        "How is you?"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Hol so‘rash uchun to‘g‘ri tuzilma “How are you?”. “How you are?” va “How is you?” grammatik xato, “Where are you from?” esa boshqa savol.",
+       "topic_tag": "Greetings"
+      },
+      {
+       "prompt": "It is 8 a.m. You meet your friend Aziz. What do you say?",
+       "options": [
+        "Good night, Aziz!",
+        "See you tomorrow, Aziz!",
+        "Good evening, Aziz!",
+        "Good morning, Aziz!"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "Soat 8 da ertalab bo‘ladi, shuning uchun “Good morning, Aziz!” to‘g‘ri. “Good night” va “Good evening” bu vaqtga mos emas, “See you tomorrow” esa xayrlashish.",
+       "topic_tag": "Greetings"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Alphabet and Spelling",
+   "description_uz": "Ingliz alifbosidagi 26 ta harfni va so‘zlarni harf-harf aytishni o‘rganasiz. Videodan so‘ng uchta topshiriqni bajaring.",
+   "review_tip_uz": "Alifbo — 26 ta harf, ism va gap boshi bosh harf bilan yoziladi. Tashkent starts with a capital letter.",
+   "notes": {
+    "rules": [
+     {
+      "label": "Alifbo",
+      "rule_uz": "26 ta harf: A–Z",
+      "accent": "26 ta harf"
+     },
+     {
+      "label": "Bosh harf",
+      "rule_uz": "Ism va gap boshi: bosh harf (capital letter)",
+      "accent": "bosh harf",
+      "example": {
+       "text": "Aziz is from Tashkent.",
+       "bold": [
+        "Aziz",
+        "Tashkent"
+       ]
+      }
+     },
+     {
+      "label": "Imlo",
+      "rule_uz": "So‘zni harf-harf ayting: S-A-M-A-R-K-A-N-D",
+      "accent": "harf-harf",
+      "example": {
+       "text": "Please spell your name.",
+       "bold": [
+        "spell"
+       ]
+      }
+     }
+    ],
+    "examples": [
+     {
+      "text": "Please spell your surname slowly.",
+      "tokens": [
+       {
+        "start": 18,
+        "end": 25,
+        "text": "surname",
+        "sense_id": null
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "order": 1,
+     "type": "fill_gaps",
+     "title": "Fill in the Gaps",
+     "subtitle_uz": "Bo‘sh joyni to‘ldirish",
+     "required": true,
+     "questions": [
+      {
+       "hint_uz": "Savol “How do you…?” — harflarni ketma-ket aytish uchun qaysi fe’l kerak?",
+       "correct_feedback_uz": "“Spell” — so‘zning harflarini tartib bilan aytish fe’li.",
+       "full_sentence": "How do you spell your name?",
+       "wrong_feedback_uz": "Savolda ismni harf-harf aytish haqida so‘rалган. Harflarni ketma-ket aytadigan fe’lni tanlang.",
+       "reveal_title_uz": "To‘g‘ri javob: spell",
+       "reveal_explanation_uz": "spell — so‘zning har bir harfini aytish. How do you spell…? — “qanday yozasiz?” degan savol.",
+       "topic_tag": "The Alphabet and Spelling",
+       "before": "How do you ",
+       "after": " your name?",
+       "accepted_answers": [
+        "spell"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "spell"
+       ]
+      },
+      {
+       "hint_uz": "Alifbodagi har bir belgi nima deb ataladi?",
+       "correct_feedback_uz": "Alifbodagi har bir belgi “letter” deb ataladi.",
+       "full_sentence": "The first letter of the alphabet is “A”.",
+       "wrong_feedback_uz": "“The first ___” — alifbo belgisini bildiradi. Alifbo belgisi uchun so‘zni tanlang.",
+       "reveal_title_uz": "To‘g‘ri javob: letter",
+       "reveal_explanation_uz": "the first letter — alifbodagi birinchi harf. “A” — birinchi harf.",
+       "topic_tag": "The Alphabet and Spelling",
+       "before": "The first ",
+       "after": " of the alphabet is “A”.",
+       "accepted_answers": [
+        "letter"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "letter"
+       ]
+      },
+      {
+       "hint_uz": "Ism va gap boshi uchun qanday harf ishlatiladi?",
+       "correct_feedback_uz": "Ism yoki gap boshida bosh harf — “capital letter” yoziladi.",
+       "full_sentence": "Please write your name with a capital letter at the start.",
+       "wrong_feedback_uz": "“At the start” — boshida degani. Ism boshida qaysi harf yoziladi, kichikmi yoki bosh harfmi?",
+       "reveal_title_uz": "To‘g‘ri javob: capital letter",
+       "reveal_explanation_uz": "capital letter — bosh harf. Ism “Aziz”, “Tashkent” kabi katta harf bilan yoziladi.",
+       "topic_tag": "The Alphabet and Spelling",
+       "before": "Please write your name with a ",
+       "after": " at the start.",
+       "accepted_answers": [
+        "capital letter"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "capital letter"
+       ]
+      },
+      {
+       "hint_uz": "Biror narsani qayta aytishni so‘rang. Qaysi fe’l kerak? (qaytarmoq)",
+       "correct_feedback_uz": "“Repeat” — biror narsani qayta aytish yoki takrorlash.",
+       "full_sentence": "Could you repeat that, please?",
+       "wrong_feedback_uz": "“Could you…?” dan keyin fe’lning asosiy shakli keladi. Qayta aytishni so‘raydigan fe’lni tanlang.",
+       "reveal_title_uz": "To‘g‘ri javob: repeat",
+       "reveal_explanation_uz": "repeat — takrorlamoq. “Could you” dan keyin fe’lning asosiy shakli keladi: Could you repeat?",
+       "topic_tag": "The Alphabet and Spelling",
+       "before": "Could you ",
+       "after": " that, please?",
+       "accepted_answers": [
+        "repeat"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "repeat"
+       ]
+      },
+      {
+       "hint_uz": "Ismni eshitmadingiz yoki tushunmadingiz. Qaysi fe’l mos keladi?",
+       "correct_feedback_uz": "Didn’t dan keyin fe’lning asosiy shakli keladi: catch.",
+       "full_sentence": "Sorry, I didn’t catch your name.",
+       "wrong_feedback_uz": "“Didn’t” bilan fe’lga -ed qo‘shilmaydi. Fe’lning asosiy shaklini yozing.",
+       "reveal_title_uz": "To‘g‘ri javob: catch",
+       "reveal_explanation_uz": "didn’t catch — ilg‘amoq, tushunmoq. Didn’t bilan fe’l o‘z shaklida qoladi.",
+       "topic_tag": "The Alphabet and Spelling",
+       "before": "Sorry, I didn’t ",
+       "after": " your name.",
+       "accepted_answers": [
+        "catch"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "catch"
+       ]
+      },
+      {
+       "hint_uz": "Bu harflar qaysi turga kiradi? Ular unli harflar.",
+       "correct_feedback_uz": "A, E, I, O, U — unli harflar, ingliz tilida “vowels” deyiladi.",
+       "full_sentence": "The letters “A”, “E”, “I”, “O”, “U” are vowels.",
+       "wrong_feedback_uz": "Bu harflar undosh emas. Unli harflar nomini eslang.",
+       "reveal_title_uz": "To‘g‘ri javob: vowels",
+       "reveal_explanation_uz": "vowels — unli harflar: A, E, I, O, U. Qolgan harflar consonants (undosh) deyiladi.",
+       "topic_tag": "The Alphabet and Spelling",
+       "before": "The letters “A”, “E”, “I”, “O”, “U” are ",
+       "after": ".",
+       "accepted_answers": [
+        "vowels"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "vowels"
+       ]
+      },
+      {
+       "hint_uz": "“cat” so‘zini harf-harf sanang: c-a-t.",
+       "correct_feedback_uz": "“Cat” — uchta harf: c, a, t. Harflar sonini “letters” bilan aytamiz.",
+       "full_sentence": "The word “cat” has three letters.",
+       "wrong_feedback_uz": "Harflarni sanang: c, a, t. Nechta harf chiqdi?",
+       "reveal_title_uz": "To‘g‘ri javob: three letters",
+       "reveal_explanation_uz": "c-a-t = three letters. “Three” — uch, “letters” — harflar.",
+       "topic_tag": "The Alphabet and Spelling",
+       "before": "The word “cat” has ",
+       "after": ".",
+       "accepted_answers": [
+        "three letters"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "three letters"
+       ]
+      },
+      {
+       "hint_uz": "Bilmasligingizni bildiradigan ifoda kerak. “I” bilan qisqa shakl ishlatiladi.",
+       "correct_feedback_uz": "“I” bilan bilmaslik: don’t know. Qisqa shakl ko‘proq ishlatiladi.",
+       "full_sentence": "I don’t know how to spell it.",
+       "wrong_feedback_uz": "“I” bilan inkor: don’t + fe’l. Bilmaslikni ifodalovchi so‘zlarni tanlang.",
+       "reveal_title_uz": "To‘g‘ri javob: don’t know",
+       "reveal_explanation_uz": "I don’t know — bilmayman. “do not know” ham to‘g‘ri, lekin qisqa shakl ko‘proq ishlatiladi.",
+       "topic_tag": "The Alphabet and Spelling",
+       "before": "I ",
+       "after": " how to spell it.",
+       "accepted_answers": [
+        "don’t know",
+        "do not know"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "don’t know"
+       ]
+      }
+     ]
+    },
+    {
+     "order": 2,
+     "type": "multiple_choice",
+     "title": "Multiple Choice",
+     "subtitle_uz": "Test",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "Can you ___ your surname, please?",
+       "options": [
+        "spell",
+        "spells",
+        "spelling",
+        "spelled"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "“Can” dan keyin fe’lning asosiy shakli keladi: spell. “Spells”, “spelling” va “spelled” bu yerda noto‘g‘ri.",
+       "topic_tag": "The Alphabet and Spelling"
+      },
+      {
+       "prompt": "There are ___ letters in the English alphabet.",
+       "options": [
+        "twenty-four",
+        "twenty-six",
+        "twenty-eight",
+        "thirty"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Ingliz alifbosida 26 ta harf bor: twenty-six. Boshqa sonlar noto‘g‘ri.",
+       "topic_tag": "The Alphabet and Spelling"
+      },
+      {
+       "prompt": "Which word is spelled correctly?",
+       "options": [
+        "Malica",
+        "Malyka",
+        "Malikah",
+        "Malika"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "“Malika” to‘g‘ri yoziladi: M-A-L-I-K-A. Qolganlarida harf xatolari bor.",
+       "topic_tag": "The Alphabet and Spelling"
+      },
+      {
+       "prompt": "Please ___ the letters again slowly.",
+       "options": [
+        "say",
+        "saying",
+        "says",
+        "said"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "“Please” dan keyin fe’lning asosiy shakli keladi: say. “Saying”, “says” va “said” noto‘g‘ri.",
+       "topic_tag": "The Alphabet and Spelling"
+      },
+      {
+       "prompt": "Which letter is a vowel?",
+       "options": [
+        "K",
+        "M",
+        "O",
+        "S"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "Unli harflar: A, E, I, O, U. “O” unli harf. K, M va S — undosh harflar.",
+       "topic_tag": "The Alphabet and Spelling"
+      },
+      {
+       "prompt": "Aziz’s name starts with a ___ letter “A”.",
+       "options": [
+        "small",
+        "capital",
+        "double",
+        "final"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Ism bosh harf bilan yoziladi: capital letter. “Small” kichik harf, “double” ikki marta, “final” oxirgi degani.",
+       "topic_tag": "The Alphabet and Spelling"
+      },
+      {
+       "prompt": "How do you ___ the word “Samarkand”?",
+       "options": [
+        "spelling",
+        "spells",
+        "spelled",
+        "spell"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "So‘zni harf-harf aytish uchun “How do you” dan keyin spell keladi. Boshqa shakllar bu yerda ishlamaydi.",
+       "topic_tag": "The Alphabet and Spelling"
+      },
+      {
+       "prompt": "The letters “L-E-I-L-A” spell the name ___.",
+       "options": [
+        "Lila",
+        "Layla",
+        "Lela",
+        "Leila"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "L-E-I-L-A — Leila. “Lila”, “Layla” va “Lela” harflari boshqacha.",
+       "topic_tag": "The Alphabet and Spelling"
+      },
+      {
+       "prompt": "Sorry, I didn’t ___ the word. Can you spell it?",
+       "options": [
+        "hear",
+        "heard",
+        "hearing",
+        "hears"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "“Didn’t” dan keyin fe’lning asosiy shakli keladi: hear. “Heard”, “hearing” va “hears” noto‘g‘ri.",
+       "topic_tag": "The Alphabet and Spelling"
+      },
+      {
+       "prompt": "Which word has a double letter?",
+       "options": [
+        "Malika",
+        "Tom",
+        "Anna",
+        "Samarkand"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "Anna — A-N-N-A, ikki marta n yozilgan. Malika, Tom va Samarkand ichida ikki marta yozilgan harf yo‘q.",
+       "topic_tag": "The Alphabet and Spelling"
+      }
+     ]
+    },
+    {
+     "order": 3,
+     "type": "lesson_review",
+     "title": "Lesson Review",
+     "subtitle_uz": "Yakuniy takrorlash",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "Sorry, I ___ your surname. Can you spell it, please?",
+       "options": [
+        "don’t catch",
+        "didn’t catches",
+        "not catch",
+        "didn’t catch"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "O‘tgan zamon inkorida didn’t + fe’lning asosiy shakli keladi: didn’t catch. “Catches” va “not catch” noto‘g‘ri.",
+       "topic_tag": "The Alphabet and Spelling"
+      },
+      {
+       "prompt": "Which sentence about the alphabet is correct?",
+       "options": [
+        "English alphabet has 26 letters.",
+        "The English alphabet has 26 letters.",
+        "The English alphabet have 26 letters.",
+        "English alphabets has 26 letter."
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“The English alphabet” — birlik ega, shuning uchun has va letters to‘g‘ri. “Have” va “alphabets” bu yerda noto‘g‘ri.",
+       "topic_tag": "The Alphabet and Spelling"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Numbers 1–100",
+   "description_uz": "Sonlar 1 dan 100 gacha: ularni aytishni va yozishni, yosh, narx va miqdorni ayta olishni o‘rganasiz. Videodan so‘ng uchta topshiriqni bajaring.",
+   "review_tip_uz": "13–19 da -teen, 20–90 da -ty bo‘ladi: thirteen (13) va thirty (30). I am thirteen years old.",
+   "notes": {
+    "rules": [
+     {
+      "label": "13–19",
+      "rule_uz": "13–19 → -teen",
+      "accent": "-teen",
+      "example": {
+       "text": "I am sixteen years old.",
+       "bold": [
+        "sixteen"
+       ]
+      }
+     },
+     {
+      "label": "20, 30, 40…",
+      "rule_uz": "20, 30… → -ty",
+      "accent": "-ty",
+      "example": {
+       "text": "He has thirty books.",
+       "bold": [
+        "thirty"
+       ]
+      }
+     },
+     {
+      "label": "100",
+      "rule_uz": "one hundred",
+      "accent": "hundred",
+      "example": {
+       "text": "The school has one hundred students.",
+       "bold": [
+        "one hundred"
+       ]
+      }
+     }
+    ],
+    "examples": [
+     {
+      "text": "Aziz found ninety-nine coins in an old jar.",
+      "tokens": [
+       {
+        "start": 39,
+        "end": 42,
+        "text": "jar",
+        "sense_id": null
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "order": 1,
+     "type": "fill_gaps",
+     "title": "Fill in the Gaps",
+     "subtitle_uz": "Bo‘sh joyni to‘ldirish",
+     "required": true,
+     "questions": [
+      {
+       "hint_uz": "Son 25 — 20 + 5. Ikki qism bitta son sifatida yoziladi.",
+       "correct_feedback_uz": "20–90 oralig‘ida onlik son va birlik son defis bilan yoziladi.",
+       "full_sentence": "I am twenty-five years old.",
+       "wrong_feedback_uz": "Son 25 ni yozing. “twenty” va “five” ni defis bilan bog‘lang.",
+       "reveal_title_uz": "To‘g‘ri javob: twenty-five",
+       "reveal_explanation_uz": "25 = twenty + five → twenty-five. 20–90 da onlik son va birlik son defis bilan yoziladi.",
+       "topic_tag": "Numbers 1–100 · 20–90",
+       "before": "I am ",
+       "after": " years old.",
+       "accepted_answers": [
+        "twenty-five",
+        "twenty five"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "twenty-five"
+       ]
+      },
+      {
+       "hint_uz": "Son 13. 13 dan 19 gacha sonlar -teen bilan tugaydi.",
+       "correct_feedback_uz": "13–19 oralig‘idagi sonlar -teen bilan tugaydi.",
+       "full_sentence": "Malika is thirteen years old.",
+       "wrong_feedback_uz": "13 ni yozing. “thirty” 30 degani, 13 uchun boshqa so‘z kerak.",
+       "reveal_title_uz": "To‘g‘ri javob: thirteen",
+       "reveal_explanation_uz": "13 = thirteen. 13 dan 19 gacha sonlar -teen bilan tugaydi: thirteen, fourteen … nineteen. “thirty” esa 30.",
+       "topic_tag": "Numbers 1–100 · 13–19",
+       "before": "Malika is ",
+       "after": " years old.",
+       "accepted_answers": [
+        "thirteen"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "thirteen"
+       ]
+      },
+      {
+       "hint_uz": "Son 40. 20 dan 90 gacha o‘nliklar -ty bilan tugaydi.",
+       "correct_feedback_uz": "20 dan 90 gacha o‘nliklar -ty bilan tugaydi.",
+       "full_sentence": "Tom has forty books on his desk.",
+       "wrong_feedback_uz": "40 ni yozing. “fourteen” 14 degani, 40 uchun boshqa so‘z kerak.",
+       "reveal_title_uz": "To‘g‘ri javob: forty",
+       "reveal_explanation_uz": "40 = forty. “four” dan “forty” hosil bo‘ladi (u tushib, -ty qo‘shiladi). “fourteen” bilan adashtirmang.",
+       "topic_tag": "Numbers 1–100 · 20–90",
+       "before": "Tom has ",
+       "after": " books on his desk.",
+       "accepted_answers": [
+        "forty"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "forty"
+       ]
+      },
+      {
+       "hint_uz": "Bir haftada necha kun borligini eslang.",
+       "correct_feedback_uz": "1 dan 12 gacha sonlar alohida so‘z bilan yoziladi.",
+       "full_sentence": "There are seven days in a week.",
+       "wrong_feedback_uz": "Haftada 7 kun bor. Sonni so‘z bilan yozing.",
+       "reveal_title_uz": "To‘g‘ri javob: seven",
+       "reveal_explanation_uz": "7 = seven. 1 dan 12 gacha sonlar alohida so‘z bilan yoziladi: one, two, three … twelve.",
+       "topic_tag": "Numbers 1–100 · 1–12",
+       "before": "There are ",
+       "after": " days in a week.",
+       "accepted_answers": [
+        "seven"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "seven"
+       ]
+      },
+      {
+       "hint_uz": "Son 72 — 70 + 2. Avval o‘nlik, keyin birlik keladi.",
+       "correct_feedback_uz": "O‘nlik son va birlik son defis bilan yoziladi.",
+       "full_sentence": "My grandmother is seventy-two years old.",
+       "wrong_feedback_uz": "70 + 2 ni o‘nlik va birlik so‘z bilan yozing: seventy va two.",
+       "reveal_title_uz": "To‘g‘ri javob: seventy-two",
+       "reveal_explanation_uz": "72 = seventy-two. Avval o‘nlik (seventy), keyin birlik (two), orasida defis.",
+       "topic_tag": "Numbers 1–100 · 20–90",
+       "before": "My grandmother is ",
+       "after": " years old.",
+       "accepted_answers": [
+        "seventy-two",
+        "seventy two"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "seventy-two"
+       ]
+      },
+      {
+       "hint_uz": "Son 100. Yuzlik sonlar “hundred” so‘zi bilan yoziladi.",
+       "correct_feedback_uz": "100 = one hundred yoki a hundred. Yuzlik sonda “hundred” ishlatiladi.",
+       "full_sentence": "The jacket costs one hundred dollars.",
+       "wrong_feedback_uz": "Son 100 ni yozing. “hundred” so‘zini unutmang.",
+       "reveal_title_uz": "To‘g‘ri javob: one hundred",
+       "reveal_explanation_uz": "100 = one hundred yoki a hundred. Miqdor bilan “hundreds” ishlatilmaydi.",
+       "topic_tag": "Numbers 1–100 · 100",
+       "before": "The jacket costs ",
+       "after": " dollars.",
+       "accepted_answers": [
+        "one hundred",
+        "a hundred"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "one hundred"
+       ]
+      },
+      {
+       "hint_uz": "Son 12. 1 dan 12 gacha sonlar alohida so‘z bilan yoziladi.",
+       "correct_feedback_uz": "12 = twelve. 11 (eleven) va 12 (twelve) alohida so‘z sifatida o‘rganiladi.",
+       "full_sentence": "The café has twelve tables inside.",
+       "wrong_feedback_uz": "12 ni yozing. Bu son -teen bilan tugamaydi.",
+       "reveal_title_uz": "To‘g‘ri javob: twelve",
+       "reveal_explanation_uz": "12 = twelve. Bu son -teen bilan tugamaydi; 11 (eleven) va 12 (twelve) alohida so‘z sifatida yodlanadi.",
+       "topic_tag": "Numbers 1–100 · 1–12",
+       "before": "The café has ",
+       "after": " tables inside.",
+       "accepted_answers": [
+        "twelve"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "twelve"
+       ]
+      },
+      {
+       "hint_uz": "Anna 20 yoshda. 20 dan 90 gacha sonlar -ty bilan tugaydi.",
+       "correct_feedback_uz": "Teen bilan tugagan (19) va -ty bilan tugagan (20) sonlarni farqlang.",
+       "full_sentence": "Anna is twenty years old, and Tom is nineteen.",
+       "wrong_feedback_uz": "Tom 19 yoshda. Anna uchun -ty bilan tugagan son kerak.",
+       "reveal_title_uz": "To‘g‘ri javob: twenty",
+       "reveal_explanation_uz": "20 = twenty. 19 (nineteen) — teen, 20 (twenty) — ty. Ularni adashtirmang.",
+       "topic_tag": "Numbers 1–100 · 13 vs 30",
+       "before": "Anna is ",
+       "after": " years old, and Tom is nineteen.",
+       "accepted_answers": [
+        "twenty"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "twenty"
+       ]
+      }
+     ]
+    },
+    {
+     "order": 2,
+     "type": "multiple_choice",
+     "title": "Multiple Choice",
+     "subtitle_uz": "Test",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "Which number is “fifty”?",
+       "options": [
+        "15",
+        "50",
+        "5",
+        "500"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“fifty” — 50. “15” bu fifteen, “5” bu five, “500” esa five hundred.",
+       "topic_tag": "Numbers 1–100 · Spelling"
+      },
+      {
+       "prompt": "The number 40 is ___.",
+       "options": [
+        "forty",
+        "fourteen",
+        "fortyteen",
+        "four ty"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "40 = forty. “fourteen” 14, “fortyteen” va “four ty” noto‘g‘ri yozilgan.",
+       "topic_tag": "Numbers 1–100 · 20–90"
+      },
+      {
+       "prompt": "I have ___ brothers.",
+       "options": [
+        "to",
+        "too",
+        "two",
+        "tree"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "“two” son (2). “to” predlog, “too” esa “ham” yoki “juda” ma’nosida. “tree” — daraxt.",
+       "topic_tag": "Numbers 1–100 · Homophones"
+      },
+      {
+       "prompt": "Which sentence is correct?",
+       "options": [
+        "She are thirteen years old.",
+        "She is thirteen years old.",
+        "She has thirteen years.",
+        "She is thirteen year old."
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“She” bilan “is” ishlatiladi va yoshda “years old” deyiladi. “She are” va “She has thirteen years” noto‘g‘ri.",
+       "topic_tag": "Numbers 1–100 · 13–19"
+      },
+      {
+       "prompt": "There ___ twenty students in the room.",
+       "options": [
+        "is",
+        "are",
+        "am",
+        "be"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“twenty students” ko‘plik, shuning uchun “are” ishlatiladi. “is” birlik uchun, “am” esa “I” bilan.",
+       "topic_tag": "Numbers 1–100 · Plural"
+      },
+      {
+       "prompt": "The number 70 is ___.",
+       "options": [
+        "seventy",
+        "seventeen",
+        "seventh",
+        "sevent"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "70 = seventy. “seventeen” 17, “seventh” tartib son (7-chi), “sevent” yozilishi noto‘g‘ri.",
+       "topic_tag": "Numbers 1–100 · 20–90"
+      },
+      {
+       "prompt": "Which is the correct spelling of 80?",
+       "options": [
+        "eightty",
+        "eighty",
+        "eightey",
+        "eigthy"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "80 = eighty. Harflar “eighty” shaklida yoziladi: ikkita “t” yo‘q, “gh” bor.",
+       "topic_tag": "Numbers 1–100 · Spelling"
+      },
+      {
+       "prompt": "The new bus has ___ seats.",
+       "options": [
+        "one hundreds",
+        "hundred one",
+        "one hundred",
+        "hundred"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "100 = one hundred. “one hundreds” noto‘g‘ri, “hundred one” tartibi buzilgan, “hundred” yolg‘iz qolgan.",
+       "topic_tag": "Numbers 1–100 · 100"
+      },
+      {
+       "prompt": "Ten plus five ___ fifteen.",
+       "options": [
+        "is",
+        "are",
+        "be",
+        "am"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "Ten plus five — bitta miqdor, shuning uchun “is” ishlatiladi. “are” ko‘plik uchun.",
+       "topic_tag": "Numbers 1–100 · Simple sums"
+      },
+      {
+       "prompt": "What comes after ninety-nine?",
+       "options": [
+        "ninety-ten",
+        "hundred",
+        "nineteen hundred",
+        "one hundred"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "99 dan keyin 100 keladi: one hundred. “ninety-ten” mantiqsiz, “nineteen hundred” 1900 degani.",
+       "topic_tag": "Numbers 1–100 · After 99"
+      }
+     ]
+    },
+    {
+     "order": 3,
+     "type": "lesson_review",
+     "title": "Lesson Review",
+     "subtitle_uz": "Yakuniy takrorlash",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "I have sixty-five pens, and my friend has ___ pens. Together we have a hundred.",
+       "options": [
+        "thirty-fifteen",
+        "thirty-five",
+        "fifty-five",
+        "fourty-five"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "100 − 65 = 35: thirty-five. “fifty-five” qo‘shish xatosi, “fourty-five” yozilishi noto‘g‘ri, “thirty-fifteen” mavjud son emas.",
+       "topic_tag": "Numbers 1–100 · Arithmetic"
+      },
+      {
+       "prompt": "Which sentence means “The ticket costs 90 dollars”?",
+       "options": [
+        "The ticket costs nineteen dollars.",
+        "The ticket costs ninety dollars.",
+        "The ticket costs nine dollars.",
+        "The ticket costs ninety-nine dollars."
+       ],
+       "correct_index": 1,
+       "explanation_uz": "90 = ninety. “nineteen” 19, “nine” 9, “ninety-nine” 99 bo‘lgani uchun noto‘g‘ri.",
+       "topic_tag": "Numbers 1–100 · 13 vs 90"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

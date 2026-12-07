@@ -14,6 +14,7 @@ User = get_user_model()
 class RegisterSerializer(serializers.Serializer):
     username = serializers.CharField(max_length=150)
     password = serializers.CharField(write_only=True, min_length=6)
+    first_name = serializers.CharField(max_length=150, required=False, allow_blank=True, default="")
 
     def validate_username(self, value):
         if User.objects.filter(username__iexact=value).exists():
@@ -32,10 +33,11 @@ class RegisterView(APIView):
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user = User.objects.create_user(
-            username=serializer.validated_data["username"], password=serializer.validated_data["password"]
-        )
-        return Response({"id": user.id, "username": user.username}, status=status.HTTP_201_CREATED)
+        data = serializer.validated_data
+        first_name = (data.get("first_name") or "").strip() or data["username"]
+        user = User.objects.create_user(username=data["username"], password=data["password"], first_name=first_name)
+        return Response({"id": user.id, "username": user.username, "first_name": user.first_name},
+                        status=status.HTTP_201_CREATED)
 
 
 urlpatterns = [

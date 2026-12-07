@@ -190,6 +190,14 @@ class TurnCreateView(APIView):
             except OSError:
                 pass
 
+        # Kunlik faollik: o'quvchi gapirgan vaqt + AI javobini tinglash (~2.5 so'z/soniya)
+        try:
+            from learning.services.activity import record_activity
+
+            record_activity(request.user, "speaking_ai", seconds=duration + len(reply.split()) / 2.5)
+        except Exception:  # faollik hisobi suhbatni hech qachon buzmasin
+            logger.exception("speaking_ai faolligini yozib bo'lmadi")
+
         return Response(
             {
                 "user_turn": UserTurnSerializer(user_turn).data,
@@ -250,9 +258,13 @@ class LiveTokenView(APIView):
         return Response(live.create_token(request.user, conversation))
 
 
+# Hammaga ochiq kontent papkalari (mavzu, kurs, dars, lug'at, shadowing rasmlari)
+PUBLIC_MEDIA_PREFIXES = ("topics/", "courses/", "lessons/", "vocab/", "shadowing/")
+
+
 def protected_media(request, path):
-    """Media fayllar: o'quvchi audiolari faqat admin uchun, mavzu rasmlari hammaga ochiq."""
-    if not path.startswith("topics/") and not (request.user.is_authenticated and request.user.is_staff):
+    """Media fayllar: o'quvchi audiolari faqat admin uchun, kontent rasmlari hammaga ochiq."""
+    if not path.startswith(PUBLIC_MEDIA_PREFIXES) and not (request.user.is_authenticated and request.user.is_staff):
         raise Http404
     try:
         full = safe_join(str(settings.MEDIA_ROOT), path)

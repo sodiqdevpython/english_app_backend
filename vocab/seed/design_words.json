@@ -1,0 +1,254 @@
+{
+  "_comment": "Dizayndagi so'zlar (SCREENS.md matnlari aynan). build_vocab_seed shu fayldan boshlab yetishmayotgan ssenariy/sahnalarni AI bilan to'ldirib, entries.json'ga yozadi.",
+  "entries": [
+    {
+      "headword": "obvious",
+      "ipa": "/ˈɒb.vi.əs/",
+      "senses": [
+        {
+          "key": "obvious-adj",
+          "pos": "adjective",
+          "word_display": "obvious",
+          "level": "B1",
+          "meaning_uz_short": "yaqqol, ayon",
+          "meaning_uz_full": "yaqqol, ayon, aniq-ravshan",
+          "definition_en": "Easy to see, notice, or understand.",
+          "examples": [{"text": "It was obvious where the elephant was hiding.", "highlight": "obvious", "translation_uz": "Filning qayerda yashiringani yaqqol ko‘rinib turardi."}],
+          "synonyms": ["clear", "evident", "apparent", "plain", "noticeable", "visible"],
+          "thumbnail": {"file": "word_obvious_elephant_behind_tree.svg", "alt_uz": "Katta fil ingichka daraxt ortiga yashirinmoqchi, lekin butun gavdasi ko‘rinib turibdi."},
+          "scenarios": [
+            {
+              "kind": "general", "interest": "",
+              "image": {"file": "word_obvious_chocolate_face_kitchen.svg", "alt_uz": "Oshxonada og‘zi atrofi shokoladga bo‘yalgan bola, onasi qo‘llarini qovushtirib unga qarab turibdi."},
+              "example_en": "It was obvious who had eaten the chocolate.", "highlight": "obvious",
+              "translation_uz": "Shokoladni kim yeganligi yaqqol ko‘rinib turardi.",
+              "explain_uz": "Rasmdagi vaziyat: bolaning yuzidagi shokolad kim yeganini hammaga ko‘rsatib turibdi.",
+              "clue_uz": "Rasmga yana qarang: bolaning yuzi shokoladga bo‘yalgan. Qaysi so‘z “yaqqol ko‘rinib turgan” degani?"
+            },
+            {
+              "kind": "personal", "interest": "Gaming",
+              "image": {"file": "word_obvious_game_player_hiding.svg", "alt_uz": "Tungi o‘yin sahnasi: o‘yinchi butaga yashiringan, boshi uzra katta yorqin belgi osilib turibdi."},
+              "example_en": "With that marker above his head, his hiding spot was obvious.", "highlight": "obvious",
+              "translation_uz": "Boshidagi o‘sha belgi tufayli uning yashiringan joyi yaqqol ko‘rinib turardi.",
+              "explain_uz": "Rasmdagi vaziyat: o‘yinchi butaga yashiringan, lekin boshidagi belgi uni hammaga ko‘rsatib turibdi.",
+              "clue_uz": "Rasmga yana qarang: o‘yinchi yashiringan, ammo boshidagi belgi hammaga ko‘rinadi. Qaysi so‘z “yaqqol ko‘rinib turgan” degani?"
+            },
+            {
+              "kind": "funny", "interest": "",
+              "image": {"file": "word_obvious_elephant_behind_tree.svg", "alt_uz": "Katta fil ingichka daraxt ortiga yashirinmoqchi, lekin butun gavdasi ko‘rinib turibdi."},
+              "example_en": "It was obvious where the elephant was hiding.", "highlight": "obvious",
+              "translation_uz": "Filning qayerda yashiringani yaqqol ko‘rinib turardi.",
+              "explain_uz": "Rasmdagi vaziyat: yashirinishga urinish bor, lekin hammasi yaqqol ko‘rinib turibdi.",
+              "clue_uz": "Rasmga yana qarang: fil yashirinmoqchi, lekin uni hamma ko‘rib turibdi. Qaysi so‘z “yaqqol ko‘rinib turgan” degani?"
+            }
+          ],
+          "context_scenes": [
+            {
+              "image": {"file": "word_obvious_chocolate_face_kitchen.svg", "alt_uz": "Oshxonada og‘zi atrofi shokoladga bo‘yalgan bola, onasi qo‘llarini qovushtirib unga qarab turibdi."},
+              "narration_en": "Mum looked at his face and smiled. She did not need to ask who took the chocolate.",
+              "answer_sentence_en": "It was obvious who had eaten the chocolate.", "highlight": "obvious",
+              "explanation_uz": "Bolaning yuzidagi shokolad — hamma ko‘rib turgan dalil. Dalil shunchalik aniq bo‘lsa, vaziyat “obvious” bo‘ladi: xuddi daraxt ortidagi fil kabi.",
+              "hint_uz": "Yordam: bu so‘zni avval fil va ingichka daraxt rasmi bilan o‘rgangansiz.",
+              "image_alt_uz": "Oshxonada og‘zi atrofi shokoladga bo‘yalgan bola, onasi qo‘llarini qovushtirib unga qarab turibdi."
+            }
+          ],
+          "extra_images": [
+            {"file": "story_animals_watching_elephant.svg", "kind": "story", "alt_uz": "Ingichka daraxt ortidagi filni jirafa, maymun va surikatlar kuzatib, kulishmoqda."}
+          ]
+        }
+      ]
+    },
+    {
+      "headword": "reluctant",
+      "ipa": "/rɪˈlʌk.tənt/",
+      "senses": [
+        {
+          "key": "reluctant-adj", "pos": "adjective", "word_display": "reluctant", "level": "B2",
+          "meaning_uz_short": "xohlamayotgan, istamay",
+          "meaning_uz_full": "xohlamayotgan, istar-istamas, ikkilanib turgan",
+          "definition_en": "Not willing to do something and therefore slow to do it.",
+          "examples": [{"text": "The dog was reluctant to get into the bath.", "highlight": "reluctant", "translation_uz": "Kuchuk vannaga tushishni sira xohlamayotgan edi."}],
+          "synonyms": ["unwilling", "hesitant", "disinclined", "grudging"],
+          "thumbnail": {"file": "word_reluctant_dog_bath.svg", "alt_uz": "Binafsha bog‘ichdagi it ko‘pikli vanna tomon tortilmoqda, u panjalarini yerga tirab olgan."},
+          "funny_fixed": {
+            "image": "word_reluctant_dog_bath.svg",
+            "image_description": "A dog on a purple leash is being pulled toward a bathtub full of foam, digging its paws into the floor and leaning back.",
+            "example_en": "The dog was reluctant to get into the bath.", "highlight": "reluctant",
+            "image_alt_uz": "Binafsha bog‘ichdagi it ko‘pikli vanna tomon tortilmoqda, u panjalarini yerga tirab olgan."
+          }
+        }
+      ]
+    },
+    {
+      "headword": "conceal",
+      "ipa": "/kənˈsiːl/",
+      "senses": [
+        {
+          "key": "conceal-verb", "pos": "verb", "word_display": "conceal", "level": "B2",
+          "meaning_uz_short": "yashirmoq",
+          "meaning_uz_full": "yashirmoq, berkitmoq, sir saqlamoq",
+          "definition_en": "To hide something or keep it secret.",
+          "examples": [{"text": "She tried to conceal the ring behind her coat.", "highlight": "conceal", "translation_uz": "U uzukni paltosi ortida yashirishga urindi."}],
+          "synonyms": ["hide", "cover", "disguise", "mask"],
+          "thumbnail": {"file": "word_conceal_person_hiding_object.svg", "alt_uz": "Odam katta binafsha plashni oldiga tutib, nimanidir yashirmoqda."},
+          "funny_fixed": {
+            "image": "word_conceal_person_hiding_object.svg",
+            "image_description": "A person holds a huge purple cloak in front of their body to hide something behind it; only the outline of a yellow ring shows.",
+            "example_en": "She tried to conceal the ring behind her huge purple cloak.", "highlight": "conceal",
+            "image_alt_uz": "Odam katta binafsha plashni oldiga tutib, nimanidir yashirmoqda."
+          }
+        }
+      ]
+    },
+    {
+      "headword": "enormous",
+      "ipa": "/ɪˈnɔː.məs/",
+      "senses": [
+        {
+          "key": "enormous-adj", "pos": "adjective", "word_display": "enormous", "level": "B1",
+          "meaning_uz_short": "ulkan, juda katta",
+          "meaning_uz_full": "ulkan, juda katta, bahaybat",
+          "definition_en": "Extremely large.",
+          "examples": [{"text": "The farmer grew an enormous pumpkin.", "highlight": "enormous", "translation_uz": "Fermer ulkan qovoq yetishtirdi."}],
+          "synonyms": ["huge", "giant", "massive", "immense", "vast", "gigantic"],
+          "thumbnail": {"file": "word_enormous_giant_pumpkin.svg", "alt_uz": "Narvon ustidagi kichkina odam yonida ulkan to‘q sariq qovoq."},
+          "funny_fixed": {
+            "image": "word_enormous_giant_pumpkin.svg",
+            "image_description": "A giant orange pumpkin, bigger than a house, next to a tiny person standing on a ladder to reach its top.",
+            "example_en": "The pumpkin was so enormous that he needed a ladder.", "highlight": "enormous",
+            "image_alt_uz": "Narvon ustidagi kichkina odam yonida ulkan to‘q sariq qovoq."
+          }
+        }
+      ]
+    },
+    {
+      "headword": "attempt",
+      "ipa": "/əˈtempt/",
+      "senses": [
+        {
+          "key": "attempt-verb", "pos": "verb", "word_display": "attempt", "level": "B1",
+          "meaning_uz_short": "urinmoq",
+          "meaning_uz_full": "urinmoq, harakat qilmoq",
+          "definition_en": "To try to do something, especially something difficult.",
+          "examples": [{"text": "He attempted to reach the cookie jar.", "highlight": "attempted", "translation_uz": "U pechenye bankasiga qo‘l yetkazishga urindi."}],
+          "synonyms": ["try", "endeavour", "strive", "seek"],
+          "thumbnail": {"file": "word_attempt_reaching_jar.svg", "alt_uz": "Odam oyoq uchida cho‘zilib, baland javondagi pechenye bankasiga qo‘l yetkazishga urinmoqda."},
+          "funny_fixed": {
+            "image": "word_attempt_reaching_jar.svg",
+            "image_description": "A person stretches up on tiptoe, arm fully extended, trying to reach a cookie jar on a very high shelf.",
+            "example_en": "He attempted to reach the cookie jar on the top shelf.", "highlight": "attempted",
+            "image_alt_uz": "Odam oyoq uchida cho‘zilib, baland javondagi pechenye bankasiga qo‘l yetkazishga urinmoqda."
+          }
+        },
+        {
+          "key": "attempt-noun", "pos": "noun", "word_display": "attempt", "level": "B1",
+          "meaning_uz_short": "urinish",
+          "meaning_uz_full": "urinish, harakat",
+          "definition_en": "An act of trying to do something.",
+          "examples": [{"text": "It was his first attempt to cook dinner.", "highlight": "attempt", "translation_uz": "Bu uning kechki ovqat pishirishga birinchi urinishi edi."}],
+          "synonyms": ["try", "effort", "go", "shot"]
+        }
+      ]
+    },
+    {
+      "headword": "issue",
+      "ipa": "/ˈɪʃ.uː/",
+      "senses": [
+        {
+          "key": "issue-noun-problem", "pos": "noun", "word_display": "issue", "level": "B1",
+          "meaning_uz_short": "muammo, masala",
+          "meaning_uz_full": "muammo, masala, muhokama mavzusi",
+          "definition_en": "An important topic or problem that people are discussing.",
+          "examples": [{"text": "We need to discuss this issue today.", "highlight": "issue", "translation_uz": "Bugun bu masalani muhokama qilishimiz kerak."}],
+          "synonyms": ["problem", "matter", "question", "concern", "topic"]
+        },
+        {
+          "key": "issue-noun-edition", "pos": "noun", "word_display": "issue", "level": "B2",
+          "meaning_uz_short": "jurnal soni, nashr",
+          "meaning_uz_full": "jurnal soni, gazeta soni, nashr",
+          "definition_en": "A magazine or newspaper published on a particular date.",
+          "examples": [{"text": "The March issue of the magazine is out.", "highlight": "issue", "translation_uz": "Jurnalning mart soni chiqdi."}],
+          "synonyms": ["edition", "number", "copy"]
+        },
+        {
+          "key": "issue-verb", "pos": "verb", "word_display": "issue", "level": "B2",
+          "meaning_uz_short": "rasmiy ravishda chiqarmoq",
+          "meaning_uz_full": "rasmiy ravishda chiqarmoq, e’lon qilmoq, bermoq",
+          "definition_en": "To officially give, produce or announce something.",
+          "examples": [{"text": "The bank will issue you a new card.", "highlight": "issue", "translation_uz": "Bank sizga yangi karta chiqarib beradi."}],
+          "synonyms": ["release", "announce", "publish", "give out", "provide"]
+        }
+      ]
+    },
+    {
+      "headword": "routine",
+      "ipa": "/ruːˈtiːn/",
+      "senses": [
+        {
+          "key": "routine-noun", "pos": "noun", "word_display": "routine", "level": "A2",
+          "meaning_uz_short": "kundalik tartib, odatiy jadval",
+          "meaning_uz_full": "kundalik tartib, odatiy jadval",
+          "definition_en": "The usual things you do and the order you do them in every day.",
+          "examples": [{"text": "My morning routine starts at seven.", "highlight": "routine", "translation_uz": "Mening ertalabki kun tartibim soat yettida boshlanadi."}],
+          "synonyms": ["schedule", "habit", "regime", "pattern"]
+        }
+      ]
+    },
+    {
+      "headword": "ridiculous",
+      "ipa": "/rɪˈdɪk.jə.ləs/",
+      "senses": [
+        {
+          "key": "ridiculous-adj", "pos": "adjective", "word_display": "ridiculous", "level": "B1",
+          "meaning_uz_short": "kulgili, bema’ni",
+          "meaning_uz_full": "kulgili, bema’ni, aqlga sig‘maydigan",
+          "definition_en": "Very silly or unreasonable.",
+          "examples": [{"text": "His plan was absolutely ridiculous.", "highlight": "ridiculous", "translation_uz": "Uning rejasi mutlaqo bema’ni edi."}],
+          "synonyms": ["absurd", "silly", "ludicrous", "laughable", "foolish"]
+        }
+      ]
+    },
+    {
+      "headword": "deadline",
+      "ipa": "/ˈded.laɪn/",
+      "senses": [
+        {
+          "key": "deadline-noun", "pos": "noun", "word_display": "deadline", "level": "B1",
+          "meaning_uz_short": "muddat",
+          "meaning_uz_full": "muddat, oxirgi muddat",
+          "definition_en": "A time or date by which something must be done.",
+          "examples": [{"text": "The deadline for the project is Friday.", "highlight": "deadline", "translation_uz": "Loyihani topshirish muddati — juma."}],
+          "synonyms": ["due date", "time limit", "cut-off"]
+        }
+      ]
+    },
+    {
+      "headword": "statement",
+      "ipa": "/ˈsteɪt.mənt/",
+      "senses": [
+        {
+          "key": "statement-noun", "pos": "noun", "word_display": "statement", "level": "B1",
+          "meaning_uz_short": "bayonot",
+          "meaning_uz_full": "bayonot, rasmiy bayonot",
+          "definition_en": "Something that someone says or writes officially.",
+          "examples": [{"text": "The company will issue a statement tomorrow.", "highlight": "statement", "translation_uz": "Kompaniya ertaga bayonot e’lon qiladi."}],
+          "synonyms": ["announcement", "declaration", "report"]
+        }
+      ]
+    },
+    {
+      "headword": "relationship",
+      "ipa": "/rɪˈleɪ.ʃən.ʃɪp/",
+      "senses": [
+        {
+          "key": "relationship-noun", "pos": "noun", "word_display": "relationship", "level": "B1",
+          "meaning_uz_short": "munosabat",
+          "meaning_uz_full": "munosabat, aloqa",
+          "definition_en": "The way in which two or more people or things are connected or behave towards each other.",
+          "examples": [{"text": "They have a good relationship with their neighbours.", "highlight": "relationship", "translation_uz": "Ularning qo‘shnilari bilan munosabati yaxshi."}],
+          "synonyms": ["connection", "bond", "link", "association"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<rect width="640" height="360" fill="#F6E7D3"></rect>
+<rect x="40" y="40" width="250" height="110" rx="10" fill="#2F2B4A"></rect>
+<g fill="#F6E7D3" opacity=".8"><rect x="62" y="62" width="90" height="8" rx="4"></rect><rect x="62" y="82" width="120" height="8" rx="4"></rect><rect x="62" y="102" width="70" height="8" rx="4"></rect><rect x="196" y="62" width="70" height="8" rx="4"></rect><rect x="196" y="82" width="50" height="8" rx="4"></rect></g>
+<path d="M420 0 v50 M540 0 v50" stroke="#2F2B4A" stroke-width="3"></path>
+<path d="M396 70 a24 20 0 0 1 48 0z M516 70 a24 20 0 0 1 48 0z" fill="#FFC94D"></path>
+<g><path d="M150 230 C150 200 170 188 196 188 C222 188 242 200 242 230 L246 260 L146 260Z" fill="#16764F"></path>
+<circle cx="196" cy="160" r="26" fill="#C98B62"></circle><path d="M170 160 C168 134 188 126 202 128 C220 132 226 146 222 162 C214 148 200 144 188 146 C180 148 174 154 170 160Z" fill="#2B2236"></path>
+<path d="M188 172 q8 6 16 0" stroke="#1F1830" stroke-width="3" fill="none" stroke-linecap="round"></path></g>
+<rect x="60" y="230" width="220" height="70" rx="10" fill="#9A6A49"></rect>
+<rect x="80" y="196" width="60" height="44" rx="8" fill="#C9CEDD"></rect><rect x="92" y="236" width="14" height="10" fill="#2F2B4A"></rect>
+<rect x="0" y="258" width="640" height="102" fill="#B98563"></rect>
+<rect x="0" y="250" width="640" height="14" fill="#8C5C3E"></rect>
+<g><rect x="430" y="260" width="20" height="100" rx="8" fill="#2F2B4A"></rect>
+<path d="M400 200 C400 168 422 156 446 156 C470 156 492 168 492 200 L498 270 L394 270Z" fill="#6542F5"></path>
+<circle cx="446" cy="126" r="27" fill="#F5C9A8"></circle><path d="M418 124 C416 96 440 88 456 92 C476 96 480 112 476 128 C468 114 454 110 440 112 C430 114 422 118 418 124Z" fill="#B5652E"></path>
+<path d="M438 138 q8 6 16 0" stroke="#1F1830" stroke-width="3" fill="none" stroke-linecap="round"></path>
+<path d="M404 206 L340 236" stroke="#6542F5" stroke-width="16" stroke-linecap="round"></path></g>
+<rect x="306" y="226" width="30" height="30" rx="6" fill="#fff"></rect><path d="M336 234 q10 0 10 10 q0 8 -10 8" stroke="#fff" stroke-width="5" fill="none"></path>
+<path d="M314 218 q4 -10 0 -18 M326 218 q4 -10 0 -18" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"></path>
+<g fill="#fff" stroke="#2F2B4A" stroke-width="3"><rect x="250" y="120" width="70" height="38" rx="18"></rect></g>
+<g fill="#2F2B4A"><circle cx="270" cy="139" r="4"></circle><circle cx="285" cy="139" r="4"></circle><circle cx="300" cy="139" r="4"></circle></g>
+</svg>

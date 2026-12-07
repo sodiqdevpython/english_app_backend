@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<rect width="640" height="360" fill="#E9F1E4"></rect>
+<rect x="230" y="40" width="180" height="120" rx="12" fill="#fff" opacity=".7"></rect>
+<path d="M320 40 v120 M230 100 h180" stroke="#C9D8C0" stroke-width="6"></path>
+<rect x="0" y="262" width="640" height="98" fill="#B98563"></rect>
+<rect x="0" y="252" width="640" height="14" fill="#8C5C3E"></rect>
+<g><path d="M70 260 C70 214 96 196 134 196 C172 196 198 214 198 260Z" fill="#6542F5"></path>
+<circle cx="134" cy="160" r="28" fill="#F5C9A8"></circle><path d="M104 158 C102 128 128 120 144 124 C164 128 168 144 164 160 C156 146 142 142 128 144 C118 146 110 152 104 158Z" fill="#B5652E"></path>
+<path d="M126 172 q8 6 16 0" stroke="#1F1830" stroke-width="3" fill="none" stroke-linecap="round"></path></g>
+<g><path d="M442 260 C442 214 468 196 506 196 C544 196 570 214 570 260Z" fill="#16764F"></path>
+<circle cx="506" cy="160" r="28" fill="#C98B62"></circle><path d="M478 160 C476 132 496 124 510 126 C528 130 534 144 530 162 C522 148 508 144 496 146 C488 148 482 154 478 160Z" fill="#2B2236"></path>
+<path d="M498 172 q8 6 16 0" stroke="#1F1830" stroke-width="3" fill="none" stroke-linecap="round"></path></g>
+<g><ellipse cx="320" cy="222" rx="50" ry="40" fill="#FFB86B"></ellipse><rect x="296" y="174" width="48" height="12" rx="6" fill="#E8A04F"></rect><circle cx="320" cy="170" r="8" fill="#E8A04F"></circle>
+<path d="M270 214 q-30 -4 -34 -26" stroke="#FFB86B" stroke-width="10" fill="none" stroke-linecap="round"></path><path d="M370 206 q22 0 22 22 q0 16 -18 20" stroke="#E8A04F" stroke-width="8" fill="none"></path></g>
+<g><rect x="190" y="226" width="34" height="32" rx="6" fill="#fff"></rect><path d="M224 234 q10 0 10 10 q0 8 -10 8" stroke="#fff" stroke-width="5" fill="none"></path>
+<rect x="416" y="226" width="34" height="32" rx="6" fill="#fff"></rect><path d="M416 234 q-10 0 -10 10 q0 8 10 8" stroke="#fff" stroke-width="5" fill="none"></path></g>
+<path d="M200 218 q4 -10 0 -18 M212 218 q4 -10 0 -18 M426 218 q4 -10 0 -18 M438 218 q4 -10 0 -18" stroke="#9AA59A" stroke-width="3" fill="none" stroke-linecap="round"></path>
+<g fill="#fff" stroke="#2F2B4A" stroke-width="3"><rect x="176" y="92" width="70" height="38" rx="18"></rect><rect x="396" y="80" width="70" height="38" rx="18"></rect></g>
+<g fill="#2F2B4A"><circle cx="196" cy="111" r="4"></circle><circle cx="211" cy="111" r="4"></circle><circle cx="226" cy="111" r="4"></circle><circle cx="416" cy="99" r="4"></circle><circle cx="431" cy="99" r="4"></circle><circle cx="446" cy="99" r="4"></circle></g>
+</svg>

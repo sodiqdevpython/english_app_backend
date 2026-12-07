@@ -14,3 +14,6 @@ pydantic>=2.10
 mutagen>=1.47
 firebase-admin>=6.6
 livekit-api>=1.0
+# shadowing: segment import (YouTube subtitrlari; zaxira — yt-dlp audio + STT). yt-dlp tez-tez yangilanadi.
+youtube-transcript-api==1.2.6
+yt-dlp>=2026.12.6

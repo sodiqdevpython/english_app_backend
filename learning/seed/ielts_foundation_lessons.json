@@ -1,0 +1,1133 @@
+{
+ "version": 1,
+ "course": "ielts-foundation",
+ "lessons": [
+  {
+   "number": 1,
+   "title": "Introduction to IELTS",
+   "description_uz": "IELTS imtihonining tuzilishi, modullari va ballash tizimi bilan tanishasiz. Present Simple va passive’ning asosiy shakllarini takrorlaysiz. Videodan so‘ng uchta topshiriqni bajaring.",
+   "review_tip_uz": "Passive — is / are + V3: ish nimaga qaratilganini ko‘rsatadi. IELTS results are sent online.",
+   "notes": {
+    "rules": [
+     {
+      "label": "He / She / It",
+      "rule_uz": "+ fe’l-s/-es",
+      "accent": "-s/-es",
+      "example": {
+       "text": "Anna works at a bank.",
+       "bold": [
+        "works"
+       ]
+      }
+     },
+     {
+      "label": "Passive (Present Simple)",
+      "rule_uz": "is / are + V3",
+      "accent": "is / are + V3",
+      "example": {
+       "text": "The results are sent online.",
+       "bold": [
+        "are",
+        "sent"
+       ]
+      }
+     },
+     {
+      "label": "Modal",
+      "rule_uz": "must + fe’l",
+      "accent": "must",
+      "example": {
+       "text": "You must arrive early.",
+       "bold": [
+        "must"
+       ]
+      }
+     }
+    ],
+    "examples": [
+     {
+      "text": "The examiner will assess your speaking fluency.",
+      "tokens": [
+       {
+        "start": 18,
+        "end": 24,
+        "text": "assess",
+        "sense_id": null
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "order": 1,
+     "type": "fill_gaps",
+     "title": "Fill in the Gaps",
+     "subtitle_uz": "Bo‘sh joyni to‘ldirish",
+     "required": true,
+     "questions": [
+      {
+       "hint_uz": "Ega “the IELTS test” — bitta narsa (it). “have” fe’lining qaysi shakli kerak?",
+       "correct_feedback_uz": "He, she, it bilan “have” “has” shakliga o‘zgaradi.",
+       "full_sentence": "The IELTS test has four sections: listening, reading, writing and speaking.",
+       "wrong_feedback_uz": "Ega “the IELTS test” — uchinchi shaxs birlik. “have” fe’li shu egaga qanday moslashadi?",
+       "reveal_title_uz": "To‘g‘ri javob: has",
+       "reveal_explanation_uz": "have → has. He, she, it bilan fe’l o‘zgaradi: The test has four sections.",
+       "topic_tag": "Introduction to IELTS: Test format",
+       "before": "The IELTS test ",
+       "after": " (have) four sections: listening, reading, writing and speaking.",
+       "accepted_answers": [
+        "has"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "has"
+       ]
+      },
+      {
+       "hint_uz": "“is” bilan keladigan fe’l passive shaklda. Fe’lning qaysi shakli kerak?",
+       "correct_feedback_uz": "“is” bilan fe’lning uchinchi shakli (V3) ishlatiladi: held.",
+       "full_sentence": "The speaking test is usually held on a different day.",
+       "wrong_feedback_uz": "“is” dan keyin fe’lning 3-shakli kerak. “hold” fe’lining 3-shaklini eslang.",
+       "reveal_title_uz": "To‘g‘ri javob: held",
+       "reveal_explanation_uz": "hold → held (3-shakl). Present Simple passive: is / are + V3.",
+       "topic_tag": "Introduction to IELTS: Speaking test",
+       "before": "The speaking test is usually ",
+       "after": " (hold) on a different day.",
+       "accepted_answers": [
+        "held"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "held"
+       ]
+      },
+      {
+       "hint_uz": "“want to” dan keyin fe’l qanday shaklda keladi?",
+       "correct_feedback_uz": "“to” dan keyin fe’l asosiy shaklda keladi: study.",
+       "full_sentence": "The Academic module is for people who want to study at a university abroad.",
+       "wrong_feedback_uz": "“want to” dan keyin fe’lga -s yoki -ed qo‘shilmaydi. Fe’lning asosiy shaklini yozing.",
+       "reveal_title_uz": "To‘g‘ri javob: study",
+       "reveal_explanation_uz": "want + to + fe’l: want to study. “to” dan keyin fe’l o‘zgarmaydi.",
+       "topic_tag": "Introduction to IELTS: Modules",
+       "before": "The Academic module is for people who want to ",
+       "after": " (study) at a university abroad.",
+       "accepted_answers": [
+        "study"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "study"
+       ]
+      },
+      {
+       "hint_uz": "Natija 0 dan 9 gacha. Bu qanday turdagi ballar shkalasi?",
+       "correct_feedback_uz": "IELTS ballari band deb ataladi: band scale.",
+       "full_sentence": "Each section is scored on a band scale from 0 to 9.",
+       "wrong_feedback_uz": "Bu so‘z IELTS natijasining nomi bilan bog‘liq. Ballar shkalasi qanday ataladi?",
+       "reveal_title_uz": "To‘g‘ri javob: band",
+       "reveal_explanation_uz": "IELTS ballari band deb ataladi: band 0–9. Band scale — 0 dan 9 gacha shkala.",
+       "topic_tag": "Introduction to IELTS: Scoring",
+       "before": "Each section is scored on a ",
+       "after": " scale from 0 to 9.",
+       "accepted_answers": [
+        "band"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "band"
+       ]
+      },
+      {
+       "hint_uz": "Bu majburiyat bildiradi. Modal fe’ldan keyin fe’l qanday shaklda bo‘ladi?",
+       "correct_feedback_uz": "must + fe’l: modal fe’ldan keyin fe’l asosiy shaklda keladi.",
+       "full_sentence": "You must bring your passport to the test centre.",
+       "wrong_feedback_uz": "Majburiyat uchun modal fe’l kerak. “must” dan keyin fe’lga qo‘shimcha qo‘shilmasligini eslang.",
+       "reveal_title_uz": "To‘g‘ri javob: must bring",
+       "reveal_explanation_uz": "must + fe’l: You must bring. Modal fe’ldan keyin fe’l -s yoki -ed olmaydi.",
+       "topic_tag": "Introduction to IELTS: Rules",
+       "before": "You ",
+       "after": " (bring) your passport to the test centre.",
+       "accepted_answers": [
+        "must bring"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "must bring"
+       ]
+      },
+      {
+       "hint_uz": "Listening testi taxminan necha daqiqa davom etadi? Sonni so‘z bilan yozing.",
+       "correct_feedback_uz": "Listening testi asosan 30 daqiqa davom etadi.",
+       "full_sentence": "The listening test lasts about thirty minutes.",
+       "wrong_feedback_uz": "Son so‘z bilan yoziladi. Listening testi qancha davom etishini eslang.",
+       "reveal_title_uz": "To‘g‘ri javob: thirty",
+       "reveal_explanation_uz": "30 → thirty. Listening testi 30 daqiqa, yana 10 daqiqa javoblarni ko‘chirish uchun beriladi.",
+       "topic_tag": "Introduction to IELTS: Test length",
+       "before": "The listening test lasts about ",
+       "after": " minutes.",
+       "accepted_answers": [
+        "thirty",
+        "30"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "thirty"
+       ]
+      },
+      {
+       "hint_uz": "Bu yuzma-yuz suhbat. Qanday ot bo‘ladi?",
+       "correct_feedback_uz": "Speaking testi examiner bilan yuzma-yuz interview shaklida o‘tadi.",
+       "full_sentence": "The speaking test is a face-to-face interview with an examiner.",
+       "wrong_feedback_uz": "Bu so‘z examiner bilan suhbatga bog‘liq. “face-to-face” qanday suhbat ekanini eslang.",
+       "reveal_title_uz": "To‘g‘ri javob: interview",
+       "reveal_explanation_uz": "Interview — suhbat. Speaking testi examiner bilan yuzma-yuz o‘tkaziladi.",
+       "topic_tag": "Introduction to IELTS: Speaking test",
+       "before": "The speaking test is a face-to-face ",
+       "after": " with an examiner.",
+       "accepted_answers": [
+        "interview"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "interview"
+       ]
+      },
+      {
+       "hint_uz": "Ega “Tom” — he. Fe’lga nima qo‘shiladi?",
+       "correct_feedback_uz": "He, she, it bilan fe’lga -s qo‘shiladi: reads.",
+       "full_sentence": "Tom reads the instructions carefully before he starts writing.",
+       "wrong_feedback_uz": "“Tom” — uchinchi shaxs birlik. “read” fe’li qanday o‘zgaradi?",
+       "reveal_title_uz": "To‘g‘ri javob: reads",
+       "reveal_explanation_uz": "read → reads. He, she, it bilan Present Simple’da fe’lga -s qo‘shiladi.",
+       "topic_tag": "Introduction to IELTS: Present Simple",
+       "before": "Tom ",
+       "after": " (read) the instructions carefully before he starts writing.",
+       "accepted_answers": [
+        "reads"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "reads"
+       ]
+      }
+     ]
+    },
+    {
+     "order": 2,
+     "type": "multiple_choice",
+     "title": "Multiple Choice",
+     "subtitle_uz": "Test",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "Many candidates ___ IELTS before they study abroad.",
+       "options": [
+        "take",
+        "is take",
+        "takes",
+        "taking"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "“Many candidates” ko‘plik, shuning uchun fe’l -s olmaydi: take. “takes” birlik uchun, “is take” va “taking” bu yerda noto‘g‘ri.",
+       "topic_tag": "Introduction to IELTS: Test takers"
+      },
+      {
+       "prompt": "The writing test ___ sixty minutes.",
+       "options": [
+        "take",
+        "is take",
+        "takes",
+        "taking"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "“The writing test” birlik (it), shuning uchun fe’lga -s qo‘shiladi: takes. “take” ko‘plik uchun, “is take” va “taking” noto‘g‘ri.",
+       "topic_tag": "Introduction to IELTS: Test length"
+      },
+      {
+       "prompt": "Students who want to study at a university abroad usually take the ___ module.",
+       "options": [
+        "General Training",
+        "Academic",
+        "Basic",
+        "Standard"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Universitetda o‘qish uchun Academic module kerak. General Training ko‘proq ish yoki ko‘chish uchun, Basic va Standard esa IELTS moduli emas.",
+       "topic_tag": "Introduction to IELTS: Modules"
+      },
+      {
+       "prompt": "Your overall ___ is shown as a number from 0 to 9.",
+       "options": [
+        "test time",
+        "band score",
+        "word count",
+        "question paper"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "IELTS natijasi band score deb ataladi. Boshqa variantlar test bilan bog‘liq, lekin ball emas.",
+       "topic_tag": "Introduction to IELTS: Scoring"
+      },
+      {
+       "prompt": "Candidates ___ show a valid ID at the entrance.",
+       "options": [
+        "musts",
+        "must",
+        "can to",
+        "is must"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Majburiyat uchun modal fe’l must ishlatiladi, undan keyin fe’l asosiy shaklda keladi. “musts”, “can to” va “is must” noto‘g‘ri.",
+       "topic_tag": "Introduction to IELTS: Rules"
+      },
+      {
+       "prompt": "The reading test ___ for sixty minutes.",
+       "options": [
+        "last",
+        "is last",
+        "lasting",
+        "lasts"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "“The reading test” birlik, shuning uchun fe’lga -s qo‘shiladi: lasts. “last” ko‘plik uchun, “is last” va “lasting” noto‘g‘ri.",
+       "topic_tag": "Introduction to IELTS: Test length"
+      },
+      {
+       "prompt": "Listening, reading, writing and speaking are the ___ of IELTS.",
+       "options": [
+        "sections",
+        "times",
+        "bands",
+        "examiners"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "IELTS ning to‘rtta qismi sections deb ataladi. “times” vaqt, “bands” ballar, “examiners” esa baholovchilar.",
+       "topic_tag": "Introduction to IELTS: Test format"
+      },
+      {
+       "prompt": "Malika ___ her notes before the listening test.",
+       "options": [
+        "check",
+        "checking",
+        "checks",
+        "is check"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "“Malika” — she, shuning uchun fe’lga -s qo‘shiladi: checks. “check” ko‘plik uchun, “checking” va “is check” noto‘g‘ri.",
+       "topic_tag": "Introduction to IELTS: Present Simple"
+      },
+      {
+       "prompt": "Which sentence is grammatically correct?",
+       "options": [
+        "IELTS is holded in many countries.",
+        "IELTS hold in many countries.",
+        "IELTS is hold in many countries.",
+        "IELTS is held in many countries."
+       ],
+       "correct_index": 3,
+       "explanation_uz": "Passive shaklda is + V3 ishlatiladi: is held. “holded” noto‘g‘ri 3-shakl, “hold” va “is hold” esa passive emas.",
+       "topic_tag": "Introduction to IELTS: Passive"
+      },
+      {
+       "prompt": "A person who takes the IELTS test is called a ___.",
+       "options": [
+        "examiner",
+        "candidate",
+        "tutor",
+        "lecturer"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Imtihon topshiruvchi shaxs candidate deb ataladi. “examiner” — baholovchi, “tutor” va “lecturer” esa o‘qituvchi.",
+       "topic_tag": "Introduction to IELTS: Vocabulary"
+      }
+     ]
+    },
+    {
+     "order": 3,
+     "type": "lesson_review",
+     "title": "Lesson Review",
+     "subtitle_uz": "Yakuniy takrorlash",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "Your speaking and writing marks ___ by trained examiners.",
+       "options": [
+        "are marked",
+        "marks",
+        "is mark",
+        "marking"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "Ball baholovchilar tomonidan qo‘yiladi, ya’ni passive: are + V3 — are marked. “marks” aktiv shakl bo‘lib, ma’no mos emas; “is mark” va “marking” noto‘g‘ri.",
+       "topic_tag": "Introduction to IELTS: Passive"
+      },
+      {
+       "prompt": "Anyone who ___ to join a university course needs an IELTS score.",
+       "options": [
+        "need",
+        "needs",
+        "is need",
+        "needing"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“Anyone” birlik, shuning uchun Present Simple’da fe’lga -s qo‘shiladi: needs. “need” ko‘plik uchun, “is need” va “needing” noto‘g‘ri.",
+       "topic_tag": "Introduction to IELTS: Modal verbs"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Listening: Section 1 Basics",
+   "description_uz": "IELTS Listening 1-qismida kundalik suhbatlarda ismlarni harf bilan aytish, raqam, sana, vaqt va narxlarni tushunish hamda to‘g‘ri yozishni o‘rganasiz. Videodan so‘ng uchta topshiriqni bajaring.",
+   "review_tip_uz": "Sanada tartib son ishlatiladi: the fifteenth of May. Vaqtda esa quarter to nine kabi ibora bo‘ladi.",
+   "notes": {
+    "rules": [
+     {
+      "label": "Harflar",
+      "rule_uz": "harf-harf aytish: spell + ism",
+      "accent": "spell",
+      "example": {
+       "text": "Please spell the name of your hotel.",
+       "bold": [
+        "spell"
+       ]
+      }
+     },
+     {
+      "label": "Sanalar",
+      "rule_uz": "the + tartib son + of + oy",
+      "accent": "tartib son",
+      "example": {
+       "text": "The concert is on the twelfth of May.",
+       "bold": [
+        "twelfth"
+       ]
+      }
+     },
+     {
+      "label": "Raqamlar",
+      "rule_uz": "-teen (13–19) va -ty (20–90) ni farqlang",
+      "example": {
+       "text": "Tickets cost sixty pounds.",
+       "bold": [
+        "sixty"
+       ]
+      }
+     }
+    ],
+    "examples": [
+     {
+      "text": "The receptionist confirmed my booking for Friday.",
+      "tokens": [
+       {
+        "start": 4,
+        "end": 16,
+        "text": "receptionist",
+        "sense_id": null
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "order": 1,
+     "type": "fill_gaps",
+     "title": "Fill in the Gaps",
+     "subtitle_uz": "Bo‘sh joyni to‘ldirish",
+     "required": true,
+     "questions": [
+      {
+       "hint_uz": "Harflarni birma-bir aytishni so‘rash uchun qaysi fe’l kerak? “Could” dan keyin fe’lning asosiy shakli keladi.",
+       "correct_feedback_uz": "“Could” dan keyin fe’lning asosiy shakli ishlatiladi: could spell.",
+       "full_sentence": "Could you spell your surname for me, please?",
+       "wrong_feedback_uz": "Bu fe’l ismni harf bilan aytish ma’nosini beradi. “Could” dan keyin fe’l o‘zgarmaydi.",
+       "reveal_title_uz": "To‘g‘ri javob: spell",
+       "reveal_explanation_uz": "could + spell. Familiya yoki manzilni harf bilan so‘rashda shu fe’l ishlatiladi.",
+       "topic_tag": "Listening: Spelling",
+       "before": "Could you ",
+       "after": " (spell) your surname for me, please?",
+       "accepted_answers": [
+        "spell"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "spell"
+       ]
+      },
+      {
+       "hint_uz": "Sana oy kunini tartib son bilan ko‘rsatadi. “the” dan keyin qaysi son keladi?",
+       "correct_feedback_uz": "Sanada “the” bilan tartib son ishlatiladi: the fifteenth.",
+       "full_sentence": "The booking is for the fifteenth of March.",
+       "wrong_feedback_uz": "Sana uchun oddiy son emas, tartib son kerak. “fifteen” so‘zini qayta ko‘rib chiqing.",
+       "reveal_title_uz": "To‘g‘ri javob: fifteenth",
+       "reveal_explanation_uz": "fifteen → fifteenth. Sanalarda 1st, 2nd, 3rd kabi tartib sonlar ishlatiladi.",
+       "topic_tag": "Listening: Dates",
+       "before": "The booking is for the ",
+       "after": " of March.",
+       "accepted_answers": [
+        "fifteenth",
+        "15th"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "fifteenth"
+       ]
+      },
+      {
+       "hint_uz": "“Two” — ikkita degani. Ot ko‘plikda bo‘ladimi?",
+       "correct_feedback_uz": "Ikkidan ortiq yoki ikki son bilan ot ko‘plikda bo‘ladi: rooms.",
+       "full_sentence": "We need two single rooms for the weekend.",
+       "wrong_feedback_uz": "“Two” bor, demak ot ko‘plik shaklida bo‘lishi kerak. “room” ga nima qo‘shiladi?",
+       "reveal_title_uz": "To‘g‘ri javob: rooms",
+       "reveal_explanation_uz": "room → rooms. Sonlardan keyin ot odatda -s qo‘shimchasi bilan ko‘plikda yoziladi.",
+       "topic_tag": "Listening: Plurals",
+       "before": "We need two single ",
+       "after": " (room) for the weekend.",
+       "accepted_answers": [
+        "rooms"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "rooms"
+       ]
+      },
+      {
+       "hint_uz": "Soatdan oldingi vaqtni aytish uchun qaysi predlog kerak? Quarter to nine — 8:45.",
+       "correct_feedback_uz": "Soatdan oldingi vaqt “to” bilan aytiladi: quarter to nine.",
+       "full_sentence": "The train leaves at quarter to nine.",
+       "wrong_feedback_uz": "Bu yerda “past” emas, “to” kerak. Soatdan oldingi vaqtni eslang.",
+       "reveal_title_uz": "To‘g‘ri javob: to",
+       "reveal_explanation_uz": "quarter to nine — soat 8:45. Soat 9 ga qadar bo‘lgan vaqtda “to” ishlatiladi.",
+       "topic_tag": "Listening: Times",
+       "before": "The train leaves at quarter ",
+       "after": " nine.",
+       "accepted_answers": [
+        "to"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "to"
+       ]
+      },
+      {
+       "hint_uz": "Narx dollarda aytilgan. Valyuta so‘zi ko‘plikda bo‘ladimi?",
+       "correct_feedback_uz": "Ikki va undan ortiq son bilan valyuta so‘zi ko‘plikda bo‘ladi: fifty dollars.",
+       "full_sentence": "The room costs fifty dollars a night.",
+       "wrong_feedback_uz": "“Fifty” katta son, shuning uchun valyuta so‘zi ko‘plik shaklda bo‘lishi kerak.",
+       "reveal_title_uz": "To‘g‘ri javob: dollars",
+       "reveal_explanation_uz": "dollar → dollars. Sondan keyin pul birligi ko‘plikda yoziladi: fifty dollars.",
+       "topic_tag": "Listening: Prices",
+       "before": "The room costs fifty ",
+       "after": " a night.",
+       "accepted_answers": [
+        "dollars"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "dollars"
+       ]
+      },
+      {
+       "hint_uz": "Manzilda uy raqamidan keyin ko‘cha turi yoziladi. Ingliz manzillarida u qanday so‘z bilan ifodalanadi?",
+       "correct_feedback_uz": "Ingliz manzillarida ko‘cha turi (Street, Road, Avenue) nomdan keyin keladi.",
+       "full_sentence": "My address is 14 Green Street, London.",
+       "wrong_feedback_uz": "Ko‘cha turi nomdan keyin keladi. Shu o‘rinda ko‘cha turini ko‘rsatadigan so‘zni yozing.",
+       "reveal_title_uz": "To‘g‘ri javob: Street",
+       "reveal_explanation_uz": "Green Street — Yashil ko‘cha. Ko‘cha turi bosh harf bilan yoziladi.",
+       "topic_tag": "Listening: Addresses",
+       "before": "My address is 14 Green ",
+       "after": ", London.",
+       "accepted_answers": [
+        "Street"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "Street"
+       ]
+      },
+      {
+       "hint_uz": "Audio boshlanishidan oldin nimani o‘qish kerak? Savollar qaysi shaklda bo‘ladi?",
+       "correct_feedback_uz": "Audio boshlanishidan oldin savollarni o‘qib, kalit so‘zlarni belgilang.",
+       "full_sentence": "Before the recording starts, read the questions carefully.",
+       "wrong_feedback_uz": "Bu o‘rinda javob emas, savollar kerak. “Read the” dan keyin nima keladi?",
+       "reveal_title_uz": "To‘g‘ri javob: questions",
+       "reveal_explanation_uz": "Audio boshlanishidan oldin savollarni o‘qish javoblarni oldindan bilish imkonini beradi.",
+       "topic_tag": "Listening: Question paper",
+       "before": "Before the recording starts, read the ",
+       "after": " carefully.",
+       "accepted_answers": [
+        "questions"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "questions"
+       ]
+      },
+      {
+       "hint_uz": "Tug‘ilgan sana — formlarda ko‘p uchraydigan ibora. “date of” dan keyin qaysi so‘z keladi?",
+       "correct_feedback_uz": "“Date of birth” — tug‘ilgan sana degan iborani anglatadi.",
+       "full_sentence": "Her date of birth is 12 May 1998.",
+       "wrong_feedback_uz": "“Date of” dan keyin tug‘ilish ma’nosini beradigan so‘z kerak. Formlardagi iborani eslang.",
+       "reveal_title_uz": "To‘g‘ri javob: birth",
+       "reveal_explanation_uz": "date of birth — tug‘ilgan sana. Bu ibora formlarda va ro‘yxatlarda tez-tez uchraydi.",
+       "topic_tag": "Listening: Form details",
+       "before": "Her date of ",
+       "after": " is 12 May 1998.",
+       "accepted_answers": [
+        "birth"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "birth"
+       ]
+      }
+     ]
+    },
+    {
+     "order": 2,
+     "type": "multiple_choice",
+     "title": "Multiple Choice",
+     "subtitle_uz": "Test",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "Which is the correct way to say the date 15 May in English?",
+       "options": [
+        "the fifteen of May",
+        "the fifteenth of May",
+        "fifteen May the",
+        "the fifteen May"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Sana uchun “the” + tartib son + “of” + oy ishlatiladi: the fifteenth of May. “Fifteen” asosiy son bo‘lgani uchun sanada ishlatilmaydi.",
+       "topic_tag": "Listening: Dates"
+      },
+      {
+       "prompt": "The fee is ___ pounds a month.",
+       "options": [
+        "fifty",
+        "fifteenth",
+        "fifteen",
+        "fiftieth"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "Narx asosiy son bilan aytiladi: fifteen (15). “Fifty” 50 degani, “fifteenth” va “fiftieth” esa tartib sonlar bo‘lib, pulda ishlatilmaydi.",
+       "topic_tag": "Listening: Prices"
+      },
+      {
+       "prompt": "The bus leaves at half ___ eight.",
+       "options": [
+        "past",
+        "to",
+        "after",
+        "from"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "Half past eight — soat 8:30. “To” soatdan oldingi vaqtda ishlatiladi (quarter to eight), “after” va “from” bu yerda noto‘g‘ri.",
+       "topic_tag": "Listening: Times"
+      },
+      {
+       "prompt": "Which verb do you use when someone says a name letter by letter?",
+       "options": [
+        "speak",
+        "read",
+        "write",
+        "spell"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "Harflab aytishni so‘rash uchun “spell” ishlatiladi. “Speak” gapirish, “read” o‘qish, “write” yozish ma’nosini beradi.",
+       "topic_tag": "Listening: Spelling"
+      },
+      {
+       "prompt": "The hotel has three ___ on the second floor.",
+       "options": [
+        "floor",
+        "floors",
+        "floores",
+        "floor’s"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Uch va undan ortiq narsa ko‘plikda yoziladi: floors. “Floor’s” egalik shakli, “floores” esa noto‘g‘ri yozilish.",
+       "topic_tag": "Listening: Plurals"
+      },
+      {
+       "prompt": "I live ___ Green Street, near the park.",
+       "options": [
+        "at",
+        "in",
+        "by",
+        "on"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "Ko‘cha nomi bilan “on” ishlatiladi: on Green Street. “In” shahar yoki katta joy uchun, “at” aniq uy raqami bilan ishlatiladi.",
+       "topic_tag": "Listening: Addresses"
+      },
+      {
+       "prompt": "Before the audio starts, what should you do first?",
+       "options": [
+        "Read the questions",
+        "Write the answer",
+        "Count the words",
+        "Check the spelling"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "Audio boshlanishidan oldin savollarni o‘qing: kalit so‘zlar va javob turini oldindan bilasiz. Javobni yozish yoki imloni tekshirish hozir kerak emas.",
+       "topic_tag": "Listening: Question paper"
+      },
+      {
+       "prompt": "Which phrase means “tug‘ilgan sana” in English?",
+       "options": [
+        "birthday date",
+        "day of birth",
+        "birth day date",
+        "date of birth"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "“Date of birth” — tug‘ilgan sana. “Birthday” tug‘ilgan kun ma’nosini beradi, “day of birth” esa tabiiy ibora emas.",
+       "topic_tag": "Listening: Form details"
+      },
+      {
+       "prompt": "The price is ‘thirteen pounds’. Which number should you write?",
+       "options": [
+        "30",
+        "13",
+        "18",
+        "3"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Thirteen — 13. “Thirty” 30, “eighteen” 18, “three” 3 degani. -teen va -ty qo‘shimchalarini farqlang.",
+       "topic_tag": "Listening: Numbers"
+      },
+      {
+       "prompt": "The speaker says ‘double five’. What number is written?",
+       "options": [
+        "52",
+        "5",
+        "55",
+        "double 5"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "“Double” ikki marta degan ma’noni beradi: double five = 55. “52” va “5” xato, “double 5” esa yozuvda ishlatilmaydi, raqam yoziladi.",
+       "topic_tag": "Listening: Numbers"
+      }
+     ]
+    },
+    {
+     "order": 3,
+     "type": "lesson_review",
+     "title": "Lesson Review",
+     "subtitle_uz": "Yakuniy takrorlash",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "The form says ‘ONE WORD ONLY’. The speaker says ‘The meeting is in the city library, on Oak Avenue.’ What should you write?",
+       "options": [
+        "Oak Avenue",
+        "city library on Oak Avenue",
+        "library",
+        "the city library"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "ONE WORD ONLY bo‘lsa, faqat bitta so‘z yoziladi: library. “Oak Avenue” va “the city library” ikki yoki undan ortiq so‘z bo‘lgani uchun limitdan oshadi.",
+       "topic_tag": "Listening: Question paper"
+      },
+      {
+       "prompt": "Which is the best rule for Section 1 answers?",
+       "options": [
+        "Write the exact word you hear, spelled correctly",
+        "Write a long sentence from the audio",
+        "Write your own opinion instead",
+        "Guess if you missed the word"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "IELTS Listening‘da javob audio‘dagi aniq so‘zdir va to‘g‘ri imlo bilan yoziladi. Uzun gap, shaxsiy fikr yoki taxmin ball bermaydi.",
+       "topic_tag": "Listening: Spelling"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Listening: Form Completion",
+   "description_uz": "Audio yozuvdan anketa va formadagi bo‘sh joylarni to‘ldirishni o‘rganasiz: ism, manzil, narx va vaqt kabi ma’lumotlarni qanday yozishni bilib olasiz. Videodan so‘ng uchta topshiriqni bajaring.",
+   "review_tip_uz": "Forma ko‘rsatmasidagi so‘z chegarasiga amal qiling — ko‘pincha uchtadan ko‘p so‘z yozilmaydi. Write no more than three words.",
+   "notes": {
+    "rules": [
+     {
+      "label": "Raqam va so‘z",
+      "rule_uz": "1–3 so‘z yoki son",
+      "accent": "1–3 so‘z",
+      "example": {
+       "text": "Write no more than three words.",
+       "bold": [
+        "three words"
+       ]
+      }
+     },
+     {
+      "label": "Imlo",
+      "rule_uz": "audio‘dagidek yozing",
+      "accent": "audio‘dagidek",
+      "example": {
+       "text": "The speaker says Malika, so write Malika.",
+       "bold": [
+        "Malika"
+       ]
+      }
+     },
+     {
+      "label": "Tuzatish",
+      "rule_uz": "oxirgi, to‘g‘rilangan javob yoziladi",
+      "accent": "oxirgi, to‘g‘rilangan javob",
+      "example": {
+       "text": "It costs eight pounds, no, nine pounds.",
+       "bold": [
+        "nine pounds"
+       ]
+      }
+     }
+    ],
+    "examples": [
+     {
+      "text": "The form asks for a surname, so write only one word.",
+      "tokens": [
+       {
+        "start": 20,
+        "end": 27,
+        "text": "surname",
+        "sense_id": null
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "order": 1,
+     "type": "fill_gaps",
+     "title": "Fill in the Gaps",
+     "subtitle_uz": "Bo‘sh joyni to‘ldirish",
+     "required": true,
+     "questions": [
+      {
+       "hint_uz": "Audio‘da aytilgan kunni eshiting. Bu bitta so‘z.",
+       "correct_feedback_uz": "Kun nomi bitta so‘z bilan yoziladi va bosh harf bilan boshlanadi.",
+       "full_sentence": "The class meets on Tuesday evenings at seven.",
+       "wrong_feedback_uz": "Audio‘da aytilgan kunni diqqat bilan eshiting. Kun nomini bosh harf bilan yozing.",
+       "reveal_title_uz": "To‘g‘ri javob: Tuesday",
+       "reveal_explanation_uz": "Kun nomlari bosh harf bilan yoziladi: Monday, Tuesday, Wednesday va hokazo. Bu yerda bitta so‘z yetarli.",
+       "topic_tag": "Listening: Form Completion",
+       "before": "The class meets on ",
+       "after": " evenings at seven.",
+       "accepted_answers": [
+        "Tuesday"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "Tuesday"
+       ]
+      },
+      {
+       "hint_uz": "Raqam audio‘da so‘z bilan aytilgan bo‘lishi mumkin.",
+       "correct_feedback_uz": "Raqamni so‘z yoki son bilan yozish mumkin, ma’no bir xil bo‘ladi.",
+       "full_sentence": "Your room number is fourteen.",
+       "wrong_feedback_uz": "Xona raqamini audio‘dagidek tekshiring. Faqat eshitgan raqamni yozing.",
+       "reveal_title_uz": "To‘g‘ri javob: fourteen",
+       "reveal_explanation_uz": "Raqamlar so‘z bilan yoki son bilan yozilishi mumkin: fourteen yoki 14. Imlo to‘g‘ri bo‘lishi kerak.",
+       "topic_tag": "Listening: Form Completion",
+       "before": "Your room number is ",
+       "after": ".",
+       "accepted_answers": [
+        "fourteen",
+        "14"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "fourteen"
+       ]
+      },
+      {
+       "hint_uz": "Ko‘cha nomini audio‘dan eshiting. Bu xos nom, bitta so‘z.",
+       "correct_feedback_uz": "Ko‘cha nomi aynan eshitilgan ko‘rinishda, bosh harf bilan yoziladi.",
+       "full_sentence": "The address is 22 Navoi Street, near the central park.",
+       "wrong_feedback_uz": "Ko‘cha nomi harflarini tekshiring. Eshitganingizni so‘zma-so‘z yozing.",
+       "reveal_title_uz": "To‘g‘ri javob: Navoi",
+       "reveal_explanation_uz": "Ko‘cha nomlari xos nom bo‘lgani uchun bosh harf bilan yoziladi. Navoi — o‘zbek shoiri nomi bo‘lib, ko‘cha nomlarida tez-tez uchraydi.",
+       "topic_tag": "Listening: Form Completion",
+       "before": "The address is 22 ",
+       "after": " Street, near the central park.",
+       "accepted_answers": [
+        "Navoi"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "Navoi"
+       ]
+      },
+      {
+       "hint_uz": "Pul summasini eshiting. Formada valyuta nomi ham so‘ralganmi?",
+       "correct_feedback_uz": "Summa va valyuta nomi birga yoziladi, agar forma shuni so‘rasa.",
+       "full_sentence": "The deposit is fifty dollars, which you get back at the end.",
+       "wrong_feedback_uz": "Eshitgan summani to‘liq yozing. Valyuta nomi kerakmi yoki yo‘qmi, savolga qarang.",
+       "reveal_title_uz": "To‘g‘ri javob: fifty dollars",
+       "reveal_explanation_uz": "Summa va valyuta birga yoziladi: fifty dollars yoki 50 dollars. Agar forma faqat son so‘rasa, faqat raqam yoziladi.",
+       "topic_tag": "Listening: Form Completion",
+       "before": "The deposit is ",
+       "after": ", which you get back at the end.",
+       "accepted_answers": [
+        "fifty dollars",
+        "50 dollars"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "fifty dollars"
+       ]
+      },
+      {
+       "hint_uz": "Familiya — ism emas. Audio‘da qaysi so‘z familiya sifatida aytilgan?",
+       "correct_feedback_uz": "Familiya bosh harf bilan yoziladi va audio‘dagi imloga mos bo‘ladi.",
+       "full_sentence": "The customer’s surname is Karimova and her first name is Malika.",
+       "wrong_feedback_uz": "Ism va familiyani adashtirmang. Familiya qaysi so‘z ekanini diqqat bilan eshiting.",
+       "reveal_title_uz": "To‘g‘ri javob: Karimova",
+       "reveal_explanation_uz": "Surname — familiya, first name — ism. Familiyani audio‘da aytilganidek, to‘g‘ri imlo bilan yozing.",
+       "topic_tag": "Listening: Form Completion",
+       "before": "The customer’s surname is ",
+       "after": " and her first name is Malika.",
+       "accepted_answers": [
+        "Karimova"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "Karimova"
+       ]
+      },
+      {
+       "hint_uz": "Xona belgisi harf va raqamdan iborat bo‘lishi mumkin. Ikkalasini ham eshiting.",
+       "correct_feedback_uz": "Harf va raqam birga yoziladi, agar audio‘da shunday aytilgan bo‘lsa.",
+       "full_sentence": "The meeting will take place in room B12, on the second floor.",
+       "wrong_feedback_uz": "Xona belgisini to‘liq yozing. Harf ham, raqam ham kerak.",
+       "reveal_title_uz": "To‘g‘ri javob: B12",
+       "reveal_explanation_uz": "Xona belgisi harf va raqamdan iborat bo‘lsa, ularni bitta belgi sifatida yozing: B12.",
+       "topic_tag": "Listening: Form Completion",
+       "before": "The meeting will take place in room ",
+       "after": ", on the second floor.",
+       "accepted_answers": [
+        "B12",
+        "B 12"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "B12"
+       ]
+      },
+      {
+       "hint_uz": "Forma ko‘rsatmasida so‘z chegarasi bor. Ko‘rsatmani diqqat bilan o‘qing.",
+       "correct_feedback_uz": "IELTS’da ko‘pincha bir bo‘shliqqa uchtagacha so‘z yoziladi.",
+       "full_sentence": "You must write no more than three words in each gap.",
+       "wrong_feedback_uz": "Ko‘rsatmadagi so‘z chegarasiga e’tibor bering. Javobda so‘zlar sonini hisoblang.",
+       "reveal_title_uz": "To‘g‘ri javob: three words",
+       "reveal_explanation_uz": "Ko‘pincha “NO MORE THAN THREE WORDS” ko‘rsatmasi bo‘ladi. Ko‘rsatma chegarasidan oshmang.",
+       "topic_tag": "Listening: Form Completion",
+       "before": "You must write no more than ",
+       "after": " in each gap.",
+       "accepted_answers": [
+        "three words",
+        "3 words"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "three words"
+       ]
+      },
+      {
+       "hint_uz": "Vaqt audio‘da qanday aytilganiga qarang. “Quarter” so‘zi qanday ma’no beradi?",
+       "correct_feedback_uz": "Vaqtni so‘z bilan yoki raqam bilan yozish mumkin, shakl ko‘rsatmaga bog‘liq.",
+       "full_sentence": "The train leaves at quarter past eight from platform four.",
+       "wrong_feedback_uz": "“Quarter” — chorak, ya’ni 15 daqiqa. Vaqtni to‘liq va to‘g‘ri yozing.",
+       "reveal_title_uz": "To‘g‘ri javob: quarter past eight",
+       "reveal_explanation_uz": "quarter past eight = 8:15. Vaqtni so‘z bilan yoki raqam bilan yozish mumkin, agar ko‘rsatma buni cheklamasa.",
+       "topic_tag": "Listening: Form Completion",
+       "before": "The train leaves at ",
+       "after": " from platform four.",
+       "accepted_answers": [
+        "quarter past eight",
+        "8:15",
+        "8.15"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "quarter past eight"
+       ]
+      }
+     ]
+    },
+    {
+     "order": 2,
+     "type": "multiple_choice",
+     "title": "Multiple Choice",
+     "subtitle_uz": "Test",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "Before the recording starts, you should ___ the form carefully.",
+       "options": [
+        "read",
+        "reads",
+        "reading",
+        "to reads"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "Audio boshlanishidan oldin formani diqqat bilan o‘qing: read. “Reads” va “reading” bu yerda to‘g‘ri shakl emas, “to reads” esa grammatik xato.",
+       "topic_tag": "Listening: Form Completion"
+      },
+      {
+       "prompt": "The speaker says ‘twenty-five pounds’. The correct answer is ___.",
+       "options": [
+        "twenty-five pound",
+        "twenty-five pounds",
+        "twenty pounds five",
+        "pounds twenty-five"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Ikkitadan ortiq narsa bo‘lsa, “pounds” ko‘plikda yoziladi. “Pound” birlikda, “twenty pounds five” va “pounds twenty-five” esa noto‘g‘ri tartib.",
+       "topic_tag": "Listening: Form Completion"
+      },
+      {
+       "prompt": "In IELTS form completion, the answer is usually ___.",
+       "options": [
+        "a full sentence",
+        "one to three words or a number",
+        "a long paragraph",
+        "a picture"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Forma bo‘shliqlariga odatda bir yoki uch so‘z, yoki raqam yoziladi. To‘liq gap yoki uzun paragraf bu topshiriq talabiga mos emas.",
+       "topic_tag": "Listening: Form Completion"
+      },
+      {
+       "prompt": "The speaker says Malika and spells it M-A-L-I-K-A. The gap needs ___.",
+       "options": [
+        "Malica",
+        "Malika",
+        "Malicca",
+        "Melika"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Audio‘da aytilgan va harflab berilgan ism aynan shunday yoziladi: Malika. “Malica”, “Malicca” va “Melika” yozuv xatolari.",
+       "topic_tag": "Listening: Form Completion"
+      },
+      {
+       "prompt": "You hear ‘eight thirty’, but the speaker corrects it: ‘no, nine thirty.’ You write ___.",
+       "options": [
+        "eight thirty",
+        "eight and nine",
+        "nine",
+        "nine thirty"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "Gapiruvchi o‘z javobini to‘g‘rilasa, oxirgi, to‘g‘rilangan javob yoziladi: nine thirty. Birinchi javob va aralash variantlar noto‘g‘ri.",
+       "topic_tag": "Listening: Form Completion"
+      },
+      {
+       "prompt": "The speaker says ‘the price is twelve pounds, not twenty.’ You write ___.",
+       "options": [
+        "twenty pounds",
+        "twenty",
+        "twelve pounds",
+        "twelve"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "To‘g‘rilangan narx — twelve pounds. “Twenty” ilgari aytilgan noto‘g‘ri javob. Valyuta nomi yo‘q variant esa to‘liq emas.",
+       "topic_tag": "Listening: Form Completion"
+      },
+      {
+       "prompt": "Which word type is usually the answer in a form gap?",
+       "options": [
+        "noun or number",
+        "verb in past tense",
+        "adverb of manner",
+        "conjunction"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "Forma bo‘shliqlarida ko‘pincha ot (noun), ism, joy yoki raqam so‘raladi. Fe’l, ravish va bog‘lovchi odatda bunday javob bo‘lmaydi.",
+       "topic_tag": "Listening: Form Completion"
+      },
+      {
+       "prompt": "Why should you read the form before the recording starts?",
+       "options": [
+        "the answers are already written there",
+        "you do not need to listen",
+        "you can predict the type of answer",
+        "the recording is shorter"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "Formani oldindan o‘qib, qanday javob kerakligini bilasiz: ism, raqam yoki vaqt. Javoblar formada yozilmagan va audio qisqarmaydi.",
+       "topic_tag": "Listening: Form Completion"
+      },
+      {
+       "prompt": "If you hear an answer and then a correction, you should write ___.",
+       "options": [
+        "both answers",
+        "the first answer only",
+        "the corrected answer",
+        "neither answer"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "Gapiruvchi o‘zini to‘g‘rilasa, faqat oxirgi, to‘g‘rilangan javob yoziladi. Ikkala javobni yozish yoki hech birini yozmaslik xato hisoblanadi.",
+       "topic_tag": "Listening: Form Completion"
+      },
+      {
+       "prompt": "If you cannot spell a word clearly, you should ___.",
+       "options": [
+        "guess an answer quickly and leave it",
+        "write the word as you hear it",
+        "leave the gap empty without trying",
+        "write a different word with the same meaning"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Eshitganingizni imloga qarab, iloji boricha to‘g‘ri yozing. Bo‘shliqni bo‘sh qoldirish yoki boshqa so‘z yozish ballni kamaytiradi.",
+       "topic_tag": "Listening: Form Completion"
+      }
+     ]
+    },
+    {
+     "order": 3,
+     "type": "lesson_review",
+     "title": "Lesson Review",
+     "subtitle_uz": "Yakuniy takrorlash",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "The form says ‘Write NO MORE THAN TWO WORDS’. The answer ‘Sunday morning, early’ is ___.",
+       "options": [
+        "correct because it is short",
+        "wrong because it has three words",
+        "correct because it has a number",
+        "wrong because it is a noun"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Ko‘rsatma ikki so‘zdan ko‘p bo‘lishini taqiqlaydi, “Sunday morning, early” esa uchta so‘z. Qisqalik bu yerda muhim emas, so‘z chegarasi muhim.",
+       "topic_tag": "Listening: Form Completion"
+      },
+      {
+       "prompt": "You hear ‘The shop closes at six, not at seven.’ The gap says ‘Closing time’. Which answer is correct?",
+       "options": [
+        "seven",
+        "six",
+        "closes at six",
+        "at seven"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Gapiruvchi vaqtni “six” deb to‘g‘rilagan. “Seven” eski javob, “at seven” ham shu xato. “Closes at six” esa forma bo‘shlig‘i uchun ortiqcha so‘zlar.",
+       "topic_tag": "Listening: Form Completion"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

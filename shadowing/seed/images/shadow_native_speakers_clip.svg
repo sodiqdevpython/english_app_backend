@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 960">
+<rect width="540" height="960" fill="#E4F3EB"></rect>
+<rect y="720" width="540" height="240" fill="#BFE3CF"></rect>
+<rect x="300" y="120" width="190" height="12" rx="6" fill="#B98563"></rect>
+<rect x="318" y="78" width="30" height="42" rx="6" fill="#6542F5"></rect><rect x="352" y="88" width="24" height="32" rx="5" fill="#FFB86B"></rect>
+<path d="M440 120 C430 92 446 74 456 70 C462 92 454 110 440 120Z" fill="#46AB79"></path>
+<g><rect x="40" y="170" width="200" height="84" rx="40" fill="#fff"></rect><path d="M120 250 l-14 34 l38 -30z" fill="#fff"></path>
+<rect x="76" y="196" width="128" height="12" rx="6" fill="#16764F"></rect><rect x="76" y="218" width="84" height="12" rx="6" fill="#16764F" opacity=".5"></rect></g>
+<g><rect x="320" y="232" width="180" height="76" rx="36" fill="#6542F5"></rect><path d="M380 304 l10 30 l18 -28z" fill="#6542F5"></path>
+<g fill="#fff"><circle cx="376" cy="270" r="8"></circle><circle cx="410" cy="270" r="8"></circle><circle cx="444" cy="270" r="8"></circle></g></g>
+<path d="M140 800 C140 640 196 596 270 596 C344 596 400 640 400 800 V960 H140Z" fill="#16764F"></path>
+<path d="M236 604 L270 650 L304 604" fill="#E4F3EB"></path>
+<rect x="250" y="530" width="40" height="76" rx="16" fill="#B5764E"></rect>
+<ellipse cx="270" cy="470" rx="70" ry="80" fill="#B5764E"></ellipse>
+<path d="M198 462 C192 404 230 378 272 378 C318 378 350 404 342 466 C330 432 306 416 272 416 C240 416 212 430 198 462Z" fill="#2B2236"></path>
+<circle cx="244" cy="474" r="6" fill="#1F1830"></circle><circle cx="296" cy="474" r="6" fill="#1F1830"></circle>
+<path d="M246 512 q24 22 48 0z" fill="#1F1830"></path><path d="M254 518 q16 8 32 0" fill="#fff"></path>
+<g stroke="#46AB79" stroke-width="6" stroke-linecap="round" fill="none"><path d="M120 470 q-16 30 0 60"></path><path d="M92 450 q-28 50 0 100"></path><path d="M420 470 q16 30 0 60"></path><path d="M448 450 q28 50 0 100"></path></g>
+<circle cx="270" cy="860" r="24" fill="none" stroke="#fff" stroke-width="5" opacity=".8"></circle>
+</svg>

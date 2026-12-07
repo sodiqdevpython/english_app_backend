@@ -1,0 +1,1123 @@
+{
+ "version": 1,
+ "course": "everyday-english",
+ "lessons": [
+  {
+   "number": 1,
+   "title": "Greetings and Small Talk",
+   "description_uz": "Salomlashish, tanishish va oddiy suhbat boshlashni o‘rganasiz: holat so‘rash, xayrlashish va do‘stona savollar. Videodan so‘ng uchta topshiriqni bajaring.",
+   "review_tip_uz": "Tanishganda “Nice to” dan keyin fe’lning asosiy shakli keladi, -s yoki -ing qo‘shilmaydi. Nice to meet you, Tom.",
+   "notes": {
+    "rules": [
+     {
+      "label": "Salom",
+      "rule_uz": "Hello / Hi / Good morning + ism",
+      "accent": "Good morning",
+      "example": {
+       "text": "Good morning, Aziz!",
+       "bold": [
+        "Good morning"
+       ]
+      }
+     },
+     {
+      "label": "Holat so‘rash",
+      "rule_uz": "How’s it going? → I’m fine, thanks.",
+      "accent": "How’s it going?",
+      "example": {
+       "text": "How’s it going, Malika?",
+       "bold": [
+        "How’s it going"
+       ]
+      }
+     },
+     {
+      "label": "Tanishish",
+      "rule_uz": "Nice to + fe’l asosiy shakli (meet)",
+      "accent": "fe’l asosiy shakli",
+      "example": {
+       "text": "Nice to see you again, Sardor.",
+       "bold": [
+        "see"
+       ]
+      }
+     }
+    ],
+    "examples": [
+     {
+      "text": "Let’s catch up soon.",
+      "tokens": [
+       {
+        "start": 6,
+        "end": 11,
+        "text": "catch",
+        "sense_id": null
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "order": 1,
+     "type": "fill_gaps",
+     "title": "Fill in the Gaps",
+     "subtitle_uz": "Bo‘sh joyni to‘ldirish",
+     "required": true,
+     "questions": [
+      {
+       "hint_uz": "Har qanday vaqtda ishlatiladigan oddiy salomlashish so‘zi. Gap boshida yozing.",
+       "correct_feedback_uz": "“Hello” va “Hi” kun vaqtiga bog‘liq bo‘lmagan oddiy salomlashishlar.",
+       "full_sentence": "Hello, Malika! Nice to see you.",
+       "wrong_feedback_uz": "Gap boshida salomlashish so‘zi kerak. Vaqtga bog‘liq bo‘lmagan oddiy salomni o‘ylab ko‘ring.",
+       "reveal_title_uz": "To‘g‘ri javob: Hello",
+       "reveal_explanation_uz": "Hello va Hi — eng oddiy salomlar, kun vaqtiga bog‘liq emas. “Good morning” kabi iboralar esa vaqt bilan bog‘liq.",
+       "topic_tag": "Greetings and Small Talk",
+       "before": "",
+       "after": ", Malika! Nice to see you.",
+       "accepted_answers": [
+        "Hello",
+        "Hi"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "Hello"
+       ]
+      },
+      {
+       "hint_uz": "Ega “you”. “be” fe’lining qaysi shakli “you” bilan ishlatiladi?",
+       "correct_feedback_uz": "“you” bilan “be” fe’lining shakli are bo‘ladi.",
+       "full_sentence": "How are you today?",
+       "wrong_feedback_uz": "Ega “you”. “am” faqat I bilan, “is” esa he, she, it bilan ishlatiladi.",
+       "reveal_title_uz": "To‘g‘ri javob: are",
+       "reveal_explanation_uz": "be → are. You, we, they bilan “are” ishlatiladi: How are you?",
+       "topic_tag": "Greetings and Small Talk",
+       "before": "How ",
+       "after": " (be) you today?",
+       "accepted_answers": [
+        "are"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "are"
+       ]
+      },
+      {
+       "hint_uz": "Kun vaqtiga mos salom. Quyosh botgandan keyingi vaqt uchun so‘zni yozing.",
+       "correct_feedback_uz": "Good + kun vaqti: morning, afternoon, evening. Kechqurun “evening” ishlatiladi.",
+       "full_sentence": "Good evening, Aziz! Long time no see.",
+       "wrong_feedback_uz": "Kun vaqtiga mos so‘z kerak. Soat 19:00 da qaysi so‘z to‘g‘ri bo‘ladi?",
+       "reveal_title_uz": "To‘g‘ri javob: evening",
+       "reveal_explanation_uz": "Good morning — ertalab, Good afternoon — tushdan keyin, Good evening — kechqurun.",
+       "topic_tag": "Greetings and Small Talk",
+       "before": "Good ",
+       "after": ", Aziz! Long time no see.",
+       "accepted_answers": [
+        "evening"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "evening"
+       ]
+      },
+      {
+       "hint_uz": "“I’m” dan keyin o‘zingizning holatingizni bildiruvchi so‘z keladi.",
+       "correct_feedback_uz": "“I’m” dan keyin holatni bildiruvchi sifat keladi: fine, good yoki well.",
+       "full_sentence": "I’m fine, thanks. And you?",
+       "wrong_feedback_uz": "Bu yerda fe’l emas, holatni bildiruvchi so‘z kerak. “How are you?” savoliga javob ekanini eslang.",
+       "reveal_title_uz": "To‘g‘ri javob: fine",
+       "reveal_explanation_uz": "I’m fine, thanks — “How are you?” savoliga eng ko‘p ishlatiladigan odobli javob. Good va well ham to‘g‘ri.",
+       "topic_tag": "Greetings and Small Talk",
+       "before": "I’m ",
+       "after": ", thanks. And you?",
+       "accepted_answers": [
+        "fine",
+        "good",
+        "well"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "fine"
+       ]
+      },
+      {
+       "hint_uz": "“to” dan keyin fe’lning qaysi shakli keladi? Asosiy shaklni eslang.",
+       "correct_feedback_uz": "“to” dan keyin fe’l asosiy shaklda keladi: meet.",
+       "full_sentence": "Nice to meet you, Tom.",
+       "wrong_feedback_uz": "“Nice to” dan keyin fe’lga -s yoki -ing qo‘shilmaydi. “meet” ning asosiy shaklini yozing.",
+       "reveal_title_uz": "To‘g‘ri javob: meet",
+       "reveal_explanation_uz": "Nice to meet you — tanishganda ishlatiladigan standart ibora. Bu yerda meet o‘zgarmaydi.",
+       "topic_tag": "Greetings and Small Talk",
+       "before": "Nice to ",
+       "after": " (meet) you, Tom.",
+       "accepted_answers": [
+        "meet"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "meet"
+       ]
+      },
+      {
+       "hint_uz": "Ega “Anna” — uchinchi shaxs birlik. “be” ning qaysi shakli kerak?",
+       "correct_feedback_uz": "“Anna” birlik ega bo‘lgani uchun “is” ishlatiladi.",
+       "full_sentence": "Where is Anna from?",
+       "wrong_feedback_uz": "“Anna” ega bo‘lganda “are” emas, birlik shakl kerak. Qaysi shakl birlik uchun?",
+       "reveal_title_uz": "To‘g‘ri javob: is",
+       "reveal_explanation_uz": "be → is. He, she, it va ism (Anna) bilan “is” ishlatiladi.",
+       "topic_tag": "Greetings and Small Talk",
+       "before": "Where ",
+       "after": " (be) Anna from?",
+       "accepted_answers": [
+        "is"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "is"
+       ]
+      },
+      {
+       "hint_uz": "Xayrlashuvda kelgusi kunni bildiruvchi so‘z kerak.",
+       "correct_feedback_uz": "“See you tomorrow” — ertaga ko‘rishguncha. Bu ibora xayrlashishda keng ishlatiladi.",
+       "full_sentence": "Bye, Tom! See you tomorrow. Have a nice day.",
+       "wrong_feedback_uz": "Vaqt ifodasi kerak. Kelgusi kunni bildiradigan so‘zni yozing.",
+       "reveal_title_uz": "To‘g‘ri javob: tomorrow",
+       "reveal_explanation_uz": "See you tomorrow — “ertaga ko‘rishguncha”. “Tomorrow” oldiga predlog qo‘yilmaydi.",
+       "topic_tag": "Greetings and Small Talk",
+       "before": "Bye, Tom! See you ",
+       "after": ". Have a nice day.",
+       "accepted_answers": [
+        "tomorrow"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "tomorrow"
+       ]
+      },
+      {
+       "hint_uz": "Do‘stona so‘rov, “Nima gap?” ma’nosida. Savol so‘zi bilan boshlang.",
+       "correct_feedback_uz": "“What’s new?” — do‘stona so‘rov. “What is” ning qisqa shakli “What’s”.",
+       "full_sentence": "Hi, Sardor! What’s new with you?",
+       "wrong_feedback_uz": "Savol so‘zi “what” bo‘lishi kerak. Bu yerda “what” bilan “is” birga keladi.",
+       "reveal_title_uz": "To‘g‘ri javob: What’s",
+       "reveal_explanation_uz": "What’s = what is. “What’s new with you?” — suhbatni boshlash uchun ishlatiladigan do‘stona savol.",
+       "topic_tag": "Greetings and Small Talk",
+       "before": "Hi, Sardor! ",
+       "after": " new with you?",
+       "accepted_answers": [
+        "What’s",
+        "What is"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "What’s"
+       ]
+      }
+     ]
+    },
+    {
+     "order": 2,
+     "type": "multiple_choice",
+     "title": "Multiple Choice",
+     "subtitle_uz": "Test",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "Someone says “Nice to meet you.” What is a good reply?",
+       "options": [
+        "Good night, see you.",
+        "Nice to meet you too.",
+        "Goodbye, Tom. See you.",
+        "Nice to meeting you too."
+       ],
+       "correct_index": 1,
+       "explanation_uz": "Tanishganda javob sifatida “Nice to meet you too.” ishlatiladi. Xayrlashish (Good night, Goodbye) bu yerda mos emas, “Nice to meeting” esa noto‘g‘ri shakl.",
+       "topic_tag": "Greetings and Small Talk"
+      },
+      {
+       "prompt": "It is 9 a.m. You see your colleague. You say: ___, Aziz!",
+       "options": [
+        "Good night",
+        "Good evening",
+        "Good afternoon",
+        "Good morning"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "9 a.m. — ertalab, shuning uchun “Good morning”. “Good night” uyquga xayrlashish, “Good evening” kechqurun, “Good afternoon” tushdan keyin ishlatiladi.",
+       "topic_tag": "Greetings and Small Talk"
+      },
+      {
+       "prompt": "Hi, Anna. How ___ your family?",
+       "options": [
+        "is",
+        "are",
+        "do",
+        "am"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "“your family” — birlik, shuning uchun “is”. “are” ko‘plik uchun, “do” va “am” bu yerda mos emas.",
+       "topic_tag": "Greetings and Small Talk"
+      },
+      {
+       "prompt": "A: Good morning, Tom! B: Good morning! ___, thanks. And you?",
+       "options": [
+        "Goodbye, see you",
+        "Good night, sleep well",
+        "I’m fine",
+        "Nice to meet you"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "Salomga javob odatda salom bilan boshlanadi, keyin holat so‘raladi. “I’m fine” holat haqidagi javob. Xayrlashish va “Nice to meet you” bu yerda mos emas.",
+       "topic_tag": "Greetings and Small Talk"
+      },
+      {
+       "prompt": "Which sentence is correct?",
+       "options": [
+        "Pleased to meet you, Malika.",
+        "Pleased meet you, Malika.",
+        "Pleased to meeting you, Malika.",
+        "Pleased to meets you, Malika."
+       ],
+       "correct_index": 0,
+       "explanation_uz": "“to” dan keyin fe’l asosiy shaklda keladi: meet. “meeting” va “meets” noto‘g‘ri, “to” tushib qolsa ham gap buziladi.",
+       "topic_tag": "Greetings and Small Talk"
+      },
+      {
+       "prompt": "Which question asks where someone comes from?",
+       "options": [
+        "Where you from?",
+        "Where are you from?",
+        "Where do you from?",
+        "Where is you from?"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“Where are you from?” — ega “you”, shuning uchun “are”. “Where you from?” da fe’l yo‘q, “do you from” da “do” keraksiz, “is you” esa noto‘g‘ri.",
+       "topic_tag": "Greetings and Small Talk"
+      },
+      {
+       "prompt": "Goodbye, Sardor! ___ tomorrow.",
+       "options": [
+        "Good you",
+        "Nice you",
+        "Hello you",
+        "See you"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "“See you tomorrow” — ertaga ko‘rishguncha. “Good you”, “Nice you” va “Hello you” xayrlashuvda mos emas.",
+       "topic_tag": "Greetings and Small Talk"
+      },
+      {
+       "prompt": "Hi! Long time ___ see!",
+       "options": [
+        "not",
+        "don’t",
+        "no",
+        "isn’t"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "“Long time no see” — uzoq vaqtdan keyin ko‘rishganda aytiladi. Bu iborada “no” ishlatiladi; “not”, “don’t” va “isn’t” noto‘g‘ri.",
+       "topic_tag": "Greetings and Small Talk"
+      },
+      {
+       "prompt": "A: How’s it going? B: ___. And you?",
+       "options": [
+        "Goodbye, Tom",
+        "Not bad, thanks",
+        "Nice to meet you",
+        "Good night"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“Not bad, thanks” — yaxshi holatni qisqa va odobli bildirish. Xayrlashish va “Good night” suhbat holatiga mos emas, “Nice to meet you” faqat tanishganda aytiladi.",
+       "topic_tag": "Greetings and Small Talk"
+      },
+      {
+       "prompt": "Choose the correct question to ask a new friend.",
+       "options": [
+        "What do you like to do?",
+        "What you like to do?",
+        "What do you likes to do?",
+        "What are you like do?"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "“What do you like to do?” — savol “do” bilan to‘g‘ri tuzilgan. “What you like” da yordamchi fe’l yo‘q, “likes” esa you bilan -s olmaydi.",
+       "topic_tag": "Greetings and Small Talk"
+      }
+     ]
+    },
+    {
+     "order": 3,
+     "type": "lesson_review",
+     "title": "Lesson Review",
+     "subtitle_uz": "Yakuniy takrorlash",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "Which question is best for a new colleague at work?",
+       "options": [
+        "Where do you do for work?",
+        "What do you do for work?",
+        "What are you do for work?",
+        "What you do for work?"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“What do you do?” ish haqida so‘rash uchun to‘g‘ri savol. “Where” joy haqida so‘raydi, “are you do” va “you do” esa grammatik xato.",
+       "topic_tag": "Greetings and Small Talk"
+      },
+      {
+       "prompt": "Aziz: ___ How have you been?",
+       "options": [
+        "Yes, I am long time no see",
+        "Good night, Anna",
+        "Nice to see you too, Anna. I’m good, thanks.",
+        "Yes, I long time see you"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "Qayta ko‘rishganda “Nice to see you too” va holat haqida qisqa javob mos keladi. “Good night” xayrlashuv, qolgan variantlar esa grammatik xato.",
+       "topic_tag": "Greetings and Small Talk"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Introducing Yourself",
+   "description_uz": "Ismingiz, kelib chiqishingiz va kasbingiz haqida qisqa gaplar tuzishni o‘rganasiz. Videodan so‘ng uchta topshiriqni bajaring.",
+   "review_tip_uz": "I bilan am, he / she / it bilan is ishlatiladi. I’m a student from Tashkent.",
+   "notes": {
+    "rules": [
+     {
+      "label": "I",
+      "rule_uz": "I am / I’m + ism yoki kasb",
+      "accent": "I am / I’m",
+      "example": {
+       "text": "I am a student.",
+       "bold": [
+        "am"
+       ]
+      }
+     },
+     {
+      "label": "He / She / It",
+      "rule_uz": "is / ’s + joy yoki kasb",
+      "accent": "is / ’s",
+      "example": {
+       "text": "She is from Samarkand.",
+       "bold": [
+        "is"
+       ]
+      }
+     },
+     {
+      "label": "Savol",
+      "rule_uz": "What’s your name? — My name is ...",
+      "accent": "What’s your name?"
+     }
+    ],
+    "examples": [
+     {
+      "text": "Let me introduce myself.",
+      "tokens": [
+       {
+        "start": 7,
+        "end": 16,
+        "text": "introduce",
+        "sense_id": null
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "order": 1,
+     "type": "fill_gaps",
+     "title": "Fill in the Gaps",
+     "subtitle_uz": "Bo‘sh joyni to‘ldirish",
+     "required": true,
+     "questions": [
+      {
+       "hint_uz": "“My name” — birlik. Qaysi shakl kerak?",
+       "correct_feedback_uz": "“My name” birlik bo‘lgani uchun “is” ishlatiladi.",
+       "full_sentence": "My name is Aziz.",
+       "wrong_feedback_uz": "“Am” faqat “I” bilan keladi. “My name” bilan qaysi shakl ishlatiladi?",
+       "reveal_title_uz": "To‘g‘ri javob: is",
+       "reveal_explanation_uz": "My name is Aziz. “My name” — birlik, shuning uchun “is” ishlatiladi; “am” faqat “I” bilan keladi.",
+       "topic_tag": "Introducing Yourself",
+       "before": "My name ",
+       "after": " Aziz.",
+       "accepted_answers": [
+        "is"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "is"
+       ]
+      },
+      {
+       "hint_uz": "Ega “I”. “Be” fe’lining qaysi shakli kerak?",
+       "correct_feedback_uz": "“I” bilan “be” fe’lining am shakli ishlatiladi.",
+       "full_sentence": "I am a teacher.",
+       "wrong_feedback_uz": "“I” bilan “is” yoki “are” emas. Ega “I” uchun to‘g‘ri shaklni tanlang.",
+       "reveal_title_uz": "To‘g‘ri javob: am",
+       "reveal_explanation_uz": "I am a teacher. “Be”ning shakllari: I am, he / she / it is, we / you / they are.",
+       "topic_tag": "Introducing Yourself",
+       "before": "I ",
+       "after": " (be) a teacher.",
+       "accepted_answers": [
+        "am"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "am"
+       ]
+      },
+      {
+       "hint_uz": "Ega “she” — uchinchi shaxs birlik. Qaysi shakl kerak?",
+       "correct_feedback_uz": "He, she, it bilan “be” fe’lining is shakli ishlatiladi.",
+       "full_sentence": "She is from Samarkand.",
+       "wrong_feedback_uz": "“She” uchun “am” yoki “are” emas. Uchinchi shaxs birlik uchun qaysi shakl?",
+       "reveal_title_uz": "To‘g‘ri javob: is",
+       "reveal_explanation_uz": "She is from Samarkand. He / she / it bilan “is” ishlatiladi.",
+       "topic_tag": "Introducing Yourself",
+       "before": "She ",
+       "after": " from Samarkand.",
+       "accepted_answers": [
+        "is"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "is"
+       ]
+      },
+      {
+       "hint_uz": "Ega “we”. Fe’lga -s qo‘shiladimi?",
+       "correct_feedback_uz": "We, you, they, I bilan fe’l o‘zgarmaydi.",
+       "full_sentence": "We live in Tashkent.",
+       "wrong_feedback_uz": "“We” bilan fe’lga -s qo‘shilmaydi. “live” qanday shaklda qoladi?",
+       "reveal_title_uz": "To‘g‘ri javob: live",
+       "reveal_explanation_uz": "live → live. We + fe’l: We live. -s faqat he, she, it bilan qo‘shiladi.",
+       "topic_tag": "Introducing Yourself",
+       "before": "We ",
+       "after": " (live) in Tashkent.",
+       "accepted_answers": [
+        "live"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "live"
+       ]
+      },
+      {
+       "hint_uz": "“Tom” — he. Fe’lga nima qo‘shiladi?",
+       "correct_feedback_uz": "He, she, it bilan fe’lga -s qo‘shiladi: works.",
+       "full_sentence": "My friend Tom works as a doctor.",
+       "wrong_feedback_uz": "“My friend Tom” — uchinchi shaxs birlik. “work” fe’lini o‘zgartiring.",
+       "reveal_title_uz": "To‘g‘ri javob: works",
+       "reveal_explanation_uz": "work → works. He, she, it bilan fe’lga -s qo‘shiladi.",
+       "topic_tag": "Introducing Yourself",
+       "before": "My friend Tom ",
+       "after": " (work) as a doctor.",
+       "accepted_answers": [
+        "works"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "works"
+       ]
+      },
+      {
+       "hint_uz": "Ismni so‘raydigan savol. Savol so‘z qaysi?",
+       "correct_feedback_uz": "“What is” ning qisqa shakli “What’s” bo‘ladi va ism so‘rash uchun ishlatiladi.",
+       "full_sentence": "Hi! What’s your name?",
+       "wrong_feedback_uz": "Savol “What” bilan boshlanadi va “is” qo‘shiladi. “your name” oldida qaysi so‘z keladi?",
+       "reveal_title_uz": "To‘g‘ri javob: What’s",
+       "reveal_explanation_uz": "What is your name? → What’s your name? Ismni so‘rash uchun shu savol ishlatiladi.",
+       "topic_tag": "Introducing Yourself",
+       "before": "Hi! ",
+       "after": " your name?",
+       "accepted_answers": [
+        "What’s",
+        "What is"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "What’s"
+       ]
+      },
+      {
+       "hint_uz": "Tanishganda aytiladigan ibora. “to” dan keyin qaysi fe’l shakli keladi?",
+       "correct_feedback_uz": "“to” predlogidan keyin fe’lning asosiy shakli keladi.",
+       "full_sentence": "Nice to meet you, Malika.",
+       "wrong_feedback_uz": "“to” dan keyin fe’lga -s yoki -ing qo‘shilmaydi. Fe’lning asosiy shaklini yozing.",
+       "reveal_title_uz": "To‘g‘ri javob: meet",
+       "reveal_explanation_uz": "Nice to meet you. “to” dan keyin fe’lning asosiy shakli (meet) keladi.",
+       "topic_tag": "Introducing Yourself",
+       "before": "Nice to ",
+       "after": " you, Malika.",
+       "accepted_answers": [
+        "meet"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "meet"
+       ]
+      },
+      {
+       "hint_uz": "Ega “I”. Fe’l qanday shaklda qoladi?",
+       "correct_feedback_uz": "“I” bilan fe’l o‘zgarmaydi: I study.",
+       "full_sentence": "I’m 25 years old, and I study at the university.",
+       "wrong_feedback_uz": "“I” bilan fe’lga -s yoki -es qo‘shilmaydi. Fe’lning asosiy shaklini yozing.",
+       "reveal_title_uz": "To‘g‘ri javob: study",
+       "reveal_explanation_uz": "I + fe’l: I study. -s faqat he, she, it bilan qo‘shiladi.",
+       "topic_tag": "Introducing Yourself",
+       "before": "I’m 25 years old, and I ",
+       "after": " (study) at the university.",
+       "accepted_answers": [
+        "study"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "study"
+       ]
+      }
+     ]
+    },
+    {
+     "order": 2,
+     "type": "multiple_choice",
+     "title": "Multiple Choice",
+     "subtitle_uz": "Test",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "Which sentence is correct?",
+       "options": [
+        "My name Aziz.",
+        "My name is Aziz.",
+        "My name are Aziz.",
+        "I am name Aziz."
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“My name” birlik, shuning uchun “is” kerak: My name is Aziz. “Name” gapda “is” bilan ishlatiladi; “are” ko‘plik uchun, “I am name” esa noto‘g‘ri tuzilma.",
+       "topic_tag": "Introducing Yourself"
+      },
+      {
+       "prompt": "I ___ from Uzbekistan.",
+       "options": [
+        "are",
+        "be",
+        "is",
+        "am"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "“I” bilan “be” fe’lining am shakli ishlatiladi: I am from Uzbekistan. “Are” va “is” bu yerda noto‘g‘ri, “be” esa shakl emas.",
+       "topic_tag": "Introducing Yourself"
+      },
+      {
+       "prompt": "She ___ a nurse. She works at a hospital.",
+       "options": [
+        "is",
+        "am",
+        "are",
+        "be"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "“She” uchinchi shaxs birlik, shuning uchun “is” ishlatiladi: She is a nurse. “Am” faqat “I” bilan, “are” esa ko‘plik yoki “you” bilan keladi.",
+       "topic_tag": "Introducing Yourself"
+      },
+      {
+       "prompt": "Hi! ___ Malika. Nice to meet you.",
+       "options": [
+        "I is",
+        "Me am",
+        "I’m",
+        "I are"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "“I’m” — “I am” ning qisqa shakli va to‘g‘ri tanishtirish gapi. “I is” va “I are” noto‘g‘ri, “Me am” esa grammatik xato.",
+       "topic_tag": "Introducing Yourself"
+      },
+      {
+       "prompt": "I ___ in Tashkent.",
+       "options": [
+        "lives",
+        "living",
+        "live",
+        "is live"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "“I” bilan fe’lga -s qo‘shilmaydi: I live in Tashkent. “Lives” uchinchi shaxs uchun, “living” va “is live” esa bu yerda noto‘g‘ri.",
+       "topic_tag": "Introducing Yourself"
+      },
+      {
+       "prompt": "He ___ in a bank.",
+       "options": [
+        "work",
+        "works",
+        "working",
+        "is work"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“He” uchinchi shaxs birlik, shuning uchun fe’lga -s qo‘shiladi: He works in a bank. “Work” — -s siz, “working” va “is work” esa noto‘g‘ri.",
+       "topic_tag": "Introducing Yourself"
+      },
+      {
+       "prompt": "What ___ your name?",
+       "options": [
+        "is",
+        "are",
+        "do",
+        "am"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "“What” bilan ism so‘raganda “is” ishlatiladi: What is your name? “Are” ko‘plik uchun, “do” va “am” bu savolda to‘g‘ri emas.",
+       "topic_tag": "Introducing Yourself"
+      },
+      {
+       "prompt": "We ___ students at the university.",
+       "options": [
+        "is",
+        "are",
+        "am",
+        "be"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“We” bilan “are” ishlatiladi: We are students at the university. “Is” uchinchi shaxs birlik, “am” faqat “I” bilan keladi.",
+       "topic_tag": "Introducing Yourself"
+      },
+      {
+       "prompt": "My sister ___ a doctor.",
+       "options": [
+        "am",
+        "are",
+        "be",
+        "is"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "“My sister” — she, ya’ni uchinchi shaxs birlik, shuning uchun “is” ishlatiladi: My sister is a doctor. “Am” va “are” bu yerda noto‘g‘ri.",
+       "topic_tag": "Introducing Yourself"
+      },
+      {
+       "prompt": "Let me ___ myself. I’m a student.",
+       "options": [
+        "introduce",
+        "introduces",
+        "introducing",
+        "introduction"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "“Let me” dan keyin fe’lning asosiy shakli keladi: Let me introduce myself. “Introduces” -s oladi, “introducing” -ing oladi, “introduction” esa ot.",
+       "topic_tag": "Introducing Yourself"
+      }
+     ]
+    },
+    {
+     "order": 3,
+     "type": "lesson_review",
+     "title": "Lesson Review",
+     "subtitle_uz": "Yakuniy takrorlash",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "Where ___ you from? I’m from Samarkand.",
+       "options": [
+        "is",
+        "am",
+        "do",
+        "are"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "“You” bilan “be” fe’lining are shakli ishlatiladi: Where are you from? “Is” va “am” bu yerda noto‘g‘ri, “do” esa “be” fe’li emas.",
+       "topic_tag": "Introducing Yourself"
+      },
+      {
+       "prompt": "Anna ___ as an engineer in Tashkent.",
+       "options": [
+        "work",
+        "is work",
+        "working",
+        "works"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "“Anna” — she, uchinchi shaxs birlik. Present Simple’da fe’lga -s qo‘shiladi: Anna works as an engineer. “Work” -s siz, “is work” va “working” noto‘g‘ri.",
+       "topic_tag": "Introducing Yourself"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "At the Market",
+   "description_uz": "Bozorda narx so‘rash, mahsulot nomini aytish va miqdorni ifodalash ko‘nikmalarini o‘rganasiz. Videodan so‘ng uchta topshiriqni bajaring.",
+   "review_tip_uz": "Narx so‘rashda birlik uchun How much is, ko‘plik uchun How much are ishlatiladi. How much is this bread?",
+   "notes": {
+    "rules": [
+     {
+      "label": "This / That",
+      "rule_uz": "this / that + birlik ot",
+      "accent": "birlik ot",
+      "example": {
+       "text": "This apple is fresh.",
+       "bold": [
+        "This apple"
+       ]
+      }
+     },
+     {
+      "label": "These / Those",
+      "rule_uz": "these / those + ko‘plik ot",
+      "accent": "ko‘plik ot",
+      "example": {
+       "text": "These bananas are cheap.",
+       "bold": [
+        "These bananas"
+       ]
+      }
+     },
+     {
+      "label": "Narx so‘rash",
+      "rule_uz": "How much is + birlik ot? / How much are + ko‘plik ot?",
+      "example": {
+       "text": "How much are these eggs?",
+       "bold": [
+        "How much are"
+       ]
+      }
+     }
+    ],
+    "examples": [
+     {
+      "text": "The vendor weighs the apples on a scale.",
+      "tokens": [
+       {
+        "start": 34,
+        "end": 39,
+        "text": "scale",
+        "sense_id": null
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "order": 1,
+     "type": "fill_gaps",
+     "title": "Fill in the Gaps",
+     "subtitle_uz": "Bo‘sh joyni to‘ldirish",
+     "required": true,
+     "questions": [
+      {
+       "hint_uz": "Narxni so‘ramoqchisiz. “this watermelon” bitta narsami yoki bir nechtami? Narx so‘rashning to‘g‘ri shaklini toping.",
+       "correct_feedback_uz": "Birlik narxni so‘raganda “How much is” ishlatiladi.",
+       "full_sentence": "How much is this watermelon?",
+       "wrong_feedback_uz": "“this watermelon” bitta narsa. Narx so‘rashda “How much” va birlik uchun to‘g‘ri fe’l shaklini tanlang.",
+       "reveal_title_uz": "To‘g‘ri javob: much is",
+       "reveal_explanation_uz": "How much is this watermelon? — birlik narx so‘raganda “is” ishlatiladi. Ko‘plikda “are” bo‘ladi.",
+       "topic_tag": "At the Market — narx",
+       "before": "How ",
+       "after": " this watermelon?",
+       "accepted_answers": [
+        "much is"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "much is"
+       ]
+      },
+      {
+       "hint_uz": "“two” bilan og‘irlik birligi ko‘plikda bo‘ladi. Undan keyin qaysi predlog keladi?",
+       "correct_feedback_uz": "Og‘irlik birligi ko‘plikda bo‘ladi va undan keyin “of” keladi.",
+       "full_sentence": "I’d like two kilos of apples, please.",
+       "wrong_feedback_uz": "“two” dan keyin “kilo” so‘zi ko‘plik shaklda bo‘lishi kerak. Mahsulotdan oldin predlogni unutmang.",
+       "reveal_title_uz": "To‘g‘ri javob: kilos of",
+       "reveal_explanation_uz": "two kilos of apples — “kilo” → “kilos”, keyin “of” va mahsulot nomi keladi.",
+       "topic_tag": "At the Market — miqdor",
+       "before": "I’d like two ",
+       "after": " apples, please.",
+       "accepted_answers": [
+        "kilos of"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "kilos of"
+       ]
+      },
+      {
+       "hint_uz": "“These tomatoes” — ko‘plik ot. “be” fe’lining qaysi shakli kerak?",
+       "correct_feedback_uz": "Ko‘plik ega bilan “are” ishlatiladi.",
+       "full_sentence": "These tomatoes are fresh.",
+       "wrong_feedback_uz": "“These tomatoes” ko‘plik. “is” birlik uchun ishlatiladi, bu yerda boshqa shakl kerak.",
+       "reveal_title_uz": "To‘g‘ri javob: are",
+       "reveal_explanation_uz": "These tomatoes are fresh. “These” va ko‘plik ot bilan “are” ishlatiladi; “is” faqat birlik bilan keladi.",
+       "topic_tag": "At the Market — ko‘plik",
+       "before": "These tomatoes ",
+       "after": " (be) fresh.",
+       "accepted_answers": [
+        "are"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "are"
+       ]
+      },
+      {
+       "hint_uz": "So‘roq gapda ko‘pincha “some” o‘rniga qaysi so‘z ishlatiladi?",
+       "correct_feedback_uz": "So‘roq va inkor gaplarda “some” o‘rniga “any” ishlatiladi.",
+       "full_sentence": "Do you have any cherries today?",
+       "wrong_feedback_uz": "Bu savol gap. “some” bu yerda odatda ishlatilmaydi. Savol va inkor uchun boshqa so‘zni tanlang.",
+       "reveal_title_uz": "To‘g‘ri javob: any",
+       "reveal_explanation_uz": "Do you have any cherries? — so‘roqda ko‘pincha “any” ishlatiladi. “any” ko‘plik va sanaladigan otlar bilan keladi.",
+       "topic_tag": "At the Market — some / any",
+       "before": "Do you have ",
+       "after": " cherries today?",
+       "accepted_answers": [
+        "any"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "any"
+       ]
+      },
+      {
+       "hint_uz": "“bag” — bitta narsa. Uning oldida qaysi artikl keladi?",
+       "correct_feedback_uz": "Undosh tovush bilan boshlangan birlik ot oldida “a” ishlatiladi.",
+       "full_sentence": "Can I have a bag, please?",
+       "wrong_feedback_uz": "Bitta narsa haqida gapiryapsiz. “bag” unli tovush bilan boshlanmaydi, shuning uchun boshqa artikl kerak.",
+       "reveal_title_uz": "To‘g‘ri javob: a",
+       "reveal_explanation_uz": "a bag — “bag” undosh tovush bilan boshlanadi, shuning uchun “an” emas, “a” ishlatiladi. “an” faqat unli tovush oldida keladi: an apple.",
+       "topic_tag": "At the Market — artikl",
+       "before": "Can I have ",
+       "after": " bag, please?",
+       "accepted_answers": [
+        "a"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "a"
+       ]
+      },
+      {
+       "hint_uz": "“This melon” birlik, u he/she/it kabi. Fe’lga nima qo‘shiladi?",
+       "correct_feedback_uz": "He, she, it bilan fe’lga -s qo‘shiladi: costs.",
+       "full_sentence": "This melon costs five thousand sums.",
+       "wrong_feedback_uz": "“This melon” birlik. “cost” fe’li birlik ega bilan -s olishi kerak.",
+       "reveal_title_uz": "To‘g‘ri javob: costs",
+       "reveal_explanation_uz": "cost → costs. “This melon” birlik, shuning uchun fe’lga -s qo‘shiladi.",
+       "topic_tag": "At the Market — Present Simple",
+       "before": "This melon ",
+       "after": " (cost) five thousand sums.",
+       "accepted_answers": [
+        "costs"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "costs"
+       ]
+      },
+      {
+       "hint_uz": "Sut uchun ishlatiladigan idish. “a” bilan qaysi shakl keladi: birlikmi yoki ko‘plikmi?",
+       "correct_feedback_uz": "“a” dan keyin birlik ot keladi: a bottle of milk.",
+       "full_sentence": "We need a bottle of milk.",
+       "wrong_feedback_uz": "“a” dan keyin ko‘plik so‘z kelmaydi. Bitta idish nomini tanlang.",
+       "reveal_title_uz": "To‘g‘ri javob: bottle",
+       "reveal_explanation_uz": "a bottle of milk — “a” + birlik ot + “of” + suyuqlik nomi.",
+       "topic_tag": "At the Market — miqdor",
+       "before": "We need a ",
+       "after": " of milk.",
+       "accepted_answers": [
+        "bottle"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "bottle"
+       ]
+      },
+      {
+       "hint_uz": "Narxni so‘ramoqchisiz. “these oranges” — ko‘plik ot. Qaysi narx so‘rash shakli kerak?",
+       "correct_feedback_uz": "Ko‘plik narxni so‘raganda “How much are” ishlatiladi.",
+       "full_sentence": "Excuse me, how much are these oranges?",
+       "wrong_feedback_uz": "“these oranges” ko‘plik. “is” birlik uchun ishlatiladi, ko‘plik uchun boshqa fe’l shakli kerak.",
+       "reveal_title_uz": "To‘g‘ri javob: much are",
+       "reveal_explanation_uz": "How much are these oranges? — ko‘plik ot bilan “are” ishlatiladi.",
+       "topic_tag": "At the Market — narx",
+       "before": "Excuse me, how ",
+       "after": " these oranges?",
+       "accepted_answers": [
+        "much are"
+       ],
+       "match": "case_insensitive_trim",
+       "full_sentence_bold": [
+        "much are"
+       ]
+      }
+     ]
+    },
+    {
+     "order": 2,
+     "type": "multiple_choice",
+     "title": "Multiple Choice",
+     "subtitle_uz": "Test",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "___ is this pineapple?",
+       "options": [
+        "How much",
+        "How many",
+        "How old",
+        "What time"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "Narxni so‘rash uchun “How much” ishlatiladi. “How many” son uchun, “How old” yosh uchun, “What time” vaqt uchun.",
+       "topic_tag": "At the Market — narx"
+      },
+      {
+       "prompt": "I’d like ___ pears, please.",
+       "options": [
+        "two kilo of",
+        "a kilos of",
+        "a kilo of",
+        "kilo of"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "To‘g‘ri javob: “a kilo of” — birlik miqdor va undan keyin “of” keladi. “two kilo of” ko‘plik kerakligini unutgan, “kilo of” da artikl yo‘q.",
+       "topic_tag": "At the Market — miqdor"
+      },
+      {
+       "prompt": "These oranges ___ sweet.",
+       "options": [
+        "is",
+        "are",
+        "am",
+        "be"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“These oranges” ko‘plik, shuning uchun “are” ishlatiladi. “is” birlik uchun, “am” faqat “I” bilan, “be” esa tasdiq gapda ishlatilmaydi.",
+       "topic_tag": "At the Market — ko‘plik"
+      },
+      {
+       "prompt": "Do you have ___ bananas?",
+       "options": [
+        "a",
+        "much",
+        "one",
+        "any"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "So‘roqda ko‘plik ot bilan “any” ishlatiladi. “a” faqat birlik bilan, “much” sanalmaydigan ot bilan, “one” esa bitta narsa uchun.",
+       "topic_tag": "At the Market — some / any"
+      },
+      {
+       "prompt": "Can I have ___ basket, please?",
+       "options": [
+        "an",
+        "some",
+        "many",
+        "a"
+       ],
+       "correct_index": 3,
+       "explanation_uz": "“basket” — undosh tovush bilan boshlangan birlik ot, shuning uchun “a” to‘g‘ri. “an” faqat unli tovush oldida, “some” va “many” esa ko‘plik yoki sanalmaydigan otlar bilan keladi.",
+       "topic_tag": "At the Market — artikl"
+      },
+      {
+       "prompt": "This bread ___ four thousand sums.",
+       "options": [
+        "cost",
+        "costs",
+        "costing",
+        "is cost"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“This bread” birlik, shuning uchun fe’lga -s qo‘shiladi: costs. “cost” ko‘plik uchun, “costing” va “is cost” esa noto‘g‘ri shakllar.",
+       "topic_tag": "At the Market — Present Simple"
+      },
+      {
+       "prompt": "We need a ___ of water.",
+       "options": [
+        "bottles",
+        "bottle",
+        "many",
+        "much"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“a” dan keyin birlik ot keladi: a bottle of water. “bottles” ko‘plik bo‘lgani uchun “a” bilan ishlatilmaydi. “many” va “much” bu yerda artikl o‘rnida kelmaydi.",
+       "topic_tag": "At the Market — miqdor"
+      },
+      {
+       "prompt": "Excuse me, ___ are these strawberries?",
+       "options": [
+        "how many",
+        "how old",
+        "how much",
+        "where"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "Narxni so‘rash uchun “how much” ishlatiladi. “how many” miqdor so‘raydi, “how old” yosh uchun, “where” esa joy uchun.",
+       "topic_tag": "At the Market — narx"
+      },
+      {
+       "prompt": "Can I ___ two kilos of potatoes, please?",
+       "options": [
+        "have",
+        "has",
+        "having",
+        "to have"
+       ],
+       "correct_index": 0,
+       "explanation_uz": "“Can” dan keyin fe’lning asosiy shakli keladi: Can I have? “has” va “having” bu yerda noto‘g‘ri, “to have” esa “can” bilan ishlatilmaydi.",
+       "topic_tag": "At the Market — modal fe’l"
+      },
+      {
+       "prompt": "Which of these is a vegetable?",
+       "options": [
+        "banana",
+        "potato",
+        "apple",
+        "orange"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“Potato” — sabzavot. “Banana”, “apple” va “orange” esa mevalar.",
+       "topic_tag": "At the Market — lug‘at"
+      }
+     ]
+    },
+    {
+     "order": 3,
+     "type": "lesson_review",
+     "title": "Lesson Review",
+     "subtitle_uz": "Yakuniy takrorlash",
+     "required": true,
+     "questions": [
+      {
+       "prompt": "How ___ bananas do you want?",
+       "options": [
+        "much",
+        "many",
+        "lot",
+        "some"
+       ],
+       "correct_index": 1,
+       "explanation_uz": "“Bananas” sanaladigan ko‘plik ot, shuning uchun “How many” ishlatiladi. “How much” sanalmaydigan otlar bilan, “lot” va “some” bu savolda to‘g‘ri emas.",
+       "topic_tag": "At the Market — miqdor"
+      },
+      {
+       "prompt": "Which sentence is correct?",
+       "options": [
+        "How much are the apple?",
+        "How much is the apples?",
+        "How much are these apples?",
+        "How much is these apples?"
+       ],
+       "correct_index": 2,
+       "explanation_uz": "Ko‘plik narx so‘raganda “How much are” va “these apples” ishlatiladi. “the apple” birlik, “is” esa “these apples” ko‘plik bilan mos kelmaydi.",
+       "topic_tag": "At the Market — narx"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

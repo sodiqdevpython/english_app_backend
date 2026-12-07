@@ -1,0 +1,574 @@
+# Vocab API: lug'at, takrorlash, AI kontent
+
+This document is for the mobile developers. It covers the dictionary, "Mening lug'atim", review sessions (FSRS), stories and speech-to-text.
+
+## General rules
+
+- Base URL: `/api/v1/`. There is **no trailing slash** at the end of the URL.
+- Every endpoint requires `Authorization: Bearer <access JWT>`. Without it the API returns 401 `{"code":"not_authenticated",...}`.
+- Requests and responses are JSON, except `speech/transcribe`, which takes multipart.
+- Times are ISO-8601 in UTC with a `Z` suffix, for example `"2026-12-08T04:00:00Z"`.
+- Labels such as `next_review_label` are already computed in the user's local timezone.
+- `image_url` is always an absolute URL and points to an SVG (800×600, `viewBox="0 0 800 600"`). The SVGs are sanitised.
+  - On Flutter, use `flutter_svg`, for example `SvgPicture.network`.
+  - The images contain no text.
+  - `image_alt*` fields hold the Uzbek alt text for screen readers.
+- `audio_url` and `narration_audio_url` are always `null`. Pronunciation and narration are produced on the device with TTS from `word` / `narration_en`.
+- Uzbek text uses the correct apostrophes: o‘ and g‘ are U+2018, the tutuq belgisi (’) is U+2019.
+
+### Error format
+
+All errors have this shape:
+
+```json
+{"code": "nothing_to_review", "detail": "Hozircha takrorlash uchun so‘z yo‘q. ..."}
+```
+
+`detail` is ready-made Uzbek text that you can show to the user as-is. Validation errors also carry `fields`:
+
+```json
+{"code": "validation_error", "detail": "Ma'lumotlar noto'g'ri...", "fields": {"sense_id": ["Ma’no tanlanmagan."]}}
+```
+
+| HTTP | code | When |
+|---|---|---|
+| 400 | `validation_error` | Invalid field (see `fields`) |
+| 400 | `invalid_query` | The search or generate query is not valid Latin-letter English, or is longer than 40 characters / 4 words |
+| 400 | `invalid_result` | Wrong `rating` / `outcome` sent to a step result |
+| 400 | `check_not_supported` | `check` was called on a step that cannot be checked (encoding or active_recall) |
+| 400 | `audio_too_short` | No audio file, or shorter than 0.3 s |
+| 404 | `not_found` | Not found, or belongs to another user |
+| 404 | `word_not_found` | The `user_word_id` sent for `single_word` does not exist |
+| 409 | `nothing_to_review` | There are no words for the session |
+| 409 | `session_closed` | A result was sent to a session that is already completed |
+| 413 | `audio_too_long` | Audio is longer than 15 s or larger than 5 MB |
+| 422 | `no_speech` | STT returned empty text |
+| 429 | `generation_limit` | The daily AI generation limit is used up (20 by default) |
+| 429 | `throttled` | Too many requests: disambiguate 30/min, check and transcribe 40/min |
+| 503 | `ai_unavailable` | Disambiguate: AI did not answer within ~10 s |
+| 503 | `stt_unavailable` | The speech recognition service is down |
+
+---
+
+## 1. Dictionary
+
+### GET `dictionary/search?q=<word>`
+
+Light normalisation is applied: case, punctuation, plural and past forms (`issues` finds `issue`). If there is no exact match, the closest entry by prefix is returned (`obv` finds `obvious`). Every successful search (status other than `not_found`) is written to recent searches.
+
+Response 200:
+
+```json
+{
+  "status": "found",
+  "query": "issue",
+  "entry": {
+    "id": 12, "headword": "issue", "ipa": "/ˈɪʃ.uː/", "audio_url": null, "senses_count": 3,
+    "senses": [
+      {
+        "id": 31, "pos": "noun", "pos_short": "n.", "word": "issue",
+        "meaning_uz": "muammo, masala", "meaning_uz_full": "muammo, masala; muhokama mavzusi",
+        "example": {"text": "Climate change is a serious issue.", "highlight": "issue",
+                    "translation_uz": "Iqlim o‘zgarishi jiddiy muammo."},
+        "image_url": "https://api.example.uz/media/vocab/img/seed/issue-n1-funny.svg",
+        "saved": false, "user_word_id": null
+      }
+    ]
+  },
+  "user_word_id": null,
+  "suggestions": ["issued"]
+}
+```
+
+`status` values:
+
+- `found`: the word is in the dictionary. Use `senses[].saved` to show which senses are already saved.
+- `in_library`: every sense of the entry is already saved. `user_word_id` points to the first saved sense. Show the "Bu so‘z lug‘atingizda bor" ("This word is in your vocabulary") screen.
+- `not_found`: `entry` is `null`. Show the "AI bilan yaratish" ("Create with AI") button, which calls `dictionary/generate`. `suggestions` may still contain similar headwords.
+
+`image_url` may be `null` while a sense has no images yet. In that case show a placeholder.
+
+### GET `me/recent-searches?limit=4`
+
+`limit` is 1–20 and defaults to 4. Results are sorted newest first.
+
+```json
+[{"query": "issue", "gloss_uz": "3 ta ma’no", "entry_id": 12, "searched_at": "2026-12-07T09:10:00Z"},
+ {"query": "obvious", "gloss_uz": "yaqqol", "entry_id": 3, "searched_at": "2026-12-07T09:00:00Z"}]
+```
+
+### POST `dictionary/disambiguate`
+
+This call finds the meaning of a word inside a sentence: a lesson sentence, a shadowing segment, or text pasted by the user. It is the only synchronous AI call. It takes about 2–4 s, with a maximum of about 10 s. Show a loader while it runs. Identical requests are cached for 24 hours.
+
+Request:
+
+```json
+{"sentence": "The company will issue a statement tomorrow.", "token": "issue"}
+```
+
+Response 200:
+
+```json
+{
+  "sense_id": 33, "entry_id": 12, "headword": "issue", "pos": "verb",
+  "meaning_uz": "rasmiy ravishda chiqarmoq", "note_uz": "Gapdagi “will issue a statement” ma’noni aniqlab berdi.",
+  "confidence": 0.92, "needs_choice": false,
+  "alternatives": [],
+  "in_library": false, "user_word_id": null, "can_generate": false
+}
+```
+
+How to handle the response:
+
+- `sense_id != null && !needs_choice`: show the meaning card. The "Saqlash" ("Save") button calls `POST me/words` with this `sense_id`.
+- `needs_choice == true`: the model was not confident. Let the user pick one of `alternatives` (`[{sense_id, pos, meaning_uz}]`).
+- `sense_id == null && can_generate`: the word or this sense is not in the dictionary. `meaning_uz` still holds the AI's short meaning. "AI bilan yaratish" calls `dictionary/generate` with `query=headword` and `context_sentence=sentence`.
+- 503 `ai_unavailable`: show the error text and offer a fallback to `dictionary/search?q=<token>`.
+
+### POST `dictionary/generate`
+
+Starts AI generation. The work runs in the background.
+
+Request:
+
+```json
+{"query": "gobsmacked", "context_sentence": "I was gobsmacked by the news."}
+```
+
+`context_sentence` is optional.
+
+Response 202:
+
+```json
+{"job_id": 57, "status": "queued"}
+```
+
+If an identical job is already running, the same `job_id` is returned. If the word already exists, the job finishes as `succeeded` almost immediately and returns the existing entry.
+
+### GET `dictionary/generate/{job_id}`
+
+Poll this **every 1.5 s** until `status` is `succeeded` or `failed`. It usually takes 15–40 s. Stop after 90 s.
+
+```json
+{
+  "job_id": 57, "status": "running", "query": "gobsmacked", "context_sentence": "I was gobsmacked by the news.",
+  "steps": {"meaning": "done", "example": "done", "scenario": "running"},
+  "entry": null, "context_sense_id": null, "error": null
+}
+```
+
+- Job `status`: `queued`, `running`, `succeeded` or `failed`.
+- `steps.*`: `pending`, `running`, `done` or `failed`. `scenario` can also be `partial`: the word is ready, but some images did not come out. Missing images are filled in automatically later.
+- Use `steps` for the 3-step progress UI: "Ma’no", "Misol", "Ssenariy" ("Meaning", "Example", "Scenario").
+- On `succeeded`, `entry` has the same shape as in `search`. `context_sense_id` is the sense that matches the context sentence; preselect it.
+- On `failed`:
+  - `error` is `{"code": "not_a_word" | "ai_unavailable" | "ai_timeout" | "ai_refused" | "failed", "message_uz": "..."}`.
+  - `query` and `context_sentence` come back unchanged, so the form can be pre-filled again for "Qayta urinish" ("Try again").
+
+---
+
+## 2. My vocabulary
+
+### POST `me/words`: save a word
+
+Request:
+
+```json
+{"sense_id": 33, "source": "context", "context_sentence": "The company will issue a statement tomorrow.",
+ "context_ref": {"type": "lesson", "id": 14, "title": "Business news"}}
+```
+
+- `source`: `dictionary_search` (default), `context`, `lesson`, `shadowing`, `ai_generated` or `story`.
+- `context_ref` is optional. Fields:
+  - `type` is one of `lesson`, `shadowing_segment`, `user_paste`, `story`;
+  - `id`, `segment_index` and `title` are optional.
+
+Response: 201 for a new word, 200 if it was already saved (idempotent).
+
+```json
+{"created": true, "user_word": {
+  "id": 101, "sense_id": 33, "word": "issue", "pos": "verb", "pos_short": "v.",
+  "meaning_uz_short": "rasmiy ravishda chiqarmoq", "image_url": "https://.../issue-v1-funny.svg",
+  "status": "learning", "mastery_level": 0, "next_review_at": null, "next_review_label": null,
+  "saved_at": "2026-12-07T09:12:00Z"}}
+```
+
+Below, this `user_word` shape is called a **word row**.
+
+- `status`: `due` (due today), `learning` or `mastered` (recall stability ≥ 21 days).
+- `mastery_level` is 0–4, for the progress dots. It is based on recall stability: 0 = new, 1 = <1 day, 2 = <7, 3 = <21, 4 = ≥21.
+- `next_review_label` examples: `"bugun"` (today), `"ertaga"` (tomorrow), `"3 kundan so‘ng"` (in 3 days), `"2 haftadan so‘ng"` (in 2 weeks), `"1 oydan so‘ng"` (in 1 month).
+
+### GET `me/words?state=all|due|learning|mastered&q=&limit=20&cursor=`
+
+The list is sorted newest saved first. It uses cursor pagination: request the next page with `cursor=<next_cursor>`. `q` searches the word and its Uzbek meaning.
+
+```json
+{
+  "counts": {"saved": 24, "mastered": 6, "learning": 18, "due": 4, "mastered_ratio": 0.25},
+  "items": [ /* word rows */ ],
+  "next_cursor": "88",
+  "remaining": 4
+}
+```
+
+- `remaining` is the number of items left after this page. Use it for the "Yana 4 ta so‘z" ("4 more words") button.
+- `counts` always covers the whole vocabulary, regardless of the filter.
+
+### GET `me/words/summary`: home / vocabulary card
+
+```json
+{"due_count": 7, "new_count": 6, "review_count": 1, "estimated_minutes": 3,
+ "preview_images": ["https://.../a.svg", "https://.../b.svg", "https://.../c.svg"],
+ "counts": {"saved": 9, "mastered": 0, "learning": 9}}
+```
+
+- `due_count` = `review_count` + `new_count`.
+- `new_count` counts at most 6 new words per day.
+- `estimated_minutes` assumes about 20 s per word.
+
+### GET `me/words/{user_word_id}`: word detail
+
+### GET `senses/{sense_id}`: same detail for an unsaved sense
+
+Both accept the optional parameter `?interest=Gaming`, which switches the personal scenario chip.
+
+```json
+{
+  "user_word_id": 101, "sense_id": 3, "entry_id": 3, "word": "obvious", "ipa": "/ˈɒb.vi.əs/",
+  "pos": "adjective", "pos_short": "adj.", "audio_url": null,
+  "meaning_uz": "yaqqol, ayon, aniq ko‘rinib turgan", "meaning_uz_short": "yaqqol, ayon",
+  "definition_en": "Easy to see or understand.",
+  "examples": [{"text": "It was obvious that he was tired.", "highlight": "obvious", "translation_uz": "..."}],
+  "synonyms": ["clear", "evident", "apparent"],
+  "image_url": "https://.../word_obvious_elephant.svg",
+  "scenarios": [
+    {"kind": "general", "image_url": "...", "image_alt_uz": "...", "example_en": "...", "highlight": "obvious",
+     "translation_uz": "..."},
+    {"kind": "personal", "interest": "Gaming", "image_url": "...", "image_alt_uz": "...", "example_en": "...",
+     "highlight": "obvious", "translation_uz": "..."},
+    {"kind": "funny", "image_url": "...", "image_alt_uz": "...", "example_en": "...", "highlight": "obvious",
+     "translation_uz": "..."}
+  ],
+  "personal": {"interest": "Gaming", "status": "ready", "interests": ["Gaming", "IT"]},
+  "saved": true, "status": "learning", "mastery_level": 1,
+  "next_review_at": "2026-12-09T04:00:00Z", "next_review_label": "2 kundan so‘ng",
+  "context": {"sentence": "It was obvious ...", "source": "lesson", "ref": {"type": "lesson", "id": 14}}
+}
+```
+
+- Scenario order: general, personal (if present), funny. `highlight` is the word form to highlight in `example_en`.
+- `personal.status`:
+  - `ready`: the personal scenario is present.
+  - `generating`: it is being generated in the background. **Poll the same URL again after about 3–5 s, 2–3 times.**
+  - `no_interest`: the profile has no interests set, so there is no personal scenario.
+- `interests` is the list of user interests, for the chips. Valid values: `IT`, `Gaming`, `Futbol`, `Sayohat`, `Biznes`, `Kino`, `Musiqa`.
+- For an unsaved sense (`senses/{id}`): `saved=false`, and `user_word_id`, `status` and `next_review_*` are `null`.
+- If the sense has no content (images and scenarios) yet, generation starts automatically. Until it finishes, `scenarios` may be empty and `image_url` may be `null`.
+- `context` is `null` if the word was not saved with a context.
+
+### DELETE `me/words/{user_word_id}`
+
+Response 204. The word's review history is deleted too.
+
+---
+
+## 3. Review sessions
+
+### POST `reviews/sessions`
+
+Request:
+
+```json
+{"mode": "daily"}
+{"mode": "hard_words"}
+{"mode": "single_word", "user_word_id": 101}
+```
+
+Modes:
+
+- `daily`: daily practice. Up to 6 new words are introduced, plus words that are due. At most 12 counted steps.
+  - New word: `encoding`, then `active_recall` (2 steps).
+  - Due word: 1 step. It is `active_recall` if the meaning (recognition) track is due, otherwise `reverse_recall` or `context_transfer` (recall).
+  - Steps are interleaved: new, review, new, …
+  - If an unfinished `daily` session already exists today, that session is returned with **200** (resume). A new session returns **201**.
+- `hard_words`: words answered with Again/Hard or with help in the last 7 days. Each gets 2 steps: `reverse_recall` and `context_transfer`.
+- `single_word`: practice one word: (encoding if the word is new) + `active_recall` + `reverse_recall` + `context_transfer`. There is no story.
+- If there are no words, the API returns 409 `nothing_to_review`.
+
+Response (also returned by `GET reviews/sessions/{id}`):
+
+```json
+{
+  "session_id": 9, "mode": "daily", "status": "active", "total_steps": 12, "answered_steps": 0,
+  "next_step_id": 201,
+  "steps": [ /* step objects */ ],
+  "story": {"id": 4, "status": "pending", "step_id": 213},
+  "created_at": "2026-12-07T09:20:00Z", "finished_at": null
+}
+```
+
+- When the app reopens, continue from `next_step_id`. Each step's `result` shows whether it has already been answered.
+- `story` is present only for `daily` and `hard_words`. It is shown after all steps (see §4).
+
+### Step object
+
+```json
+{"id": 201, "index": 1, "total": 12, "type": "encoding", "user_word_id": 101, "sense_id": 3,
+ "requeued_from": null, "payload": { ... }, "result": null}
+```
+
+- `index` / `total` drive the progress bar ("3/12"). `total` can grow when steps are requeued.
+- `requeued_from`: if the step is a repeat, this is the id of the original step. Show the "yana bir bor" ("one more time") label.
+
+#### `encoding`: introducing the word
+
+```json
+{"word": "obvious", "ipa": "/ˈɒb.vi.əs/", "pos": "adjective", "meaning_uz": "Yaqqol, ayon", "audio_url": null,
+ "scenarios": [
+   {"kind": "funny", "image_url": "...", "image_alt": "...", "example_en": "The elephant thought ...",
+    "highlight": "obvious", "translation_uz": "..."},
+   {"kind": "general", "image_url": "...", "image_alt": "...", "example_en": "...", "highlight": "obvious",
+    "translation_uz": "..."},
+   {"kind": "personal", "interest": "Gaming", "image_url": "...", "image_alt": "...", "example_en": "...",
+    "highlight": "obvious", "translation_uz": "..."}
+ ]}
+```
+
+The scenarios are swipeable cards. The first card is funny. Result request:
+
+```json
+{"seen": true, "scenario_kinds_viewed": ["funny", "general"], "elapsed_ms": 9000}
+```
+
+#### `active_recall`: word → meaning (recognition)
+
+```json
+{"word": "obvious", "ipa": "/ˈɒb.vi.əs/", "pos": "adjective", "audio_url": null,
+ "reveal": {"image_url": "...", "image_alt": "...", "meaning_uz": "Yaqqol, ayon",
+            "example_en": "The elephant thought ...", "highlight": "obvious"},
+ "rating_preview": {"1": "tez orada yana", "2": "bugun yana", "3": "2 kundan so‘ng", "4": "1 haftadan so‘ng"},
+ "rating_intervals": {"1": 86400, "2": 86400, "3": 172800, "4": 691200}}
+```
+
+- The user sees the word and recalls its meaning. "Ko‘rsatish" ("Show") reveals `reveal`. Then the user chooses one of 4 buttons. Show `rating_preview[n]` under each button.
+- Button labels: 1 = Yana (Again), 2 = Qiyin (Hard), 3 = Yaxshi (Good), 4 = Oson (Easy).
+- `rating_intervals` is the FSRS interval in seconds. It is informational only.
+- `rating_preview` and `rating_intervals` exist only while the step is unanswered.
+
+Result request:
+
+```json
+{"rating": 3, "elapsed_ms": 5200}
+```
+
+#### `reverse_recall`: picture → word (recall)
+
+```json
+{"image_url": "...", "image_alt": "...", "scenario_kind": "funny",
+ "answer": {"word": "obvious", "meaning_uz": "yaqqol, ayon"},
+ "letters": 7, "max_hints": 2, "synonyms": ["clear", "evident", "apparent"],
+ "feedback": {"exact_uz": "Rasmdagi vaziyat: ...", "wrong_uz": "Rasmga yana qarang: ...",
+              "synonym_prefix_hint": "ob…"}}
+```
+
+The answer is included in the payload because the hints and the reveal need it. Do not show it until the user answers. UI flow:
+
+1. The user answers by voice or keyboard.
+   - Voice: `POST speech/transcribe` returns `text`, then call `POST reviews/steps/{id}/check` with `{"text": ...}`.
+   - Keyboard: call `check` directly with the typed text.
+2. Use the `check` result (`exact`, `synonym` or `wrong`) to show feedback:
+   - `exact`: show `feedback.exact_uz`.
+   - `synonym`: "Yaqin! Bu ma’nodosh so‘z — boshqa so‘zni eslang" ("Close! That is a synonym — think of another word") plus `synonym_prefix_hint`.
+   - `wrong`: show `feedback.wrong_uz`.
+3. Hints: first `letters` (the number of letters / underscores), then the first letter. There are at most `max_hints` hints.
+4. "Bilmayman, ko‘rsat" ("I don't know, show me") gives the outcome `no_recall`.
+
+Result request:
+
+```json
+{"outcome": "exact", "hints_used": 0, "input_mode": "voice", "heard_text": "obvious", "attempts": 1,
+ "elapsed_ms": 8000}
+```
+
+`outcome` values:
+
+| outcome | meaning | FSRS rating |
+|---|---|---|
+| `exact` | recalled the word itself | 3 Good (if `hints_used > 0`, the server turns it into `assisted`) |
+| `assisted` | recalled with a hint | 2 Hard |
+| `synonym` | gave only a synonym, then gave up | 1 Again |
+| `wrong` | gave a wrong answer and gave up | 1 Again |
+| `no_recall` | "Bilmayman" ("I don't know") | 1 Again |
+| `recognition_failed` | did not recognise the word even after seeing it (UI's "Tanimadim", "I didn't recognise it") | **not counted** (FSRS is unchanged) |
+
+#### `context_transfer`: new situation → word (recall)
+
+```json
+{"image_url": "...", "image_alt": "...", "chip_uz": "Yangi vaziyat",
+ "narration_en": "Tom hid behind a thin tree ...", "narration_audio_url": null,
+ "hint_uz": "Yordam: bu so‘zni avval ... rasmi bilan o‘rgangansiz.",
+ "answer": {"word": "obvious", "meaning_uz": "yaqqol, ayon", "sentence_en": "It was obvious where Tom was.",
+            "highlight": "obvious", "explanation_uz": "..."},
+ "synonyms": ["clear", "evident"]}
+```
+
+- Play `narration_en` with device TTS. The user names the word that fits the situation. Answer checking and results work exactly as in `reverse_recall` (same `outcome` values).
+- `hint_uz` is the hint that leads back to the original image.
+- After answering, show `answer.sentence_en` (with `highlight`) and `explanation_uz`.
+
+### POST `reviews/steps/{step_id}/check`
+
+Checks an answer without saving it. Use it for `reverse_recall`, `context_transfer` and `story` steps.
+
+Request:
+
+```json
+{"text": "it was obvious"}
+```
+
+Responses:
+
+```json
+{"outcome": "exact"}
+{"outcome": "synonym", "matched_synonym": "evident"}
+{"outcome": "wrong"}
+```
+
+Matching is lenient:
+
+- case, punctuation, and the articles a/an/the/to are ignored;
+- word forms are accepted (attempts/attempted → attempt);
+- for words of 6 or more letters, a single-letter typo is accepted;
+- the target word inside a longer phrase also matches.
+
+The check does not change FSRS. The final result always goes through `result`.
+
+### POST `reviews/sessions/{id}/steps/{step_id}/result`
+
+The request body depends on the step type (see above). The endpoint is idempotent: sending the same step again returns `duplicate: true` and changes nothing.
+
+```json
+{"accepted": true, "requeued": true, "duplicate": false,
+ "next_due_at": "2026-12-08T09:21:00Z", "total_steps": 13,
+ "requeued_step_id": 214,
+ "requeued_step": { /* step object: append it to the end of the queue */ }}
+```
+
+- Ratings of 1 or 2 (Again/Hard), and recall outcomes `assisted`, `synonym`, `wrong` or `no_recall`, append the word **once** more to the end of the session. For `reverse_recall`, the repeat uses a different picture.
+- Add `requeued_step` to your local list and update `total`.
+- Requeued steps are not requeued again.
+- `recognition_failed` is not requeued.
+- `next_due_at` is the word's next review time.
+
+### POST `reviews/sessions/{id}/complete`
+
+Call this when the last step (and the story, if any) is finished. It is idempotent: a repeated call returns the same summary.
+
+```json
+{
+  "session_id": 9,
+  "independently_recalled": 2, "total": 3, "reviewed": 3, "extra_practice": 1, "minutes": 1,
+  "dimensions": {"meaning": {"correct": 2, "total": 3}, "recall": {"correct": 1, "total": 2}},
+  "hard_words": {"total": 1, "items": [
+    {"user_word_id": 103, "word": "conceal", "meaning_uz_short": "yashirmoq", "image_url": "...",
+     "next_review_at": "2026-12-08T09:22:00Z", "next_review_label": "ertaga"}]},
+  "next_review": {"at": "2026-12-08T09:21:00Z", "date": "2026-12-08", "label_uz": "ertaga ertalab",
+                  "approx_count": 5},
+  "story_recall": "exact"
+}
+```
+
+- `independently_recalled`: words whose first recall answer was `exact` with no hint (or, for words with no recall step, `active_recall` ≥ 3). Displayed as "3 tadan 2 tasini mustaqil esladingiz" ("You recalled 2 of 3 on your own").
+- `dimensions.meaning`: words whose meaning was recognised (`active_recall` ≥ 2, or a recall outcome of exact/assisted/synonym).
+- `dimensions.recall`: number of words recalled `exact` on the first attempt, out of words that had a recall step.
+- `next_review` is `null` when no reviews are scheduled.
+- `story_recall` is `null` when there was no story.
+- Completing a session writes `vocab_review` to the learning-activity log (streak / weekly time).
+
+---
+
+## 4. Story
+
+After a `daily` or `hard_words` session is created, the story is generated in the background (about 5–15 s). If the AI fails, a simple template story is built instead, so the status always ends up `ready`. The story step is not counted in `index`/`total`.
+
+### GET `stories/{story_id}`
+
+Poll every 2 s while `status` is `pending`. A good moment to start is from the middle of the session; by the end of the session it is usually ready. If it is still `pending` after 30 s, skip the story and call `complete`.
+
+```json
+{
+  "id": 4, "status": "ready", "level": "A2", "session_id": 9, "step_id": 213, "generated_by": "ai",
+  "target_words": ["enormous", "attempt", "obvious"],
+  "scenes": [
+    {"index": 1, "image_url": "...", "image_focus": "50% 50%",
+     "narration_en": "An enormous elephant made an attempt to hide.",
+     "segments": [{"t": "An "}, {"t": "enormous", "sense_id": 5}, {"t": " elephant made an "},
+                  {"t": "attempt", "sense_id": 8}, {"t": " to hide."}]},
+    {"index": 2, "image_url": "...", "image_focus": "50% 50%", "narration_en": "It was ... that everyone could see him.",
+     "recall": {"before": "It was", "after": "that everyone could see him.", "answer_sense_id": 3,
+                "answer_word": "obvious", "meaning_uz": "yaqqol, ayon", "synonyms": ["clear", "evident"]}},
+    {"index": 3, "image_url": "...", "image_focus": "50% 50%", "narration_en": "...", "segments": [ ... ]}
+  ],
+  "word_cards": {
+    "5": {"word": "enormous", "ipa": "/ɪˈnɔː.məs/", "pos": "adjective", "meaning_uz": "ulkan, juda katta",
+          "in_library": true},
+    "8": {"word": "attempt", "ipa": "/əˈtempt/", "pos": "noun", "meaning_uz": "urinish", "in_library": false}
+  }
+}
+```
+
+`status` is `pending`, `ready` or `failed`. While pending, `scenes` is `[]`.
+
+**Scenes 1 and 3: tappable words.** Render `segments` in order. Segments that have a `sense_id` are highlighted and tappable. Tapping one opens a mini card from `word_cards[str(sense_id)]`. If `in_library=false`, the card shows a "Saqlash" ("Save") button, which calls `POST me/words` with `{sense_id, source: "story"}`.
+
+**Scene 2: fill-the-gap recall.** Show `before ___ after`. The user's answer is checked with `POST reviews/steps/{step_id}/check`. "Ko‘rsat" ("Show") reveals `answer_word`.
+
+When the story is finished, send its result. It does not change FSRS:
+
+```json
+POST reviews/sessions/{session_id}/steps/{step_id}/result
+{"recall_outcome": "exact", "words_opened": [8], "elapsed_ms": 40000}
+```
+
+`recall_outcome` is `exact` or `shown`.
+
+---
+
+## 5. Speech to text
+
+### POST `speech/transcribe` (multipart)
+
+The form field is `audio`. Accepted formats are m4a, aac, wav, ogg, webm and mp3. Limits: ≤ 15 s and ≤ 5 MB. Throttle: 40/min.
+
+```json
+{"text": "obvious", "duration": 1.4}
+```
+
+Errors:
+
+- 400 `audio_too_short`
+- 413 `audio_too_long`
+- 422 `no_speech`: nothing was heard. Offer "Qayta gapiring" ("Speak again") or keyboard input.
+- 503 `stt_unavailable`: switch to keyboard input.
+
+Send the returned `text` to `check` for grading.
+
+---
+
+## 6. FSRS and statuses (for reference)
+
+- Every saved word has 2 independent memory tracks:
+  - **recognition** (word → meaning): the `active_recall` step.
+  - **recall** (situation / picture → word): the `reverse_recall` and `context_transfer` steps.
+- The recall track is first scheduled the first time recognition is rated.
+- The algorithm is FSRS-6 with 90% target retention. There are no learning steps (minute-level intervals). Short-term repetition happens through requeue inside the session.
+- A word is **due** when either track's time falls before the end of today (user's timezone).
+- A word is **mastered** when recall stability ≥ 21 days.
+- Parameters are configured in the admin under "Lug‘at sozlamalari" ("Vocabulary settings"):
+  - new words per day: 6
+  - max steps per session: 12
+  - mastered threshold: 21 days
+  - retention: 0.9
+  - AI generations per day: 20
