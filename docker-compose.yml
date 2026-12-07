@@ -105,9 +105,11 @@ services:
     <<: *app
     command: ["sh", "/app/deploy/entrypoint.sh", "live_agent"]
     environment:
-      # VPS CPU sekin (Kokoro 2 oqimda realtime'dan sekin, 4 oqimda RTF ~0.75) -> 4 oqim + yuqori CPU ustuvorligi
-      LIVE_TTS_THREADS: "4"
-      OMP_NUM_THREADS: "4"
+      # Kokoro alohida bola jarayonda: 3 torch oqimi + past ustuvorlik (nice 5) — 4-yadro audio sikli, Silero VAD
+      # va WebRTC uchun qoladi. VPS'da 2/3/4 oqim deyarli bir xil (RTF ~1.0-1.2), 4 oqim esa agentni bo'g'ardi.
+      LIVE_TTS_THREADS: "3"
+      LIVE_TTS_NICE: "5"
+      OMP_NUM_THREADS: "3"
       LIVE_AGENT_HTTP_PORT: "8081"
       MALLOC_ARENA_MAX: "2"  # ko'p oqimli jarayonda glibc xotirasi shishib ketmasin
     depends_on:

@@ -371,6 +371,16 @@ class LiveAdapterTests(SimpleTestCase):
                          ["That sounds like a really wonderful trip,", "and I can imagine the food was amazing too.",
                           "What did you enjoy most?"])
         self.assertEqual(split_for_tts("  "), [])
+        # birinchi gap: 2 so'zli bosh ham bo'linadi; keyingi uzun gap o'rtadagi vergulda
+        self.assertEqual(split_for_tts("I haven't, not yet, though it's high on my list."),
+                         ["I haven't,", "not yet, though it's high on my list."])
+        later = ("Nice. Did you find a favourite restaurant in the old town, or was it more of a family thing at "
+                 "home with everyone?")
+        self.assertEqual(split_for_tts(later), [
+            "Nice.", "Did you find a favourite restaurant in the old town,",
+            "or was it more of a family thing at home with everyone?"])
+        self.assertEqual(split_for_tts("Oh, you went to Samarkand last summer?"),
+                         ["Oh, you went to Samarkand last summer?"])  # 7 so'z — bo'linmaydi
 
     def test_tutor_llm_stream(self):
         from livekit.agents import llm
@@ -425,7 +435,7 @@ class LiveAdapterTests(SimpleTestCase):
         from speaking.live.tts import KokoroTTS, lang_for_voice
 
         class FakeEngine:
-            def iter_synthesize(self, text, voice, speed, cancelled=None):
+            def iter_synthesize(self, text, voice, speed, cancelled=None, stats=None):
                 self.args = (text, voice, speed)
                 yield tone(0.5, sr=24000)
                 yield tone(0.25, sr=24000)
@@ -452,6 +462,82 @@ class LiveAdapterTests(SimpleTestCase):
         self.assertEqual(conversation_id_from_job('{"conversation_id": 12}', "conv-99"), 12)
         self.assertEqual(conversation_id_from_job("", "conv-99"), 99)
         self.assertIsNone(conversation_id_from_job("garbage", "room"))
+
+
+class KokoroProcessTests(SimpleTestCase):
+    """Bola jarayon protokoli (haqiqiy subprocess, lekin modelsiz: LIVE_TTS_FAKE=1 — so'z boshiga 0.2 s)."""
+
+    def make(self, **env):
+        from speaking.live.kokoro_engine import KokoroProcess
+
+        proc = KokoroProcess(env={**os.environ, "LIVE_TTS_FAKE": "1", "LIVE_TTS_NICE": "0", **env})
+        self.addCleanup(proc.stop)
+        self.assertTrue(proc.wait_ready(60))
+        return proc
+
+    def test_synthesize_voice_and_errors(self):
+        proc = self.make()
+        stats = {}
+        chunks = list(proc.iter_synthesize("one two three", "af_heart", 1.0, stats=stats))
+        self.assertEqual(sum(len(c) for c in chunks), 3 * 4800)
+        self.assertEqual(stats["engine"]["samples"], 3 * 4800)
+        self.assertTrue(proc.check_voice("af_heart"))
+        self.assertFalse(proc.check_voice("zz_missing"))
+        with self.assertRaises(RuntimeError):
+            proc.synthesize("FAIL", "af_heart")
+        self.assertEqual(len(proc.synthesize("still works", "af_heart")), 2 * 4800)  # xatodan keyin ham ishlaydi
+
+    def test_restart_after_crash(self):
+        proc = self.make()
+        with self.assertRaises(RuntimeError):
+            proc.synthesize("CRASH", "af_heart")
+        self.assertEqual(len(proc.synthesize("back again", "af_heart")), 2 * 4800)
+        self.assertEqual(proc.restarts, 1)
+
+    def test_cancel(self):
+        import threading
+
+        proc = self.make(LIVE_TTS_FAKE_DELAY="0.2")
+        cancelled = threading.Event()
+        got = 0
+        for _ in proc.iter_synthesize("a b c d e f g h", "af_heart", 1.0, cancelled):
+            got += 1
+            cancelled.set()
+        self.assertEqual(got, 1)
+        self.assertEqual(len(proc.synthesize("next", "af_heart")), 4800)  # bekor qilingan so'rov keyingisini buzmaydi
+
+
+@override_settings(MEDIA_ROOT=MEDIA)
+class LiveOpeningTests(SimpleTestCase):
+    def test_opening_cache_and_frames(self):
+        from speaking.live import call as call_mod
+
+        class Engine:
+            calls = []
+
+            def synthesize(self, text, voice, speed):
+                self.calls.append(text)
+                return tone(0.3, sr=24000)
+
+        live = call_mod.LiveCall.__new__(call_mod.LiveCall)
+        live.cid = 1
+        live._tasks = set()
+
+        async def run():
+            q = asyncio.Queue()
+            live._opening_audio = q
+            await live._prepare_opening("Hi there, nice to meet you! What's up?", "af_heart", 1.0, q)
+            frames = await live._opening_frames()
+            return [f async for f in frames]
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"HF_HOME": tmp}),                 mock.patch.object(call_mod.KokoroProcess, "get", return_value=Engine()):
+            frames = asyncio.run(run())
+            self.assertEqual(sum(f.samples_per_channel for f in frames), 2 * 7200)
+            self.assertEqual(frames[0].sample_rate, 24000)
+            self.assertEqual(len(Engine.calls), 2)
+            frames = asyncio.run(run())  # ikkinchi marta — diskdagi keshdan, sintezsiz
+            self.assertEqual(sum(f.samples_per_channel for f in frames), 2 * 7200)
+            self.assertEqual(len(Engine.calls), 2)
 
 
 class LiveServiceTests(LiveBase):

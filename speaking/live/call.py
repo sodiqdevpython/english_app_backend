@@ -5,17 +5,21 @@ prompt va xulq) -> Kokoro TTS -> o'quvchiga. Har bir gap/javob Turn sifatida baz
 ketma-ket navbat orqali), shuning uchun hisobot A rejimdagidek ishlaydi.
 """
 import asyncio
+import hashlib
 import logging
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
 
 from livekit import rtc
 from livekit.agents import AgentSession, JobContext, llm, room_io
 
 from . import persistence, protocol
-from .llm import TutorAgent, TutorLLM
+from .llm import TutorAgent, TutorLLM, split_for_tts
 from .stt import RouterSTT
-from .tts import DEFAULT_VOICE, KokoroEngine, KokoroTTS, release_memory
+from .tts import DEFAULT_VOICE, SAMPLE_RATE, KokoroProcess, KokoroTTS
 
 logger = logging.getLogger("speaking.live")
 
@@ -26,6 +30,7 @@ MAX_LLM_FAILURES = 3
 LIMIT_WARNING_SECONDS = 60
 LIVE_SECONDS_FLUSH_EVERY = 15
 TICK = 0.5
+OPENING_FRAME = SAMPLE_RATE // 10  # 100 ms
 
 TURN_HANDLING = {
     "turn_detection": "vad",
@@ -81,6 +86,7 @@ class LiveCall:
         self._limit_sent = False
         self._user_stopped_at: float | None = None
         self.latencies: list[float] = []
+        self._opening_audio: asyncio.Queue | None = None
 
     # ---------- yordamchilar ----------
     def _spawn(self, coro):
@@ -134,6 +140,12 @@ class LiveCall:
             logger.warning("Suhbat #%s topilmadi — agent chiqib ketadi", self.cid)
             return
         self.user_identity = f"user-{info.user_id}"
+        voice = DEFAULT_VOICE
+        if not info.error:
+            # birinchi gapni oldindan sintez qilamiz (xonaga kirish va sessiya ishga tushishi bilan parallel)
+            voice = await run_blocking(_ensure_voice, info.voice)
+            self._opening_audio = asyncio.Queue()
+            self._spawn(self._prepare_opening(self._opening_text(), voice, info.speed, self._opening_audio))
 
         # boshqa agent allaqachon shu xonada bo'lsa (ikki marta dispatch) — chiqamiz
         for p in self.room.remote_participants.values():
@@ -155,7 +167,6 @@ class LiveCall:
             return
 
         self._next_order = info.next_order
-        voice = await run_blocking(_ensure_voice, info.voice)
         self.stt = RouterSTT(transcribe=self._transcribe, on_utterance=self._on_utterance,
                              max_utterance_seconds=info.max_utterance_seconds)
         self.session = session = AgentSession(
@@ -194,7 +205,11 @@ class LiveCall:
         # AI birinchi gapiradi: mavzuning opening_line (Turn #0) yoki qayta ulanishda oxirgi savol
         order, text = info.last_ai_turn or (0, info.opening_line)
         self._pending_opening = {"order": order, "text": text}
-        session.say(text, allow_interruptions=True)
+        audio = await self._opening_frames()
+        if audio is None:
+            session.say(text, allow_interruptions=True)
+        else:
+            session.say(text, audio=audio, allow_interruptions=True)
 
         await self._watchdog()
 
@@ -269,8 +284,57 @@ class LiveCall:
                 await asyncio.wait_for(session.aclose(), timeout=10)
             except Exception:
                 logger.debug("sessiyani yopishda xato", exc_info=True)
-        release_memory()
         self.ctx.shutdown(reason=f"call ended: {reason}")
+
+    # ---------- birinchi gap (oldindan sintez + disk keshi) ----------
+    def _opening_text(self) -> str:
+        return (self.info.last_ai_turn or (0, self.info.opening_line))[1]
+
+    async def _prepare_opening(self, text: str, voice: str, speed: float, out: asyncio.Queue) -> None:
+        """Mavzuning birinchi gapi har safar bir xil — keshdan olinadi yoki bo'lakma-bo'lak sintez qilinib
+        navbatga qo'yiladi (birinchi bo'lak tayyor bo'lishi bilan eshittirish mumkin)."""
+        loop = asyncio.get_running_loop()
+        path = _opening_cache_path(text, voice, speed)
+        try:
+            cached = await loop.run_in_executor(_IO_EXECUTOR, _read_pcm, path)
+            if cached is not None:
+                out.put_nowait(cached)
+                return
+            engine = KokoroProcess.get()
+            chunks = []
+            for piece in split_for_tts(text):
+                pcm = await loop.run_in_executor(_IO_EXECUTOR, engine.synthesize, piece, voice, speed)
+                chunks.append(pcm)
+                out.put_nowait(pcm)
+            await loop.run_in_executor(_IO_EXECUTOR, _write_pcm, path, np.concatenate(chunks) if chunks else None)
+        except Exception as exc:
+            logger.warning("Suhbat #%s: birinchi gapni oldindan sintez qilib bo'lmadi: %s", self.cid, exc)
+            out.put_nowait(exc)
+        finally:
+            out.put_nowait(None)
+
+    async def _opening_frames(self):
+        """Birinchi audio bo'lagini kutadi; tayyor bo'lsa AudioFrame oqimini qaytaradi, xato bo'lsa None
+        (unda oddiy TTS ishlatiladi)."""
+        q = self._opening_audio
+        if q is None:
+            return None
+        try:
+            first = await asyncio.wait_for(q.get(), timeout=45)
+        except asyncio.TimeoutError:
+            return None
+        if first is None or isinstance(first, Exception):
+            return None
+
+        async def frames():
+            item = first
+            while item is not None and not isinstance(item, Exception):
+                for i in range(0, len(item), OPENING_FRAME):
+                    chunk = item[i:i + OPENING_FRAME]
+                    yield rtc.AudioFrame(chunk.tobytes(), SAMPLE_RATE, 1, len(chunk))
+                item = await q.get()
+
+        return frames()
 
     # ---------- STT / LLM ----------
     async def _transcribe(self, pcm, sample_rate):
@@ -394,12 +458,44 @@ class LiveCall:
 
 def _ensure_voice(voice: str) -> str:
     """Admin'da noto'g'ri ovoz yozilgan bo'lsa ham qo'ng'iroq buzilmasin."""
-    engine = KokoroEngine.get()
     try:
-        from .tts import lang_for_voice
-
-        engine.pipeline(lang_for_voice(voice)).load_voice(voice)
-        return voice
+        if voice and KokoroProcess.get().check_voice(voice):
+            return voice
     except Exception:
-        logger.warning("Kokoro ovozi '%s' topilmadi, %s ishlatiladi", voice, DEFAULT_VOICE)
-        return DEFAULT_VOICE
+        logger.warning("Kokoro ovozini tekshirib bo'lmadi", exc_info=True)
+    logger.warning("Kokoro ovozi '%s' topilmadi, %s ishlatiladi", voice, DEFAULT_VOICE)
+    return DEFAULT_VOICE
+
+
+def _opening_cache_dir() -> str:
+    from django.conf import settings
+
+    base = os.environ.get("HF_HOME") or os.path.join(str(settings.MEDIA_ROOT), "cache")
+    return os.path.join(base, "live_tts_cache")
+
+
+def _opening_cache_path(text: str, voice: str, speed: float) -> str:
+    key = hashlib.sha1(f"kokoro-82m|{voice}|{speed:.3f}|{text}".encode()).hexdigest()
+    return os.path.join(_opening_cache_dir(), f"{key}.pcm")
+
+
+def _read_pcm(path: str):
+    try:
+        with open(path, "rb") as fh:
+            data = fh.read()
+    except OSError:
+        return None
+    return np.frombuffer(data, dtype=np.int16) if data else None
+
+
+def _write_pcm(path: str, pcm) -> None:
+    if pcm is None or not len(pcm):
+        return
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = f"{path}.{os.getpid()}.tmp"
+        with open(tmp, "wb") as fh:
+            fh.write(np.asarray(pcm, dtype=np.int16).tobytes())
+        os.replace(tmp, path)
+    except OSError:
+        logger.warning("TTS keshiga yozib bo'lmadi: %s", path, exc_info=True)

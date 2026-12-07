@@ -20,23 +20,42 @@ _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 _CLAUSE_BREAK = re.compile(r"(?<=[,;:])\s+|\s+(?=—)")
 
 
-def split_for_tts(text: str, long_first_words: int = 7, min_words: int = 3) -> list[str]:
-    """Javobni TTS bo'laklariga ajratadi: har bir gap alohida, birinchi gap uzun bo'lsa vergulda bo'linadi —
-    shunda birinchi ovoz tezroq boshlanadi, qolganlari u o'ynalayotganda tayyorlanadi."""
+def _clause_split(sentence: str, min_head: int, min_tail: int, middle: bool) -> list[str]:
+    """Gapni bitta tinish belgisida (, ; : —) ikkiga bo'ladi: birinchi mos joyda yoki o'rtaga eng yaqinida."""
+    total = len(sentence.split())
+    best = None
+    for match in _CLAUSE_BREAK.finditer(sentence):
+        head, tail = sentence[:match.start()].strip(), sentence[match.end():].strip()
+        h, t = len(head.split()), len(tail.split())
+        if h < min_head or t < min_tail:
+            continue
+        if not middle:
+            return [head, tail]
+        score = abs(h - total / 2)
+        if best is None or score < best[0]:
+            best = (score, [head, tail])
+    return best[1] if best else [sentence]
+
+
+def split_for_tts(text: str, long_first_words: int = 7, min_head_words: int = 2, long_words: int = 14) -> list[str]:
+    """Javobni TTS bo'laklariga ajratadi (Kokoro bo'lakni to'liq sintez qilib bo'lgach eshittiriladi):
+    - birinchi gap uzun bo'lsa birinchi mos vergulda bo'linadi — birinchi ovoz tezroq boshlanadi;
+    - keyingi uzun gaplar o'rtadagi vergulda bo'linadi — bo'laklar bir tekis, keyingisi oldingisi
+      o'ynalayotganda ulguradi (CPU sekin serverda gaplar orasidagi pauza kamayadi)."""
     text = re.sub(r"\s+", " ", text or "").strip()
     if not text:
         return []
     sentences = [s for s in _SENTENCE_END.split(text) if s.strip()]
-    first = sentences[0]
-    words = first.split()
-    pieces = [first]
-    if len(words) > long_first_words:
-        for match in _CLAUSE_BREAK.finditer(first):
-            head, tail = first[:match.start()].strip(), first[match.end():].strip()
-            if len(head.split()) >= min_words and len(tail.split()) >= min_words:
-                pieces = [head, tail]
-                break
-    return pieces + sentences[1:]
+    pieces = []
+    for i, sentence in enumerate(sentences):
+        words = len(sentence.split())
+        if i == 0 and words > long_first_words:
+            pieces += _clause_split(sentence, min_head_words, 3, middle=False)
+        elif i > 0 and words > long_words:
+            pieces += _clause_split(sentence, 4, 4, middle=True)
+        else:
+            pieces.append(sentence)
+    return pieces
 
 
 def turns_from_chat_ctx(chat_ctx: llm.ChatContext) -> list[SimpleNamespace]:

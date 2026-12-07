@@ -1,7 +1,8 @@
 """LiveKit agent worker: `python -m speaking.live.agent start`.
 
 - agent_name = "lingvo-tutor" (explicit dispatch: token ichidagi RoomAgentDispatch orqali chaqiriladi);
-- ish oqimlarda (THREAD executor): Kokoro modeli jarayonda bitta, barcha qo'ng'iroqlar uni bo'lishadi;
+- ish oqimlarda (THREAD executor); Kokoro esa alohida bola jarayonda (kokoro_engine), barcha qo'ng'iroqlar
+  uni bo'lishadi — agent jarayonida torch yuklanmaydi, audio sikli va VAD CPU/GIL uchun to'qnashmaydi;
 - bir vaqtdagi qo'ng'iroqlar soni LIVE_MAX_CONCURRENT_CALLS bilan cheklanadi;
 - LiveKit'ga LIVEKIT_INTERNAL_URL (masalan ws://livekit:7880) orqali ulanadi, bo'lmasa LIVEKIT_URL.
 """
@@ -22,7 +23,7 @@ from livekit.agents import AgentServer, JobContext, JobExecutorType, JobProcess,
 
 from speaking.live import protocol  # noqa: E402
 from speaking.live.call import LiveCall, load_vad  # noqa: E402
-from speaking.live.tts import DEFAULT_VOICE, KokoroEngine  # noqa: E402
+from speaking.live.kokoro_engine import DEFAULT_VOICE, KokoroProcess  # noqa: E402
 
 logger = logging.getLogger("speaking.live")
 
@@ -45,7 +46,7 @@ server = AgentServer(
 
 def prewarm(proc: JobProcess) -> None:
     proc.userdata["vad"] = load_vad()
-    KokoroEngine.get()
+    KokoroProcess.get().start()
 
 
 server.setup_fnc = prewarm
@@ -75,21 +76,17 @@ async def entrypoint(ctx: JobContext) -> None:
 
 
 def preload() -> None:
-    """Worker ro'yxatdan o'tishidan oldin Kokoro'ni yuklab, bir marta "isitib" olamiz (birinchi javob sekin bo'lmasin)."""
+    """Worker ro'yxatdan o'tishidan oldin Kokoro jarayonini ishga tushirib, ovozlarni "isitib" olamiz."""
     from speaking.models import AISettings
 
     started = time.perf_counter()
-    engine = KokoroEngine.get()
     voice = DEFAULT_VOICE
     try:
         voice = AISettings.load().live_tts_voice or DEFAULT_VOICE
     except Exception:
         logger.warning("AISettings o'qilmadi, standart ovoz bilan isitamiz", exc_info=True)
-    for v in {voice, DEFAULT_VOICE}:
-        try:
-            logger.info("Kokoro isitildi (%s): %.2f s", v, engine.warmup(v))
-        except Exception:
-            logger.exception("Kokoro ovozini (%s) yuklab bo'lmadi", v)
+    engine = KokoroProcess.get(warm_voices=(voice, DEFAULT_VOICE))
+    engine.start()
     load_vad()
     try:  # birinchi Claude so'rovi sekin bo'lmasin (anthropic importi va klient)
         from speaking.services.llm.claude import get_client
@@ -97,6 +94,8 @@ def preload() -> None:
         get_client()
     except Exception:
         logger.warning("Claude klientini oldindan yaratib bo'lmadi", exc_info=True)
+    if not engine.wait_ready():
+        logger.error("Kokoro jarayoni tayyor bo'lmadi — birinchi qo'ng'iroqda qayta uriniladi")
     logger.info("Modellar tayyor: %.1f s", time.perf_counter() - started)
 
 
