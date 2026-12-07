@@ -41,6 +41,35 @@ def lang_for_voice(voice: str) -> str:
     return "b" if (voice or "").lower().startswith("b") else "a"
 
 
+def parse_cpus(spec: str | None) -> set[int]:
+    """"1-3" yoki "0,2,3" -> {1, 2, 3}; bo'sh/noto'g'ri -> set()."""
+    cpus: set[int] = set()
+    for part in (spec or "").replace(" ", "").split(","):
+        if not part:
+            continue
+        try:
+            if "-" in part:
+                lo, hi = part.split("-", 1)
+                cpus.update(range(int(lo), int(hi) + 1))
+            else:
+                cpus.add(int(part))
+        except ValueError:
+            return set()
+    return cpus
+
+
+def pin_to_cpus(env_name: str) -> set[int]:
+    """Jarayonni (va keyin yaratiladigan oqimlarini) berilgan yadrolarga bog'laydi (faqat Linux)."""
+    cpus = parse_cpus(os.environ.get(env_name))
+    if cpus and hasattr(os, "sched_setaffinity"):
+        try:
+            os.sched_setaffinity(0, cpus & os.sched_getaffinity(0) or cpus)
+            return cpus
+        except OSError:
+            logger.warning("%s=%s yadrolarga bog'lab bo'lmadi", env_name, os.environ.get(env_name))
+    return set()
+
+
 def float_to_int16(samples) -> np.ndarray:
     return (np.clip(np.asarray(samples, dtype=np.float32), -1.0, 1.0) * 32767.0).astype(np.int16)
 
@@ -207,6 +236,7 @@ def serve() -> None:
     inp = sys.stdin.buffer
     logging.basicConfig(level=logging.INFO, stream=sys.stderr,
                         format="%(asctime)s %(levelname)s kokoro-proc: %(message)s")
+    pin_to_cpus("LIVE_TTS_CPUS")  # torch/OpenMP oqimlari yaratilishidan oldin
     nice = int(os.environ.get("LIVE_TTS_NICE", "5"))
     if nice and hasattr(os, "nice"):
         try:

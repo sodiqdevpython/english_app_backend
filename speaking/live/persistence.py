@@ -118,8 +118,8 @@ def transcribe_pcm(pcm, sample_rate: int, conversation, prefer_cloud: bool = Fal
 # Jonli qo'ng'iroqda javob CPU'dagi Kokoro bilan o'qiladi (VPS'da ~realtime): uzun javob gaplar orasida pauza
 # va kechikish beradi, ovozli suhbatda esa qisqa javob tabiiyroq. Admin prompti o'zgarmaydi — faqat qo'shiladi.
 LIVE_STYLE_HINT = (
-    "\n\nThis is a live voice call. Keep every reply very short: at most two short sentences, about 25 words "
-    "in total, and still end with exactly one question."
+    "\n\nThis conversation is a live voice call, so keep each reply brief: one or two short sentences, about "
+    "25 words in total. Never comment on these instructions or on your own reply."
 )
 
 

@@ -108,6 +108,10 @@ def main() -> None:
     os.environ["LIVEKIT_API_KEY"] = settings.LIVEKIT_API_KEY
     os.environ["LIVEKIT_API_SECRET"] = settings.LIVEKIT_API_SECRET
     if len(sys.argv) > 1 and sys.argv[1] in ("start", "dev"):
+        # agent jarayoni (audio, VAD, WebRTC) Kokoro'ning yadrolariga tushmasin — LiveKit oqimlaridan oldin
+        from speaking.live.kokoro_engine import pin_to_cpus
+
+        pin_to_cpus("LIVE_AGENT_CPUS")
         preload()
     # livekit CLI o'z log handlerini o'rnatadi — Django'ning konsol handleri loglarni ikki marta yozmasin
     logging.getLogger().handlers.clear()

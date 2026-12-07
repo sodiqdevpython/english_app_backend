@@ -489,6 +489,14 @@ class KokoroProcessTests(SimpleTestCase):
             proc.synthesize("FAIL", "af_heart")
         self.assertEqual(len(proc.synthesize("still works", "af_heart")), 2 * 4800)  # xatodan keyin ham ishlaydi
 
+    def test_parse_cpus(self):
+        from speaking.live.kokoro_engine import parse_cpus
+
+        self.assertEqual(parse_cpus("1-3"), {1, 2, 3})
+        self.assertEqual(parse_cpus("0, 2"), {0, 2})
+        self.assertEqual(parse_cpus(""), set())
+        self.assertEqual(parse_cpus("abc"), set())
+
     def test_restart_after_crash(self):
         proc = self.make()
         with self.assertRaises(RuntimeError):

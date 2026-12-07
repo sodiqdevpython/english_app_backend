@@ -45,6 +45,7 @@ services:
       OMP_NUM_THREADS: "2"
     mem_limit: 3g
     cpus: 2
+    cpuset: "0,1"  # 2-3 yadrolar jonli qo'ng'iroq TTS'i (Kokoro) uchun: hisobot qo'ng'iroq ovozini to'xtatmasin
     cpu_shares: 256  # hisobot fonda: jonli qo'ng'iroq va API dan keyin
 
   beat:
@@ -105,11 +106,14 @@ services:
     <<: *app
     command: ["sh", "/app/deploy/entrypoint.sh", "live_agent"]
     environment:
-      # Kokoro alohida bola jarayonda: 3 torch oqimi + past ustuvorlik (nice 5) — 4-yadro audio sikli, Silero VAD
-      # va WebRTC uchun qoladi. VPS'da 2/3/4 oqim deyarli bir xil (RTF ~1.0-1.2), 4 oqim esa agentni bo'g'ardi.
-      LIVE_TTS_THREADS: "3"
-      LIVE_TTS_NICE: "5"
-      OMP_NUM_THREADS: "3"
+      # Kokoro alohida bola jarayonda, 2-3 yadrolarga bog'langan; agent jarayoni (audio, Silero VAD, WebRTC) 0-1
+      # yadrolarda. OpenMP oqimlari boshqa ish bilan bitta yadroni bo'lishsa sintez 2-3 barobar sekinlashadi
+      # (VPS o'lchovi: bog'lanmagan 3 oqim RTF 3.2, bog'langan 2 oqim 1.5). 4 vCPU'dan boshqa serverda moslang.
+      LIVE_TTS_THREADS: "2"
+      LIVE_TTS_CPUS: "2,3"
+      LIVE_AGENT_CPUS: "0,1"
+      LIVE_TTS_NICE: "0"
+      OMP_NUM_THREADS: "2"
       LIVE_AGENT_HTTP_PORT: "8081"
       MALLOC_ARENA_MAX: "2"  # ko'p oqimli jarayonda glibc xotirasi shishib ketmasin
     depends_on:
