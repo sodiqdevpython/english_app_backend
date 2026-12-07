@@ -108,5 +108,5 @@ OGG/Opus), hisobot A rejimdagidek. Xabarlar protokoli: [docs/API.md](docs/API.md
   `bf_emma` — en-GB), tezlik, bitta qo'ng'iroq chegarasi, jimlik chegarasi, "avval Groq STT" (kechikishni ~2 s kamaytiradi, pullik).
 * Premium foydalanuvchi: admin → Users → foydalanuvchini `premium` guruhiga qo'shing (xodimlar avtomatik premium).
 * Kunlik limit A va B rejimlar uchun umumiy: B rejimda qo'ng'iroq davomiyligi hisoblanadi.
-* Resurslar: `live_agent` 2 CPU / 2 GB; Kokoro CPU'da gaplarni navbat bilan sintez qiladi, shuning uchun bir vaqtda 2–3 qo'ng'iroq tavsiya etiladi.
+* Resurslar: `live_agent` 2 GB. Kokoro alohida bola jarayonda (`speaking/live/kokoro_engine.py`), 2-3 yadrolarga bog'langan (`LIVE_TTS_CPUS`), agent jarayoni 0-1 da (`LIVE_AGENT_CPUS`), `analysis` ham 0-1 da (`cpuset`) — aks holda OpenMP oqimlari to'xtab sintez 2-4 barobar sekinlashadi. 4 vCPU VPS'da Kokoro ~realtime (RTF ~1.2): birinchi ovoz Claude'dan ~3 s keyin, uzun javobda gaplar orasida pauza bo'lishi mumkin; bir vaqtda 1-2 qo'ng'iroq. Loglarda har bo'lak uchun `TTS: ... RTF` qatori bor.
 * Lokal sinov: `livekit-server --dev` + `LIVEKIT_URL=ws://127.0.0.1:7880 LIVEKIT_API_KEY=devkey LIVEKIT_API_SECRET=secret python -m speaking.live.agent start`.

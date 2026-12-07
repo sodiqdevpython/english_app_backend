@@ -30,6 +30,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 180s  # migratsiya + seed ~2 daqiqa; bu vaqtda "unhealthy" bo'lib live_agent'ni to'xtatmasin
 
   worker:
     <<: *app
