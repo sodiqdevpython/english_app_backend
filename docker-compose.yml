@@ -82,6 +82,22 @@ services:
     mem_limit: 256m
     networks: [internal]
 
+  # B rejim: LiveKit media server. Signal faqat 172.17.0.1:7880 (Caddy wss://oydinov.uz/rtc orqali), media 7881/tcp + 7882/udp.
+  livekit:
+    image: livekit/livekit-server:v1.13.11
+    restart: unless-stopped
+    command: ["--config", "/etc/livekit.yaml", "--node-ip", "${LIVEKIT_NODE_IP:-127.0.0.1}"]
+    environment:
+      LIVEKIT_KEYS: ${LIVEKIT_KEYS:-}
+    volumes:
+      - ./deploy/livekit.yaml:/etc/livekit.yaml:ro
+    ports:
+      - "${LIVEKIT_SIGNAL_BIND:-172.17.0.1}:7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"
+    mem_limit: 512m
+    networks: [internal]
+
   # Har kecha 02:30 da bazaning zaxira nusxasi (oxirgi 14 kun saqlanadi)
   backup:
     image: postgres:17-alpine
