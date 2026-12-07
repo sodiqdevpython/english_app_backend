@@ -94,3 +94,19 @@ class ChatHelpersTests(SimpleTestCase):
         msgs = build_chat_messages(turns, 2, "Travel")
         self.assertEqual(msgs[0]["role"], "user")
         self.assertEqual(msgs[-1]["content"], "yes")
+
+
+class GroqRequestTests(SimpleTestCase):
+    def test_multipart_request_builds_for_both_modes(self):
+        import httpx
+
+        from speaking.models import AISettings
+        from speaking.services.stt.groq import GROQ_URL, form_data
+
+        cfg = AISettings()
+        for mode in ("chat", "verbatim"):
+            model, data = form_data(mode, cfg)
+            request = httpx.Request("POST", GROQ_URL, data=data, files={"file": ("a.m4a", b"123", "audio/mp4")})
+            body = request.read()
+            self.assertIn(model.encode(), body)
+            self.assertEqual(body.count(b'name="timestamp_granularities[]"'), 2 if mode == "verbatim" else 1)

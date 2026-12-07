@@ -2,7 +2,6 @@ import logging
 import os
 from datetime import timedelta
 
-
 from celery import shared_task
 from celery.signals import worker_process_init
 from django.conf import settings

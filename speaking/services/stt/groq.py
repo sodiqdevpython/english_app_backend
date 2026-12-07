@@ -10,24 +10,30 @@ from .base import STTError, STTProvider, STTResult, Word
 GROQ_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
 
 
+def form_data(mode, cfg):
+    """Groq so'rovining forma maydonlari (httpx: takrorlanuvchi kalit uchun ro'yxat qiymat)."""
+    model = cfg.groq_verbatim_model if mode == "verbatim" else cfg.groq_chat_model
+    data = {
+        "model": model,
+        "response_format": "verbose_json",
+        "language": "en",
+        "temperature": "0",
+        "timestamp_granularities[]": ["segment"],
+    }
+    if mode == "verbatim":
+        data["timestamp_granularities[]"] = ["segment", "word"]
+        if cfg.verbatim_prompt:
+            data["prompt"] = cfg.verbatim_prompt
+    return model, data
+
+
 class GroqWhisperProvider(STTProvider):
     name = "groq"
 
     def transcribe(self, audio_path, mode, cfg):
         if not settings.GROQ_API_KEY:
             raise STTError("groq: GROQ_API_KEY sozlanmagan")
-        model = cfg.groq_verbatim_model if mode == "verbatim" else cfg.groq_chat_model
-        data = [
-            ("model", model),
-            ("response_format", "verbose_json"),
-            ("language", "en"),
-            ("temperature", "0"),
-            ("timestamp_granularities[]", "segment"),
-        ]
-        if mode == "verbatim":
-            data.append(("timestamp_granularities[]", "word"))
-            if cfg.verbatim_prompt:
-                data.append(("prompt", cfg.verbatim_prompt))
+        model, data = form_data(mode, cfg)
         timeout = httpx.Timeout(connect=5.0, read=60.0 if mode == "verbatim" else 15.0, write=20.0, pool=5.0)
         started = time.monotonic()
         try:

@@ -77,12 +77,23 @@ def check_laptop_health():
     return ok
 
 
+def _call(provider, audio_path, mode, cfg):
+    """Provayderdagi kutilmagan xato ham 500 emas, keyingi provayderga o'tishga olib kelsin."""
+    try:
+        return provider.transcribe(audio_path, mode, cfg)
+    except STTError:
+        raise
+    except Exception as exc:
+        logger.exception("%s provayderida kutilmagan xato", provider.name)
+        raise STTError(f"{provider.name}: {exc.__class__.__name__}: {exc}") from exc
+
+
 def transcribe(audio_path: str, mode: str = "chat", *, conversation=None, user=None) -> STTResult:
     cfg = AISettings.load()
     purpose = mode
     if laptop_available(cfg):
         try:
-            result = LAPTOP.transcribe(audio_path, mode, cfg)
+            result = _call(LAPTOP, audio_path, mode, cfg)
             costs.log_stt(result, purpose=purpose, conversation=conversation, user=user)
             return result
         except STTError as exc:
@@ -95,7 +106,7 @@ def transcribe(audio_path: str, mode: str = "chat", *, conversation=None, user=N
     for provider in FALLBACK_PROVIDERS:
         for attempt in range(GROQ_RETRIES):
             try:
-                result = provider.transcribe(audio_path, mode, cfg)
+                result = _call(provider, audio_path, mode, cfg)
                 _update_status(provider.name, ok=True)
                 costs.log_stt(result, purpose=purpose, conversation=conversation, user=user)
                 return result
