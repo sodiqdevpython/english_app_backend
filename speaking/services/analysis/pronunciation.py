@@ -32,14 +32,15 @@ FUNCTION_WORDS = {
 # Taqqoslashda farq deb hisoblanmaydigan variantlar (aksent/notatsiya farqlari)
 _EQUIV = {
     "ɐ": "ə", "ʌ": "ə", "ᵻ": "ɪ", "ɾ": "t", "ɫ": "l", "r": "ɹ", "əʊ": "oʊ", "o": "oʊ", "ɒ": "ɑ", "e": "ɛ",
-    "ɑː": "ɑ", "ɜ": "ɜ", "ɡ": "ɡ", "g": "ɡ",
+    "ɑː": "ɑ", "g": "ɡ",
+    "ɔ": "ɑ",  # AQSh talaffuzida cot/caught birlashuvi: xato deb hisoblanmaydi
 }
 _EXPAND = {"ɚ": ["ə", "ɹ"], "ɝ": ["ɜ", "ɹ"], "ɔɹ": ["ɔ", "ɹ"], "ɑɹ": ["ɑ", "ɹ"], "ɪɹ": ["ɪ", "ɹ"], "ɛɹ": ["ɛ", "ɹ"],
            "ʊɹ": ["ʊ", "ɹ"], "aɪɚ": ["aɪ", "ə", "ɹ"], "aɪə": ["aɪ", "ə"], "iə": ["i", "ə"]}
 _DROP = {"ʔ", "ˈ", "ˌ", "|", "", " "}
 
 
-def normalize_phones(phones):
+def normalize_phones(phones, collapse_repeats=False):
     out = []
     for p in phones:
         p = p.replace("ː", "").replace("ˈ", "").replace("ˌ", "").strip()
@@ -47,8 +48,9 @@ def normalize_phones(phones):
             continue
         for q in _EXPAND.get(p, [p]):
             q = _EQUIV.get(q, q)
-            if q not in _DROP:
-                out.append(q)
+            if q in _DROP or (collapse_repeats and out and out[-1] == q):
+                continue
+            out.append(q)
     return out
 
 
@@ -175,7 +177,7 @@ def analyze_turn(audio_path, words, recognizer, ipa_cache):
     """Bitta o'quvchi navbati uchun so'zma-so'z talaffuz natijasi."""
     audio = load_audio(audio_path)
     heard_raw = recognizer.recognize(audio)
-    heard = normalize_phones(heard_raw)
+    heard = normalize_phones(heard_raw, collapse_repeats=True)  # CTC ba'zan bitta tovushni ikki marta beradi
 
     word_items = []  # (word_text, clean, probability, [normalized phones])
     flat_expected = []

@@ -45,6 +45,8 @@ class AlignmentTests(SimpleTestCase):
 
     def test_normalization_ignores_accent_variants(self):
         self.assertEqual(pronunciation.normalize_phones(["ɐ", "ɾ", "iː", "ɚ"]), ["ə", "t", "i", "ə", "ɹ"])
+        self.assertEqual(pronunciation.normalize_phones(["s", "ɔ"]), pronunciation.normalize_phones(["s", "ɑː"]))
+        self.assertEqual(pronunciation.normalize_phones(["j", "ɪ", "ɹ", "ɹ"], collapse_repeats=True), ["j", "ɪ", "ɹ"])
 
     def test_summarize_flags_real_errors_and_skips_function_words(self):
         results = [

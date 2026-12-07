@@ -41,6 +41,7 @@ services:
     command: ["sh", "/app/deploy/entrypoint.sh", "analysis"]
     environment:
       PRONUNCIATION_THREADS: "2"
+      PRELOAD_PRONUNCIATION_MODEL: "1"
       OMP_NUM_THREADS: "2"
     mem_limit: 3g
     cpus: 2

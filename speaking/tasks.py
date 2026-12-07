@@ -1,7 +1,11 @@
 import logging
+import os
 from datetime import timedelta
 
+
 from celery import shared_task
+from celery.signals import worker_process_init
+from django.conf import settings
 from django.utils import timezone
 
 from speaking.models import AISettings, Conversation, ServiceStatus, Turn
@@ -9,6 +13,20 @@ from speaking.services import costs
 from speaking.services.alerts import send_alert
 
 logger = logging.getLogger(__name__)
+
+
+@worker_process_init.connect
+def _preload_pronunciation_model(**kwargs):
+    """analysis ishchisida wav2vec2 modelini oldindan yuklaymiz (birinchi hisobot sekin bo'lmasin)."""
+    if os.environ.get("PRELOAD_PRONUNCIATION_MODEL") != "1" or not settings.PRONUNCIATION_ENABLED:
+        return
+    try:
+        from speaking.services.analysis.pronunciation import PhonemeRecognizer
+
+        PhonemeRecognizer.get()
+        logger.info("Talaffuz modeli oldindan yuklandi")
+    except Exception:
+        logger.exception("Talaffuz modelini oldindan yuklab bo'lmadi")
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=60, acks_late=True)
