@@ -251,6 +251,8 @@ class LivePersistenceTests(LiveBase):
         self.assertEqual(conversation.pk, self.conv.pk)
         self.assertEqual(passed_turns, turns)
         self.assertIsInstance(cfg, AISettings)
+        self.assertTrue(cfg.chat_system_prompt.endswith(persistence.LIVE_STYLE_HINT))  # faqat jonli rejimda
+        self.assertNotIn("live voice call", AISettings.load().chat_system_prompt)  # bazadagi prompt o'zgarmaydi
 
     @override_settings(LAPTOP_STT_SECRET="x" * 30, GROQ_API_KEY="g")
     def test_transcribe_pcm_uses_stt_router_with_wav(self):

@@ -3,6 +3,7 @@ oqimda (thread) chaqiradi, audio sikli hech qachon bloklanmaydi. Natija A rejim 
 Turn yozuvlari (o'quvchi gapi audio bilan), Conversation.total_audio_seconds, xarajatlar jurnali,
 shuning uchun hisobot (`generate_report`) o'zgarishsiz ishlaydi.
 """
+import copy
 import logging
 import os
 import tempfile
@@ -114,11 +115,21 @@ def transcribe_pcm(pcm, sample_rate: int, conversation, prefer_cloud: bool = Fal
             pass
 
 
+# Jonli qo'ng'iroqda javob CPU'dagi Kokoro bilan o'qiladi (VPS'da ~realtime): uzun javob gaplar orasida pauza
+# va kechikish beradi, ovozli suhbatda esa qisqa javob tabiiyroq. Admin prompti o'zgarmaydi — faqat qo'shiladi.
+LIVE_STYLE_HINT = (
+    "\n\nThis is a live voice call. Keep every reply very short: at most two short sentences, about 25 words "
+    "in total, and still end with exactly one question."
+)
+
+
 def generate_reply(conversation, turns):
-    """A rejimdagi kabi Claude javobi (system prompt, mavzu, tarix — AISettings'dan). -> (matn, ai_ms)."""
+    """A rejimdagi kabi Claude javobi (system prompt, mavzu, tarix — AISettings'dan) + jonli rejim uchun
+    qisqalik ko'rsatmasi. -> (matn, ai_ms)."""
     from speaking.services.llm.claude import get_llm
 
-    cfg = AISettings.load()
+    cfg = copy.copy(AISettings.load())
+    cfg.chat_system_prompt = (cfg.chat_system_prompt or "") + LIVE_STYLE_HINT
     return get_llm().chat_reply(conversation, turns, cfg)
 
 

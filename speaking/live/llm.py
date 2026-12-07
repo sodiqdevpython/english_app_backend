@@ -37,7 +37,7 @@ def _clause_split(sentence: str, min_head: int, min_tail: int, middle: bool) -> 
     return best[1] if best else [sentence]
 
 
-def split_for_tts(text: str, long_first_words: int = 7, min_head_words: int = 2, long_words: int = 14) -> list[str]:
+def split_for_tts(text: str, long_first_words: int = 7, min_head_words: int = 2, long_words: int = 10) -> list[str]:
     """Javobni TTS bo'laklariga ajratadi (Kokoro bo'lakni to'liq sintez qilib bo'lgach eshittiriladi):
     - birinchi gap uzun bo'lsa birinchi mos vergulda bo'linadi — birinchi ovoz tezroq boshlanadi;
     - keyingi uzun gaplar o'rtadagi vergulda bo'linadi — bo'laklar bir tekis, keyingisi oldingisi
