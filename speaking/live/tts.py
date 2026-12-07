@@ -162,6 +162,8 @@ class KokoroChunkedStream(tts.ChunkedStream):
         loop = asyncio.get_running_loop()
         queue: asyncio.Queue = asyncio.Queue()
         cancelled = threading.Event()
+        t0 = time.perf_counter()
+        stats = {"start": None, "first": None, "end": None, "samples": 0}
 
         def put(item):
             try:
@@ -170,9 +172,14 @@ class KokoroChunkedStream(tts.ChunkedStream):
                 cancelled.set()
 
         def work():
+            stats["start"] = time.perf_counter()
             try:
                 for pcm in tts_.engine.iter_synthesize(text, tts_._voice, tts_._speed, cancelled):
+                    if stats["first"] is None:
+                        stats["first"] = time.perf_counter()
+                    stats["samples"] += len(pcm)
                     put(pcm)
+                stats["end"] = time.perf_counter()
             except BaseException as exc:  # noqa: BLE001 — xatoni asosiy oqimga uzatamiz
                 put(exc)
             finally:
@@ -188,5 +195,16 @@ class KokoroChunkedStream(tts.ChunkedStream):
                     raise APIError(f"Kokoro sintezi xatosi: {item}", retryable=False) from item
                 output_emitter.push(item.tobytes())
             output_emitter.flush()
+            _log_timing(text, t0, stats)
         finally:
             cancelled.set()
+
+
+def _log_timing(text: str, t0: float, stats: dict) -> None:
+    if stats["start"] is None or stats["end"] is None:
+        return
+    audio_s = stats["samples"] / SAMPLE_RATE
+    synth = stats["end"] - stats["start"]
+    logger.info("TTS: %s so'z, navbat %.0f ms, birinchi audio %.0f ms, sintez %.0f ms, audio %.2f s, RTF %.2f: %s",
+                len(text.split()), (stats["start"] - t0) * 1000, ((stats["first"] or stats["end"]) - t0) * 1000,
+                synth * 1000, audio_s, synth / audio_s if audio_s else 0.0, text[:60])
