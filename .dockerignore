@@ -1,0 +1,12 @@
+.env
+.env.*
+.venv
+**/__pycache__
+db.sqlite3
+media
+staticfiles
+stt_worker
+.git
+.claude
+docs
+*.log

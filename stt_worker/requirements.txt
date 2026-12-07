@@ -1,0 +1,16 @@
+# Noutbuk STT ishchisi. O'rnatish: install.ps1 (faster-whisper CUDA 11 to'plami bilan --no-deps o'rnatiladi).
+# NVIDIA drayver 511 (CUDA 11.6) bilan mos keladigan to'plam. Drayver >= 525 bo'lsa:
+#   pip install faster-whisper ctranslate2>=4.5 nvidia-cublas-cu12 "nvidia-cudnn-cu12==9.*"
+nvidia-cublas-cu11==11.11.3.6
+nvidia-cudnn-cu11==8.9.5.29
+av==16.1.0
+setuptools<81
+huggingface_hub>=0.23
+tokenizers>=0.13
+onnxruntime>=1.14
+tqdm
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+psutil>=5.9
+numpy>=1.26

@@ -1,0 +1,84 @@
+# Speaking AI — backend
+
+Ingliz tilini o'rganuvchilar uchun AI bilan ovozli suhbat moduli backendi. To'liq texnik topshiriq: [docs/SPEC.md](docs/SPEC.md), mobil ilova uchun API: [docs/API.md](docs/API.md).
+
+## Tarkib
+
+| Qism | Texnologiya | Qayerda |
+| --- | --- | --- |
+| API + admin panel | Django 5 + DRF + SimpleJWT | VPS, `web` konteyneri |
+| Fon vazifalari | Celery + Redis (`worker`, `analysis`, `beat`) | VPS |
+| Baza | PostgreSQL 17 (+ har kecha zaxira nusxa) | VPS |
+| STT (birinchi tanlov) | faster-whisper large-v3-turbo, GPU | noutbuk, `stt_worker/` + jprq tunneli |
+| STT (zaxira) | Groq Whisper (`whisper-large-v3-turbo` / `whisper-large-v3`) | bulut |
+| AI suhbatdosh va hisobot | Claude Haiku 5.5 (`claude-haiku-5-5`, effort `medium`, prompt caching) | bulut |
+| Talaffuz | wav2vec2 fonema modeli + espeak-ng | VPS, `analysis` konteyneri (CPU) |
+
+```
+speaking/
+  models.py              Topic, Conversation, Turn, Report, AISettings, CostLog, DailyCost, ServiceStatus, Device
+  views.py               API (docs/API.md)
+  admin.py               Django admin: mavzular, sozlamalar, suhbatlar (audio pleer), hisobotlar, xarajatlar
+  tasks.py               Celery: hisobot, noutbuk tekshiruvi (15 s), audio tozalash, xarajatlar, ogohlantirishlar
+  services/stt/          laptop.py, groq.py, router.py (noutbuk -> Groq zaxira, 30 s "o'chiq" belgisi)
+  services/llm/claude.py suhbat javobi va hisobot tahlili (structured output)
+  services/analysis/     fluency.py, pronunciation.py, report.py
+stt_worker/              noutbukdagi Whisper servisi (FastAPI) + start.ps1 (jprq tunneli bilan)
+```
+
+## STT qanday tanlanadi
+
+1. `beat` har 15 soniyada noutbukning `/health` manzilini tekshiradi.
+2. Noutbuk ishlayotgan bo'lsa audio unga yuboriladi (ulanish 2 s, suhbat rejimi 8 s, verbatim 60 s chegarasi).
+3. Xato yoki kechikishda o'sha so'rov darhol Groq'ga ketadi, noutbuk 30 soniyaga "o'chiq" deb belgilanadi.
+4. Groq ham xato qilsa bir marta qayta uriniladi, keyin ilovaga `stt_unavailable` qaytadi.
+5. Har bir chaqiruv `CostLog`'ga yoziladi: provayder, audio soniyalari, kechikish va narx.
+
+Hammasini admin paneldagi **AI sozlamalari** bo'limidan boshqarsa bo'ladi: noutbukni o'chirish, manzil, modellar, promptlar, limitlar.
+
+## Noutbuk STT ishchisi (Windows)
+
+```powershell
+cd stt_worker
+.\install.ps1     # bir marta: venv, paketlar, .env (STT_API_KEY yaratiladi)
+.\start.ps1       # ishchi (port 8000, past ustuvorlik) + jprq http 8000 -> https://sodiqdevpython.ux.live
+```
+
+* `.env` dagi `STT_API_KEY` serverdagi `LAPTOP_STT_SECRET` bilan bir xil bo'lishi shart. Kalitsiz so'rovlar 401 oladi.
+* Daqiqasiga 60 so'rov va 5 MB fayl cheklovi bor. Jarayon "BelowNormal" ustuvorlikda ishlaydi.
+* GPU boshqa ishga kerak bo'lsa `Ctrl+C` bilan to'xtating: server trafikni o'zi Groq'ga o'tkazadi.
+* Hozirgi NVIDIA drayveri (511, CUDA 11.6) uchun CTranslate2 3.24 + cuBLAS 11 + cuDNN 8 ishlatiladi.
+  Drayver yangilansa (>= 525), `requirements.txt` dagi izohga qarab CUDA 12 to'plamiga o'tsa bo'ladi.
+
+## Serverga o'rnatish (VPS)
+
+Stack boshqa loyihalardan ajratilgan: o'z Docker tarmog'i, o'z PostgreSQL va Redis'i. Tashqariga faqat `8100` port chiqadi, 80/443 portlarga tegilmaydi.
+
+```bash
+git clone https://github.com/sodiqdevpython/english_app_backend.git /opt/english_app
+cd /opt/english_app
+cp .env.example .env     # kalitlarni yozing
+docker compose up -d --build
+docker compose exec web python manage.py createsuperuser
+```
+
+* API: `http://<server>:8100/api/v1/`, admin: `http://<server>:8100/admin/`
+* Yangilash: `git pull && docker compose up -d --build`
+* Loglar: `docker compose logs -f web analysis`
+* Zaxira nusxalar: `backups` volume (`docker compose exec backup ls /backups`)
+* Birinchi hisobotda wav2vec2 modeli (~1.2 GB) yuklab olinadi va `models` volume'da saqlanadi.
+
+## Lokal ishlab chiqish
+
+```bash
+python -m venv .venv && .venv/Scripts/pip install -r requirements.txt
+cp .env.example .env    # POSTGRES_* va REDIS_URL bo'sh qolsa: SQLite + Celery eager rejimi
+python manage.py migrate && python manage.py seed_topics && python manage.py runserver
+python manage.py test speaking
+```
+
+## Ixtiyoriy sozlamalar
+
+* **Telegram ogohlantirishlari** (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`): noutbuk 1 soatdan ko'p o'chiq bo'lsa, Groq ketma-ket 5 marta xato qaytarsa, kunlik xarajat chegaradan oshsa yoki hisobotlar tiqilib qolsa xabar yuboriladi.
+* **Bildirishnomalar** (`FCM_CREDENTIALS_FILE`): Firebase service account JSON fayli. Hisobot tayyor bo'lganda yuboriladi.
+* **B rejim** (`LIVEKIT_*`): sozlanmaguncha `live-token` endpointi `live_unavailable` qaytaradi.

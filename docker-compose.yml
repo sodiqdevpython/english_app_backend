@@ -1,0 +1,111 @@
+# Speaking AI backend. VPS'dagi boshqa loyihalardan to'liq ajratilgan: o'z tarmog'i, o'z bazasi, o'z Redis'i.
+# Tashqariga faqat web xizmati chiqadi (HOST_PORT, standart 8100). 80/443 portlarga tegmaydi.
+name: english_app
+
+x-app: &app
+  build: .
+  image: english_app_backend:latest
+  env_file: .env
+  restart: unless-stopped
+  volumes:
+    - media:/app/media
+    - models:/models
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  networks: [internal]
+
+services:
+  web:
+    <<: *app
+    command: ["sh", "/app/deploy/entrypoint.sh", "web"]
+    ports:
+      - "${HOST_PORT:-8100}:8000"
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz',timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  worker:
+    <<: *app
+    command: ["sh", "/app/deploy/entrypoint.sh", "worker"]
+    mem_limit: 768m
+
+  analysis:
+    <<: *app
+    command: ["sh", "/app/deploy/entrypoint.sh", "analysis"]
+    environment:
+      PRONUNCIATION_THREADS: "2"
+      OMP_NUM_THREADS: "2"
+    mem_limit: 3g
+    cpus: 2
+
+  beat:
+    <<: *app
+    command: ["sh", "/app/deploy/entrypoint.sh", "beat"]
+    mem_limit: 256m
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 512m
+    networks: [internal]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "200mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 256m
+    networks: [internal]
+
+  # Har kecha 02:30 da bazaning zaxira nusxasi (oxirgi 14 kun saqlanadi)
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      TZ: Asia/Tashkent
+    volumes:
+      - backups:/backups
+      - ./deploy/backup.sh:/backup.sh:ro
+    entrypoint: ["/bin/sh", "/backup.sh"]
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 256m
+    networks: [internal]
+
+volumes:
+  pgdata:
+  redisdata:
+  media:
+  models:
+  backups:
+
+networks:
+  internal:

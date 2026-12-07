@@ -1,0 +1,274 @@
+import uuid
+from decimal import Decimal
+
+from django.conf import settings
+from django.db import models
+from django.utils import timezone
+
+from . import prompts
+
+
+class Level(models.TextChoices):
+    B1 = "B1", "B1"
+    B2 = "B2", "B2"
+    C1 = "C1", "C1"
+
+
+class Topic(models.Model):
+    title_en = models.CharField("Nomi (inglizcha)", max_length=120)
+    title_uz = models.CharField("Nomi (o'zbekcha)", max_length=120)
+    description_uz = models.TextField("Tavsif (o'zbekcha)", blank=True)
+    level = models.CharField("Daraja", max_length=2, choices=Level.choices, default=Level.B2)
+    cover_image = models.ImageField("Muqova rasmi", upload_to="topics/", blank=True)
+    opening_line = models.TextField(
+        "AI'ning birinchi gapi", help_text="Suhbat boshida AI aytadigan gap (inglizcha)."
+    )
+    ai_instructions = models.TextField(
+        "AI uchun qo'shimcha ko'rsatma",
+        blank=True,
+        help_text="Faqat shu mavzuga xos ko'rsatma (inglizcha yozish tavsiya etiladi).",
+    )
+    duration_minutes = models.PositiveSmallIntegerField("Tavsiya etilgan davomiylik (daqiqa)", default=10)
+    is_active = models.BooleanField("Faol", default=True)
+    order = models.PositiveIntegerField("Tartib", default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "Mavzu"
+        verbose_name_plural = "Mavzular"
+
+    def __str__(self):
+        return f"{self.title_en} / {self.title_uz}"
+
+
+class AISettings(models.Model):
+    """Butun tizim uchun bitta yozuv (pk=1)."""
+
+    EFFORT_CHOICES = [("low", "low"), ("medium", "medium"), ("high", "high")]
+
+    laptop_enabled = models.BooleanField("Noutbuk STT yoqilgan", default=True)
+    laptop_url = models.URLField("Noutbuk manzili", default="https://sodiqdevpython.ux.live")
+    laptop_connect_timeout = models.FloatField("Noutbukka ulanish chegarasi (s)", default=2.0)
+    laptop_chat_timeout = models.FloatField("Suhbat rejimi kutish chegarasi (s)", default=8.0)
+    laptop_verbatim_timeout = models.FloatField("Verbatim rejimi kutish chegarasi (s)", default=60.0)
+    laptop_offline_seconds = models.PositiveIntegerField("Xatodan keyin 'o'chiq' muddati (s)", default=30)
+
+    groq_chat_model = models.CharField("Groq modeli (suhbat)", max_length=64, default="whisper-large-v3-turbo")
+    groq_verbatim_model = models.CharField("Groq modeli (verbatim)", max_length=64, default="whisper-large-v3")
+    verbatim_prompt = models.TextField("Verbatim uchun namunaviy matn", default=prompts.DEFAULT_VERBATIM_PROMPT)
+
+    chat_model = models.CharField("Suhbat modeli", max_length=64, default="claude-haiku-5-5")
+    chat_effort = models.CharField("Suhbat effort", max_length=8, choices=EFFORT_CHOICES, default="medium")
+    report_model = models.CharField("Hisobot modeli", max_length=64, default="claude-haiku-5-5")
+    report_effort = models.CharField("Hisobot effort", max_length=8, choices=EFFORT_CHOICES, default="medium")
+    chat_system_prompt = models.TextField("Suhbat system prompt", default=prompts.DEFAULT_CHAT_SYSTEM_PROMPT)
+    report_system_prompt = models.TextField("Hisobot system prompt", default=prompts.DEFAULT_REPORT_SYSTEM_PROMPT)
+    max_reply_tokens = models.PositiveIntegerField(
+        "Javob uzunligi (max tokens)", default=1024, help_text="Thinking ham shu limitga kiradi."
+    )
+    history_turns = models.PositiveSmallIntegerField("Tarixdagi navbatlar soni", default=20)
+
+    max_utterance_seconds = models.PositiveSmallIntegerField("Bitta gapning maksimal uzunligi (s)", default=60)
+    daily_limit_minutes = models.PositiveSmallIntegerField("Kunlik daqiqa limiti", default=30)
+    audio_retention_days = models.PositiveSmallIntegerField("Audio saqlash muddati (kun)", default=30)
+    daily_cost_alert_usd = models.DecimalField(
+        "Kunlik xarajat ogohlantirish chegarasi ($)", max_digits=8, decimal_places=2, default=Decimal("5.00")
+    )
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "AI sozlamalari"
+        verbose_name_plural = "AI sozlamalari"
+
+    def __str__(self):
+        return "AI sozlamalari"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+
+class Conversation(models.Model):
+    class Mode(models.TextChoices):
+        A = "A", "A — ratsiya"
+        B = "B", "B — jonli qo'ng'iroq"
+
+    class Status(models.TextChoices):
+        ACTIVE = "active", "Davom etmoqda"
+        REPORT_PENDING = "report_pending", "Hisobot tayyorlanmoqda"
+        READY = "ready", "Tayyor"
+        FAILED = "failed", "Xato"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="conversations")
+    topic = models.ForeignKey(Topic, on_delete=models.PROTECT, related_name="conversations")
+    mode = models.CharField("Rejim", max_length=1, choices=Mode.choices, default=Mode.A)
+    status = models.CharField("Holat", max_length=16, choices=Status.choices, default=Status.ACTIVE)
+    started_at = models.DateTimeField("Boshlangan", default=timezone.now)
+    ended_at = models.DateTimeField("Tugagan", null=True, blank=True)
+    total_audio_seconds = models.FloatField("Umumiy audio (s)", default=0)
+    focus_notes = models.TextField(
+        "O'quvchining takrorlanuvchi xatolari", blank=True, help_text="Suhbat boshida oldingi hisobotlardan olinadi."
+    )
+    error_message = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-started_at"]
+        verbose_name = "Suhbat"
+        verbose_name_plural = "Suhbatlar"
+        indexes = [models.Index(fields=["user", "-started_at"])]
+
+    def __str__(self):
+        return f"#{self.pk} {self.user} — {self.topic.title_en}"
+
+
+def turn_audio_path(instance, filename):
+    ext = (filename.rsplit(".", 1)[-1] if "." in filename else "m4a").lower()[:5]
+    now = timezone.now()
+    return f"turns/{now:%Y/%m/%d}/{uuid.uuid4().hex}.{ext}"
+
+
+class Turn(models.Model):
+    class Role(models.TextChoices):
+        USER = "user", "O'quvchi"
+        AI = "ai", "AI"
+
+    conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name="turns")
+    order = models.PositiveIntegerField("Tartib")
+    role = models.CharField("Kim", max_length=4, choices=Role.choices)
+    audio = models.FileField("Audio", upload_to=turn_audio_path, blank=True, null=True)
+    text = models.TextField("Matn (tez transkript yoki AI javobi)")
+    verbatim_text = models.TextField("Verbatim transkript", blank=True)
+    verbatim_words = models.JSONField("Verbatim so'zlar (vaqtlar bilan)", default=list, blank=True)
+    audio_seconds = models.FloatField("Audio davomiyligi (s)", default=0)
+    stt_provider = models.CharField("STT provayderi", max_length=32, blank=True)
+    stt_ms = models.PositiveIntegerField("STT vaqti (ms)", null=True, blank=True)
+    verbatim_provider = models.CharField("Verbatim provayderi", max_length=32, blank=True)
+    ai_ms = models.PositiveIntegerField("AI vaqti (ms)", null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["conversation", "order"]
+        unique_together = [("conversation", "order")]
+        verbose_name = "Navbat"
+        verbose_name_plural = "Navbatlar"
+
+    def __str__(self):
+        return f"{self.get_role_display()} #{self.order}: {self.text[:50]}"
+
+
+class Report(models.Model):
+    conversation = models.OneToOneField(Conversation, on_delete=models.CASCADE, related_name="report")
+    grammar_score = models.PositiveSmallIntegerField("Grammatika", default=0)
+    vocabulary_score = models.PositiveSmallIntegerField("So'z boyligi", default=0)
+    pronunciation_score = models.PositiveSmallIntegerField("Talaffuz", default=0)
+    fluency_score = models.PositiveSmallIntegerField("Ravonlik", default=0)
+    estimated_level = models.CharField("Taxminiy daraja", max_length=8, blank=True)
+    content = models.JSONField("Hisobot mazmuni", default=dict)
+    model = models.CharField("Model", max_length=64, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Hisobot"
+        verbose_name_plural = "Hisobotlar"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Hisobot #{self.conversation_id}"
+
+
+class CostLog(models.Model):
+    class Kind(models.TextChoices):
+        STT = "stt", "STT"
+        LLM = "llm", "AI"
+
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+    kind = models.CharField(max_length=4, choices=Kind.choices)
+    provider = models.CharField(max_length=32)
+    model = models.CharField(max_length=64, blank=True)
+    purpose = models.CharField(max_length=32, blank=True)
+    audio_seconds = models.FloatField(default=0)
+    input_tokens = models.PositiveIntegerField(default=0)
+    output_tokens = models.PositiveIntegerField(default=0)
+    cache_read_tokens = models.PositiveIntegerField(default=0)
+    cache_write_tokens = models.PositiveIntegerField(default=0)
+    cost_usd = models.DecimalField(max_digits=10, decimal_places=6, default=Decimal("0"))
+    latency_ms = models.PositiveIntegerField(null=True, blank=True)
+    success = models.BooleanField(default=True)
+    error = models.CharField(max_length=255, blank=True)
+    conversation = models.ForeignKey(Conversation, null=True, blank=True, on_delete=models.SET_NULL)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Xarajat yozuvi"
+        verbose_name_plural = "Xarajatlar jurnali"
+
+    def __str__(self):
+        return f"{self.created_at:%Y-%m-%d %H:%M} {self.provider} ${self.cost_usd}"
+
+
+class DailyCost(models.Model):
+    date = models.DateField(unique=True)
+    total_usd = models.DecimalField("Jami ($)", max_digits=10, decimal_places=4, default=0)
+    stt_usd = models.DecimalField("STT ($)", max_digits=10, decimal_places=4, default=0)
+    llm_usd = models.DecimalField("AI ($)", max_digits=10, decimal_places=4, default=0)
+    laptop_requests = models.PositiveIntegerField("Noutbuk so'rovlari", default=0)
+    groq_requests = models.PositiveIntegerField("Groq so'rovlari", default=0)
+    laptop_audio_seconds = models.FloatField("Noutbuk audio (s)", default=0)
+    groq_audio_seconds = models.FloatField("Groq audio (s)", default=0)
+    llm_calls = models.PositiveIntegerField("AI chaqiruvlari", default=0)
+    avg_stt_ms = models.PositiveIntegerField("O'rtacha STT (ms)", default=0)
+    avg_ai_ms = models.PositiveIntegerField("O'rtacha AI (ms)", default=0)
+    conversations = models.PositiveIntegerField("Suhbatlar", default=0)
+
+    class Meta:
+        ordering = ["-date"]
+        verbose_name = "Kunlik xarajat"
+        verbose_name_plural = "Kunlik xarajatlar"
+
+    def __str__(self):
+        return f"{self.date}: ${self.total_usd}"
+
+    @property
+    def laptop_share(self):
+        total = self.laptop_requests + self.groq_requests
+        return round(100 * self.laptop_requests / total, 1) if total else 0.0
+
+
+class ServiceStatus(models.Model):
+    """Tashqi servislarning holati (kuzatuv va ogohlantirishlar uchun)."""
+
+    name = models.CharField(max_length=32, unique=True)
+    is_up = models.BooleanField(default=True)
+    last_check = models.DateTimeField(null=True, blank=True)
+    last_up = models.DateTimeField(null=True, blank=True)
+    down_since = models.DateTimeField(null=True, blank=True)
+    consecutive_failures = models.PositiveIntegerField(default=0)
+    last_error = models.CharField(max_length=255, blank=True)
+    alert_sent = models.BooleanField(default=False)
+    info = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        verbose_name = "Servis holati"
+        verbose_name_plural = "Servislar holati"
+
+    def __str__(self):
+        return f"{self.name}: {'ishlayapti' if self.is_up else 'o`chiq'}"
+
+
+class Device(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="devices")
+    token = models.CharField(max_length=512, unique=True)
+    platform = models.CharField(max_length=16, default="android")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Qurilma"
+        verbose_name_plural = "Qurilmalar"

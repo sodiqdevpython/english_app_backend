@@ -1,0 +1,33 @@
+# maxfiy kalitlar
+.env
+.env.*
+!.env.example
+*.pem
+firebase*.json
+fcm*.json
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.coverage
+
+# django
+db.sqlite3
+media/
+staticfiles/
+
+# stt worker
+stt_worker/.venv/
+stt_worker/.env
+stt_worker/logs/
+
+# ide / os
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.claude/
