@@ -1,3 +1,6 @@
+from pathlib import Path
+
+from django.core.files import File
 from django.core.management.base import BaseCommand
 
 from speaking.models import AISettings, Topic
@@ -42,6 +45,19 @@ TOPICS = [
 ]
 
 
+COVERS_DIR = Path(__file__).resolve().parents[2] / "seed" / "topics"
+
+
+def attach_cover(topic):
+    """Muqovasi yo'q mavzuga dizayn uslubidagi SVG muqovani biriktiradi (admin yuklaganini almashtirmaydi)."""
+    if topic.cover_image:
+        return
+    path = COVERS_DIR / (topic.title_en.lower().replace(" ", "_") + ".svg")
+    if path.exists():
+        with open(path, "rb") as fh:
+            topic.cover_image.save(path.name, File(fh), save=True)
+
+
 class Command(BaseCommand):
     help = "Boshlang'ich mavzular va AI sozlamalarini yaratadi (mavjudlarini o'zgartirmaydi)."
 
@@ -49,6 +65,7 @@ class Command(BaseCommand):
         AISettings.load()
         created = 0
         for order, data in enumerate(TOPICS, start=1):
-            _, was_created = Topic.objects.get_or_create(title_en=data["title_en"], defaults={**data, "order": order})
+            topic, was_created = Topic.objects.get_or_create(title_en=data["title_en"], defaults={**data, "order": order})
             created += int(was_created)
+            attach_cover(topic)
         self.stdout.write(self.style.SUCCESS(f"{created} ta yangi mavzu yaratildi."))
