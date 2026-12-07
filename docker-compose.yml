@@ -3,8 +3,8 @@
 name: english_app
 
 x-app: &app
-  build: .
   image: english_app_backend:latest
+  pull_policy: never  # image faqat "web" xizmatida build qilinadi
   env_file: .env
   restart: unless-stopped
   volumes:
@@ -20,6 +20,7 @@ x-app: &app
 services:
   web:
     <<: *app
+    build: .
     command: ["sh", "/app/deploy/entrypoint.sh", "web"]
     ports:
       - "${HOST_PORT:-8100}:8000"
