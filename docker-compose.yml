@@ -45,6 +45,7 @@ services:
       OMP_NUM_THREADS: "2"
     mem_limit: 3g
     cpus: 2
+    cpu_shares: 256  # hisobot fonda: jonli qo'ng'iroq va API dan keyin
 
   beat:
     <<: *app
@@ -104,8 +105,9 @@ services:
     <<: *app
     command: ["sh", "/app/deploy/entrypoint.sh", "live_agent"]
     environment:
-      LIVE_TTS_THREADS: "2"
-      OMP_NUM_THREADS: "2"
+      # VPS CPU sekin (Kokoro 2 oqimda realtime'dan sekin, 4 oqimda RTF ~0.75) -> 4 oqim + yuqori CPU ustuvorligi
+      LIVE_TTS_THREADS: "4"
+      OMP_NUM_THREADS: "4"
       LIVE_AGENT_HTTP_PORT: "8081"
       MALLOC_ARENA_MAX: "2"  # ko'p oqimli jarayonda glibc xotirasi shishib ketmasin
     depends_on:
@@ -118,7 +120,8 @@ services:
       livekit:
         condition: service_started
     mem_limit: 2g
-    cpus: 2
+    cpus: 4
+    cpu_shares: 4096  # jonli qo'ng'iroq tiqilinchda hisobot tahlilidan (analysis) ustun
     stop_grace_period: 40s
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8081/',timeout=5)"]
