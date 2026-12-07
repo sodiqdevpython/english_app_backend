@@ -133,7 +133,7 @@ class LibraryTests(VocabTestCase):
         self.assertEqual((data["due_count"], data["new_count"], data["review_count"]), (7, 6, 1))
         self.assertEqual(data["estimated_minutes"], 3)  # 7 * 20 s
         self.assertEqual(len(data["preview_images"]), 3)
-        self.assertEqual(data["counts"], {"saved": 9, "mastered": 0, "learning": 9})
+        self.assertEqual(data["counts"], {"saved": 9, "mastered": 0, "learning": 9, "due": 1})
         h = home.home_summary(self.user)
         self.assertEqual(set(h), {"due_count", "new_count", "review_count", "estimated_minutes", "preview_images"})
         # bugun 6 ta yangi so'z tanishtirildi -> yangi kvota tugadi

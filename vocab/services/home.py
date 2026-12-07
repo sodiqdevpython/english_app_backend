@@ -34,5 +34,6 @@ def words_summary(user, request=None) -> dict:
     base = UserWord.objects.filter(user=user)
     saved = base.count()
     mastered = base.filter(memory.q_mastered(cfg)).count()
-    data["counts"] = {"saved": saved, "mastered": mastered, "learning": saved - mastered}
+    data["counts"] = {"saved": saved, "mastered": mastered, "learning": saved - mastered,
+                      "due": base.filter(memory.q_due(user)).count()}
     return data

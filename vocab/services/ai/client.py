@@ -61,6 +61,11 @@ def call(*, purpose: str, system: list | str, prompt: str, schema: dict | None =
         costs.log_llm(model=model, purpose=purpose, latency_ms=latency, success=False, error=str(exc), user=user)
         code = "ai_timeout" if isinstance(exc, anthropic.APITimeoutError) else "ai_unavailable"
         raise AIError(str(exc), code) from exc
+    except Exception as exc:  # kalit yo'q (TypeError), tarmoq va boshqa kutilmagan xatolar -> 503, 500 emas
+        latency = int((time.monotonic() - started) * 1000)
+        logger.exception("Claude (%s) kutilmagan xato", purpose)
+        costs.log_llm(model=model, purpose=purpose, latency_ms=latency, success=False, error=str(exc), user=user)
+        raise AIError(f"{exc.__class__.__name__}: {exc}", "ai_unavailable") from exc
     result = AIResult(data=None, model=model, purpose=purpose, usage=response.usage,
                       latency_ms=int((time.monotonic() - started) * 1000))
     if not defer_log:

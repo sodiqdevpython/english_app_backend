@@ -221,7 +221,7 @@ The list is sorted newest saved first. It uses cursor pagination: request the ne
 ```json
 {"due_count": 7, "new_count": 6, "review_count": 1, "estimated_minutes": 3,
  "preview_images": ["https://.../a.svg", "https://.../b.svg", "https://.../c.svg"],
- "counts": {"saved": 9, "mastered": 0, "learning": 9}}
+ "counts": {"saved": 9, "mastered": 0, "learning": 9, "due": 1}}
 ```
 
 - `due_count` = `review_count` + `new_count`.
