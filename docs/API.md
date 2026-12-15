@@ -101,7 +101,18 @@ Xato javoblari doim bir xil ko'rinishda:
 `POST /speaking/devices/` `{"token": "<FCM token>", "platform": "android"|"ios"}` → 201.
 Hisobot tayyor bo'lganda FCM data: `{"type": "report_ready", "conversation_id": "12"}`.
 
-## B rejim — jonli qo'ng'iroq (LiveKit)
+## B rejim — qo'llarsiz chat (amaldagi)
+
+B rejim A rejim bilan bir xil HTTP endpoint'lardan foydalanadi: `POST /speaking/conversations/` `{"mode": "B"}`,
+keyin har bir gap `POST /speaking/conversations/{id}/turns/`. Farqi ilovada: tugma bosib turilmaydi — ilova
+o'quvchi gapini o'zi aniqlaydi (jimlik ~1 s), yuboradi, AI javobini telefon ovozida o'qiydi va yana tinglaydi.
+Hammaga ochiq (premium shart emas). Suhbat gaplari standart bo'yicha avval Groq'da matnga aylanadi
+(`chat_stt_cloud_first`, ~0.5 s), Claude `chat_effort=low` (~0.7 s).
+
+## (Eski, standart o'chiq) jonli qo'ng'iroq — LiveKit + Kokoro
+
+Server `docker compose --profile live` bilan ishga tushirilsagina mavjud. Server ovoz sintezi (Kokoro) bu VPS'da
+juda sekin bo'lgani uchun o'chirildi; quyidagi tavsif ma'lumot uchun.
 
 Tugma yo'q: o'quvchi erkin gapiradi, AI gapirayotganda uni bo'lishi mumkin. Ovoz LiveKit orqali oqadi, AI javobini
 serverda Kokoro o'qiydi. Barcha gaplar (o'quvchi audiosi bilan) A rejimdagi kabi `turns` sifatida saqlanadi va
@@ -111,7 +122,7 @@ hisobot xuddi A rejimdagidek ishlaydi. Premium funksiya: `premium` guruhidagi fo
 **Oqim:**
 
 1. `POST /speaking/conversations/` `{"topic_id": 1, "mode": "B"}` → 201 (javob A rejimdagidek, `"mode": "B"`,
-   `turns[0]` — AI'ning birinchi gapi). Xatolar: 403 `live_not_allowed`, 503 `live_unavailable`, 429 `daily_limit_reached`.
+   `turns[0]` — AI'ning birinchi gapi). Xato: 429 `daily_limit_reached`.
 2. `POST /speaking/live-token/` `{"conversation_id": 12}` → 200
 
    ```json
@@ -151,4 +162,4 @@ hisobot xuddi A rejimdagidek ishlaydi. Premium funksiya: `premium` guruhidagi fo
   o'z `lk.transcription` matn oqimini ham yuboradi — uni ishlatish shart emas.
 - Kunlik limitga B rejimda qo'ng'iroq davomiyligi (devor soati) hisoblanadi, A rejimda — o'quvchi gapirgan vaqt;
   ikkalasi bitta kunlik limitni bo'lishadi.
-- `POST /speaking/conversations/{id}/turns/` B rejim suhbati uchun 400 qaytaradi (gaplar faqat LiveKit orqali).
+- `POST /speaking/conversations/{id}/turns/` B rejim suhbatini ham qabul qiladi (qo'llarsiz chat).

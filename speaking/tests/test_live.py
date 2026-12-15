@@ -66,37 +66,41 @@ class LiveApiTests(LiveBase):
         self.assertEqual(body["mode"], "B")
         self.assertEqual(body["turns"][0]["text"], "Hi! Where did you go?")
 
-    def test_create_live_not_premium(self):
+    def test_create_hands_free_open_to_all(self):
+        # B rejim endi qo'llarsiz chat (HTTP orqali) — hammaga ochiq; LiveKit token esa premium
         self.user.groups.clear()
         resp = self.create()
+        self.assertEqual(resp.status_code, 201)
+        resp = self.token(resp.json()["id"])
         self.assertEqual(resp.status_code, 403)
         self.assertEqual(resp.json()["code"], "live_not_allowed")
-        self.assertTrue(resp.json()["detail"])
-        self.assertEqual(self.create(mode="A").status_code, 201)  # A rejim hammaga ochiq
+        self.assertEqual(self.create(mode="A").status_code, 201)
 
     def test_staff_is_premium_and_premium_only_can_be_disabled(self):
         self.user.groups.clear()
         self.user.is_staff = True
         self.user.save()
-        self.assertEqual(self.create().status_code, 201)
+        cid = self.create().json()["id"]
+        self.assertEqual(self.token(cid).status_code, 200)
         self.user.is_staff = False
         self.user.save()
+        self.assertEqual(self.token(cid).status_code, 403)
         cfg = AISettings.load()
         cfg.live_premium_only = False
         cfg.save()
-        self.assertEqual(self.create().status_code, 201)
+        self.assertEqual(self.token(cid).status_code, 200)
 
     def test_live_disabled_in_admin(self):
         cfg = AISettings.load()
         cfg.live_enabled = False
         cfg.save()
-        resp = self.create()
+        resp = self.token(self.create().json()["id"])
         self.assertEqual(resp.status_code, 503)
         self.assertEqual(resp.json()["code"], "live_unavailable")
 
     @override_settings(LIVEKIT_URL="")
     def test_live_not_configured(self):
-        self.assertEqual(self.create().json()["code"], "live_unavailable")
+        self.assertEqual(self.token(self.create().json()["id"]).json()["code"], "live_unavailable")
 
     def test_create_daily_limit(self):
         conv = Conversation.objects.create(user=self.user, topic=self.topic, mode="B", live_seconds=1800)
@@ -161,13 +165,15 @@ class LiveApiTests(LiveBase):
         resp = self.token(cid)
         self.assertEqual((resp.status_code, resp.json()["code"]), (403, "live_not_allowed"))
 
-    def test_mode_a_turn_endpoint_rejects_live_conversation(self):
+    @mock.patch("speaking.views.audio_duration", return_value=0.2)
+    def test_turn_endpoint_accepts_hands_free_conversation(self, _d):
+        # B rejim gaplari ham HTTP endpoint orqali keladi (qisqa audio — oddiy A-rejim tekshiruvi)
         cid = self.create().json()["id"]
         upload = io.BytesIO(b"\x00" * 2048)
         upload.name = "t.m4a"
         resp = self.client.post(f"/api/v1/speaking/conversations/{cid}/turns/", {"audio": upload},
                                 format="multipart")
-        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp.json()["code"], "audio_too_short")
 
     def test_live_turn_audio_not_double_counted(self):
         conv = Conversation.objects.create(user=self.user, topic=self.topic, mode="B", live_seconds=120)

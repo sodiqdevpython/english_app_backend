@@ -72,8 +72,6 @@ class ConversationListCreateView(APIView):
         serializer = ConversationCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         cfg = AISettings.load()
-        if serializer.validated_data["mode"] == Conversation.Mode.B:
-            live.ensure_allowed(request.user, cfg)
         topic = Topic.objects.get(pk=serializer.validated_data["topic_id"])
         if used_seconds_today(request.user) >= cfg.daily_limit_minutes * 60:
             raise errors.DailyLimitReached(cfg.daily_limit_minutes)
@@ -102,7 +100,7 @@ class TurnThrottle(UserRateThrottle):
 
 
 class TurnCreateView(APIView):
-    """Bitta gap: audio -> STT (noutbuk/Groq) -> Claude javobi."""
+    """Bitta gap: audio -> STT (Groq/noutbuk) -> Claude javobi. A (bosib gapirish) va B (qo'llarsiz) rejimlar uchun."""
 
     parser_classes = [MultiPartParser, FormParser]
     throttle_classes = [TurnThrottle]
@@ -112,8 +110,6 @@ class TurnCreateView(APIView):
                                          user=request.user)
         if conversation.status != Conversation.Status.ACTIVE:
             raise errors.ConversationClosed()
-        if conversation.mode == Conversation.Mode.B:
-            raise errors.AppError("Jonli (B) suhbatga gaplar LiveKit orqali yuboriladi.")
         upload = request.FILES.get("audio")
         if upload is None or upload.size == 0:
             raise errors.AudioTooShort()
@@ -141,7 +137,8 @@ class TurnCreateView(APIView):
                 if duration < MIN_AUDIO_SECONDS:
                     raise errors.AudioTooShort()
 
-            result = stt_router.transcribe(tmp_path, "chat", conversation=conversation, user=request.user)
+            result = stt_router.transcribe(tmp_path, "chat", conversation=conversation, user=request.user,
+                                           prefer_cloud=cfg.chat_stt_cloud_first)
             duration = duration or result.duration
             if duration > cfg.max_utterance_seconds + 1:
                 raise errors.AudioTooLong(cfg.max_utterance_seconds)

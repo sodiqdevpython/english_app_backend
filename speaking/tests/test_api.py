@@ -36,6 +36,10 @@ class ApiFlowTests(TestCase):
         self.client.force_authenticate(self.user)
         self.topic = Topic.objects.create(title_en="Travel", title_uz="Sayohat", opening_line="Hi! Where did you go?")
         Topic.objects.create(title_en="Hidden", title_uz="Yashirin", opening_line="x", is_active=False)
+        # Quyidagi testlarning ko'pi noutbuk-birinchi tartibni tekshiradi; Groq-birinchi alohida test qilinadi
+        cfg = AISettings.load()
+        cfg.chat_stt_cloud_first = False
+        cfg.save()
 
     def start(self):
         resp = self.client.post("/api/v1/speaking/conversations/", {"topic_id": self.topic.id}, format="json")
@@ -65,6 +69,26 @@ class ApiFlowTests(TestCase):
         self.assertEqual(body["ai_turn"]["order"], 2)
         self.assertEqual(body["usage"]["daily_limit_seconds"], 1800)
         self.assertTrue(Turn.objects.get(order=1, conversation_id=cid).audio)
+
+    @mock.patch("speaking.views.audio_duration", return_value=3.0)
+    @mock.patch("speaking.services.llm.claude.ClaudeLLM.chat_reply", return_value=("Nice!", 900))
+    @mock.patch("speaking.services.stt.groq.GroqWhisperProvider.transcribe")
+    @mock.patch("speaking.services.stt.router.LAPTOP.transcribe")
+    def test_default_cloud_first_for_both_modes(self, laptop, groq, _llm, _dur):
+        """Standart: suhbat gaplari avval Groq'ga (tez); B (qo'llarsiz) rejim ham shu endpoint'dan foydalanadi."""
+        cfg = AISettings.load()
+        cfg.chat_stt_cloud_first = True
+        cfg.save()
+        groq.return_value = STTResult(text="hello", duration=3.0, provider="groq", model="whisper-large-v3-turbo")
+        for mode in ("A", "B"):
+            cid = self.client.post("/api/v1/speaking/conversations/", {"topic_id": self.topic.id, "mode": mode},
+                                   format="json").json()["id"]
+            resp = self.client.post(f"/api/v1/speaking/conversations/{cid}/turns/", {"audio": fake_audio()},
+                                    format="multipart")
+            self.assertEqual(resp.status_code, 201, resp.content)
+            self.assertEqual(resp.json()["user_turn"]["stt_provider"], "groq")
+            self.assertEqual(resp.json()["ai_turn"]["text"], "Nice!")
+        laptop.assert_not_called()
 
     @mock.patch("speaking.views.audio_duration", return_value=3.0)
     @mock.patch("speaking.services.llm.claude.ClaudeLLM.chat_reply", return_value=("Nice!", 900))
@@ -174,7 +198,11 @@ class ApiFlowTests(TestCase):
         self.assertEqual(resp.json()["code"], "not_authenticated")
 
     def test_live_unconfigured(self):
+        # B (qo'llarsiz chat) LiveKit'siz ham ishlaydi; faqat eski jonli token berilmaydi
         resp = self.client.post("/api/v1/speaking/conversations/", {"topic_id": self.topic.id, "mode": "B"},
+                                format="json")
+        self.assertEqual(resp.status_code, 201)
+        resp = self.client.post("/api/v1/speaking/live-token/", {"conversation_id": resp.json()["id"]},
                                 format="json")
         self.assertEqual(resp.status_code, 503)
         self.assertEqual(resp.json()["code"], "live_unavailable")

@@ -29,7 +29,7 @@ class Command(BaseCommand):
             raise CommandError(f"Kurs topilmadi: {opts['course']} (avval `manage.py seed_learning`)")
         cfg = AISettings.load()
         model = opts.get("model") or cfg.chat_model
-        effort = opts.get("effort") or cfg.chat_effort
+        effort = opts.get("effort") or cfg.report_effort  # kontent sifati muhim (suhbat effort tezlik uchun past)
 
         lessons = list(course.lessons.order_by("number"))
         all_titles = [(lesson.number, lesson.title) for lesson in lessons]

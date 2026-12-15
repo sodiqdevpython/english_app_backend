@@ -46,8 +46,7 @@ services:
       OMP_NUM_THREADS: "2"
     mem_limit: 3g
     cpus: 2
-    cpuset: "0,1"  # 2-3 yadrolar jonli qo'ng'iroq TTS'i (Kokoro) uchun: hisobot qo'ng'iroq ovozini to'xtatmasin
-    cpu_shares: 256  # hisobot fonda: jonli qo'ng'iroq va API dan keyin
+    cpu_shares: 256  # hisobot fonda: suhbat API (STT/Claude javobi) dan keyin
 
   beat:
     <<: *app
@@ -86,7 +85,10 @@ services:
     networks: [internal]
 
   # B rejim: LiveKit media server. Signal faqat 172.17.0.1:7880 (Caddy wss://oydinov.uz/rtc orqali), media 7881/tcp + 7882/udp.
+  # Eski LiveKit + Kokoro qo'ng'iroq rejimi: standart o'chiq (server ovoz sintezi juda sekin edi).
+  # B rejim endi telefonda qo'llarsiz chat. Qayta yoqish: docker compose --profile live up -d
   livekit:
+    profiles: ["live"]
     image: livekit/livekit-server:v1.13.11
     restart: unless-stopped
     command: ["--config", "/etc/livekit.yaml", "--node-ip", "${LIVEKIT_NODE_IP:-127.0.0.1}"]
@@ -104,6 +106,7 @@ services:
   # B rejim: jonli qo'ng'iroq agenti (LiveKit Agents worker: Silero VAD -> STT (noutbuk/Groq) -> Claude -> Kokoro TTS).
   # LiveKit'ga ichki tarmoq orqali ulanadi (LIVEKIT_INTERNAL_URL=ws://livekit:7880). Tashqariga port ochmaydi.
   live_agent:
+    profiles: ["live"]
     <<: *app
     command: ["sh", "/app/deploy/entrypoint.sh", "live_agent"]
     environment:

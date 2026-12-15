@@ -58,7 +58,13 @@ class AISettings(models.Model):
     verbatim_prompt = models.TextField("Verbatim uchun namunaviy matn", default=prompts.DEFAULT_VERBATIM_PROMPT)
 
     chat_model = models.CharField("Suhbat modeli", max_length=64, default="claude-haiku-5-5")
-    chat_effort = models.CharField("Suhbat effort", max_length=8, choices=EFFORT_CHOICES, default="medium")
+    chat_effort = models.CharField("Suhbat effort", max_length=8, choices=EFFORT_CHOICES, default="low",
+                                   help_text="low — eng tez javob (~0.7 s); suhbat uchun yetarli.")
+    chat_stt_cloud_first = models.BooleanField(
+        "Suhbatda avval Groq STT", default=True,
+        help_text="Yoqilsa, suhbat gaplari avval Groq'ga yuboriladi (~0.5 s), noutbuk zaxira bo'ladi. "
+                  "O'chiq bo'lsa avval noutbuk (~2-3 s, bepul), keyin Groq. Hisobot (verbatim) har doim noutbukdan.",
+    )
     report_model = models.CharField("Hisobot modeli", max_length=64, default="claude-haiku-5-5")
     report_effort = models.CharField("Hisobot effort", max_length=8, choices=EFFORT_CHOICES, default="medium")
     chat_system_prompt = models.TextField("Suhbat system prompt", default=prompts.DEFAULT_CHAT_SYSTEM_PROMPT)
