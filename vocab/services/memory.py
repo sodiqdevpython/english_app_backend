@@ -100,6 +100,26 @@ def apply_rating(user_word: UserWord, track_name: str, rating: int, now=None, cf
     return track
 
 
+def override_interval(user_word: UserWord, track_name: str, days: int, now=None) -> None:
+    """Foydalanuvchi «keyingi takrorlash»ni o'zi tanladi: so'z aynan shu kundan keyin qaytadi.
+
+    Baholangan yo'nalishning barqarorligi ham shu muddatga tenglashtiriladi (90% eslash ehtimolida oraliq ≈
+    barqarorlik), shunda FSRS keyingi oraliqlarni shu nuqtadan davom ettiradi. Ikkinchi yo'nalish so'zni bundan
+    oldin qaytarmasligi uchun kamida shu kunga suriladi.
+    """
+    now = now or timezone.now()
+    tracks = ensure_tracks(user_word)
+    due = now + timedelta(days=days)
+    track = tracks[track_name]
+    track.due_at, track.stability = due, float(days)
+    track.save(update_fields=["due_at", "stability"])
+    other = tracks[RECALL if track_name == RECOGNITION else RECOGNITION]
+    if other.due_at is None or other.reps == 0 or other.due_at < due:
+        other.due_at = due
+        other.save(update_fields=["due_at"])
+    refresh_denormalized(user_word, tracks)
+
+
 def rating_preview(track: MemoryTrack, now=None, cfg=None) -> dict:
     now = now or timezone.now()
     cfg = cfg or VocabSettings.load()

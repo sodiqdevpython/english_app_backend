@@ -140,6 +140,71 @@ class ResultTests(VocabTestCase):
         self.assertFalse(resp["requeued"])
         self.assertIsNotNone(resp["next_due_at"])
 
+    def test_schedule_options_progress_and_encoding_extras(self):
+        ar = self.steps["active_recall"]
+        opts = ar["payload"]["schedule_options"]
+        self.assertEqual(opts[0], {"days": None, "label_uz": "2 kundan so‘ng", "recommended": True})
+        # tavsiya bilan bir xil muddat (2 kun) ro'yxatda takrorlanmaydi
+        self.assertEqual([(o["days"], o["label_uz"]) for o in opts[1:]],
+                         [(1, "ertaga"), (7, "1 haftadan so‘ng"), (30, "1 oydan so‘ng")])
+        self.assertEqual(ar["progress"], {"remembered": 0, "level": 0})
+        self.assertIn("schedule_options", self.steps["reverse_recall"]["payload"])
+        self.assertIn("schedule_options", self.steps["context_transfer"]["payload"])
+        enc = self.steps["encoding"]["payload"]
+        self.assertNotIn("schedule_options", enc)
+        self.assertEqual((enc["definition_en"], enc["synonyms"]), ("Definition of obvious.", ["clear", "evident"]))
+
+    def test_chosen_interval_overrides_fsrs(self):
+        resp = self.post(self.steps["active_recall"], rating=3, next_review_days=7).json()
+        rec = MemoryTrack.objects.get(user_word=self.uw, track="recognition")
+        recall = MemoryTrack.objects.get(user_word=self.uw, track="recall")
+        delta = rec.due_at - timezone.now()
+        self.assertTrue(timedelta(days=6, hours=23) < delta <= timedelta(days=7), delta)
+        self.assertEqual(rec.stability, 7.0)
+        self.assertEqual(recall.due_at, rec.due_at)  # so'z ikkinchi yo'nalish orqali ham bundan oldin qaytmaydi
+        self.uw.refresh_from_db()
+        self.assertEqual(self.uw.next_due_at, rec.due_at)
+        self.assertEqual(resp["next_due_at"], memory.utc_iso(rec.due_at))
+        step = ReviewStep.objects.get(pk=self.steps["active_recall"]["id"])
+        self.assertEqual(step.result, {"rating": 3, "next_review_days": 7})
+        # javob berilgan qadamda tanlov yo'q; so'z endi 1 marta eslangan
+        got = {s["type"]: s for s in self.api.get(f"{URL}/{self.session['session_id']}").json()["steps"]}
+        self.assertNotIn("schedule_options", got["active_recall"]["payload"])
+        self.assertEqual(got["reverse_recall"]["progress"]["remembered"], 1)
+
+    def test_chosen_interval_for_recall_marks_long_memory(self):
+        self.post(self.steps["reverse_recall"], outcome="exact", next_review_days=30)
+        recall = MemoryTrack.objects.get(user_word=self.uw, track="recall")
+        self.assertEqual(recall.stability, 30.0)
+        self.assertGreater(recall.due_at, timezone.now() + timedelta(days=29))
+        self.uw.refresh_from_db()
+        self.assertEqual(memory.mastery_level(self.uw), 4)
+
+    def test_chosen_interval_ignored_when_forgotten_or_out_of_range(self):
+        self.post(self.steps["active_recall"], rating=1, next_review_days=30)
+        rec = MemoryTrack.objects.get(user_word=self.uw, track="recognition")
+        self.assertLess(rec.due_at, timezone.now() + timedelta(days=3))
+        self.assertEqual(ReviewStep.objects.get(pk=self.steps["active_recall"]["id"]).result, {"rating": 1})
+        self.post(self.steps["reverse_recall"], outcome="exact", next_review_days=999)
+        self.assertNotIn("next_review_days", ReviewStep.objects.get(pk=self.steps["reverse_recall"]["id"]).result)
+        self.post(self.steps["context_transfer"], outcome="no_recall", next_review_days=7)
+        self.assertNotIn("next_review_days", ReviewStep.objects.get(pk=self.steps["context_transfer"]["id"]).result)
+
+    def test_review_scenario_rotates_with_repetitions(self):
+        fresh = sessions._words_qs(self.user).get(pk=self.uw.pk)
+        self.assertEqual(sessions.build_payload("active_recall", fresh, self.user)["reveal"]["example_en"],
+                         "A funny obvious example.")
+        self.assertEqual(sessions.build_payload("reverse_recall", fresh, self.user)["scenario_kind"], "funny")
+        set_due(self.uw, memory.RECOGNITION, reps=1)
+        seen = sessions._words_qs(self.user).get(pk=self.uw.pk)
+        self.assertEqual(sessions.build_payload("active_recall", seen, self.user)["reveal"]["example_en"],
+                         "A general obvious example.")
+        self.assertEqual(sessions.build_payload("reverse_recall", seen, self.user)["scenario_kind"], "funny")
+        set_due(self.uw, memory.RECOGNITION, reps=2)
+        again = sessions._words_qs(self.user).get(pk=self.uw.pk)
+        self.assertEqual(sessions.build_payload("active_recall", again, self.user)["reveal"]["example_en"],
+                         "A funny obvious example.")
+
     def test_invalid_rating(self):
         resp = self.post(self.steps["active_recall"], rating=7)
         self.assertEqual((resp.status_code, resp.json()["code"]), (400, "invalid_result"))

@@ -316,16 +316,36 @@ Response (also returned by `GET reviews/sessions/{id}`):
 
 ```json
 {"id": 201, "index": 1, "total": 12, "type": "encoding", "user_word_id": 101, "sense_id": 3,
- "requeued_from": null, "payload": { ... }, "result": null}
+ "requeued_from": null, "payload": { ... }, "result": null,
+ "progress": {"remembered": 2, "level": 1}}
 ```
 
 - `index` / `total` drive the progress bar ("3/12"). `total` can grow when steps are requeued.
 - `requeued_from`: if the step is a repeat, this is the id of the original step. Show the "yana bir bor" ("one more time") label.
+- `progress`: how well the word is known so far. `remembered` is the number of successful answers (rating ≥ 3) over all sessions ("2 marta eslandi"); `level` is the same 0–4 value as `mastery_level`. It is `null` for steps without a word.
+
+#### Choosing the next review (`schedule_options`)
+
+Unanswered `active_recall`, `reverse_recall` and `context_transfer` payloads carry the choices for "Keyingi takrorlash" ("Next review"), shown after a correct answer:
+
+```json
+"schedule_options": [
+  {"days": null, "label_uz": "2 kundan so‘ng", "recommended": true},
+  {"days": 1, "label_uz": "ertaga", "recommended": false},
+  {"days": 7, "label_uz": "1 haftadan so‘ng", "recommended": false},
+  {"days": 30, "label_uz": "1 oydan so‘ng", "recommended": false}
+]
+```
+
+- The first option is what FSRS would schedule on its own (`days: null`). The fixed choices are 1, 2, 7 and 30 days; one that equals the recommendation is left out.
+- To use a fixed choice, add `"next_review_days": 7` to the step result. It is honoured only for a successful answer (`rating` ≥ 3, or `outcome: "exact"` without hints) and for 1–365 days; otherwise it is ignored and FSRS decides.
+- The word then comes back exactly after that many days (both memory tracks are held until then), and FSRS continues from that interval.
 
 #### `encoding`: introducing the word
 
 ```json
 {"word": "obvious", "ipa": "/ˈɒb.vi.əs/", "pos": "adjective", "meaning_uz": "Yaqqol, ayon", "audio_url": null,
+ "definition_en": "Easy to see or understand.", "synonyms": ["clear", "evident"],
  "scenarios": [
    {"kind": "funny", "image_url": "...", "image_alt": "...", "example_en": "The elephant thought ...",
     "highlight": "obvious", "translation_uz": "..."},
@@ -336,7 +356,7 @@ Response (also returned by `GET reviews/sessions/{id}`):
  ]}
 ```
 
-The scenarios are swipeable cards. The first card is funny. Result request:
+The first scenario is funny. The app shows one scenario per page (meaning page, then one more example) instead of all of them at once. `synonyms` holds at most 4. Result request:
 
 ```json
 {"seen": true, "scenario_kinds_viewed": ["funny", "general"], "elapsed_ms": 9000}
@@ -356,11 +376,13 @@ The scenarios are swipeable cards. The first card is funny. Result request:
 - Button labels: 1 = Yana (Again), 2 = Qiyin (Hard), 3 = Yaxshi (Good), 4 = Oson (Easy).
 - `rating_intervals` is the FSRS interval in seconds. It is informational only.
 - `rating_preview` and `rating_intervals` exist only while the step is unanswered.
+- The `reveal` scenario changes from review to review: it rotates through the word's scenarios (funny, general, personal) by the number of reviews so far. `reverse_recall` rotates its picture the same way.
+- The app asks this step as a multiple-choice question (word → pick the meaning) and sends `rating` 3 for a correct answer and 1 for a wrong one or "Bilmayman" ("I don't know").
 
-Result request:
+Result request (`next_review_days` is optional, see "Choosing the next review"):
 
 ```json
-{"rating": 3, "elapsed_ms": 5200}
+{"rating": 3, "elapsed_ms": 5200, "next_review_days": 7}
 ```
 
 #### `reverse_recall`: picture → word (recall)

@@ -22,6 +22,8 @@ TRANSFER_OUTCOMES = {"exact", "synonym", "assisted", "no_recall", "wrong", "reco
 HARD_OUTCOMES = {"assisted", "no_recall", "synonym", "wrong", "shown"}
 STEP_CAP_SECONDS = 180
 SESSION_CAP_SECONDS = 3600
+SCHEDULE_DAYS = (1, 2, 7, 30)  # «keyingi takrorlash» uchun qo'lda tanlanadigan muddatlar (kun)
+RATED_TYPES = (T.ACTIVE_RECALL, *RECALL_TYPES)
 
 
 # --- payload quruvchilar -------------------------------------------------------------------------------------
@@ -50,11 +52,15 @@ def _scenario_payload(sc):
     return data
 
 
-def _pick_scenario(sense, user, prefer=("funny", "general", "personal"), exclude_kind=None):
+def _pick_scenario(sense, user, prefer=("funny", "general", "personal"), exclude_kind=None, rotate=0):
+    """rotate — shu yo'nalishdagi takrorlashlar soni: har safar navbatdagi ssenariy (boshqa rasm va misol) chiqadi."""
     by_kind = _scenarios(sense, user)
     ordered = [by_kind[k] for k in prefer if k in by_kind]
     with_image = [s for s in ordered if s.illustration_id]
     pool = with_image or ordered
+    if pool and rotate:
+        k = rotate % len(pool)
+        pool = pool[k:] + pool[:k]
     for sc in pool:
         if sc.kind != exclude_kind:
             return sc
@@ -73,6 +79,10 @@ def has_scene(sense) -> bool:
     return sense.context_scenes.exclude(illustration=None).exists()
 
 
+def _reps(uw, track_name) -> int:
+    return next((t.reps for t in uw.tracks.all() if t.track == track_name), 0)
+
+
 def build_payload(step_type: str, uw: UserWord, user, exclude_kind=None, avoid_scene=None) -> dict:
     sense = uw.sense
     word = sense.word_display
@@ -81,16 +91,17 @@ def build_payload(step_type: str, uw: UserWord, user, exclude_kind=None, avoid_s
         order = [k for k in ("funny", "general", "personal") if k in by_kind]
         return {"word": word, "ipa": sense.ipa_display, "pos": sense.pos,
                 "meaning_uz": present.capitalize(sense.meaning_uz_short), "audio_url": None,
+                "definition_en": sense.definition_en, "synonyms": (sense.synonyms or [])[:4],
                 "scenarios": [_scenario_payload(by_kind[k]) for k in order]}
     if step_type == T.ACTIVE_RECALL:
-        sc = _pick_scenario(sense, user)
+        sc = _pick_scenario(sense, user, rotate=_reps(uw, memory.RECOGNITION))
         return {"word": word, "ipa": sense.ipa_display, "pos": sense.pos, "audio_url": None,
                 "reveal": {"image_url": _url(sc.illustration) if sc else None,
                            "image_alt": sc.illustration.alt_uz if sc and sc.illustration else "",
                            "meaning_uz": present.capitalize(sense.meaning_uz_short),
                            "example_en": sc.example_en if sc else "", "highlight": sc.highlight if sc else word}}
     if step_type == T.REVERSE_RECALL:
-        sc = _pick_scenario(sense, user, exclude_kind=exclude_kind)
+        sc = _pick_scenario(sense, user, exclude_kind=exclude_kind, rotate=_reps(uw, memory.RECALL))
         return {"image_url": _url(sc.illustration) if sc else None,
                 "image_alt": sc.illustration.alt_uz if sc and sc.illustration else "",
                 "scenario_kind": sc.kind if sc else None,
@@ -240,11 +251,34 @@ def step_json(step: ReviewStep, request, cfg=None) -> dict:
     if step.type == T.ACTIVE_RECALL and step.user_word_id and step.result is None:
         payload["rating_preview"], payload["rating_intervals"] = rating_preview(step, cfg)
     uw = step.user_word
+    if uw is not None and step.result is None and step.type in RATED_TYPES:
+        payload["schedule_options"] = schedule_options(step, cfg)
     return {
         "id": step.id, "index": step.index if step.counted else None, "total": session.total_steps,
         "type": step.type, "user_word_id": step.user_word_id, "sense_id": uw.sense_id if uw else None,
         "requeued_from": step.requeue_of_id, "payload": payload, "result": step.result,
+        "progress": word_progress(uw) if uw is not None else None,
     }
+
+
+def schedule_options(step, cfg=None) -> list:
+    """To'g'ri javobdan keyingi «Keyingi takrorlash» tanlovi: avval FSRS tavsiyasi, keyin qo'lda muddatlar."""
+    cfg = cfg or VocabSettings.load()
+    track_name = memory.RECOGNITION if step.type == T.ACTIVE_RECALL else memory.RECALL
+    track = memory.ensure_tracks(step.user_word)[track_name]
+    recommended = memory.interval_label(memory.rating_preview(track, cfg=cfg)[3])
+    options = [{"days": None, "label_uz": recommended, "recommended": True}]
+    for days in SCHEDULE_DAYS:
+        label = memory.interval_label(timedelta(days=days))
+        if label != recommended:
+            options.append({"days": days, "label_uz": label, "recommended": False})
+    return options
+
+
+def word_progress(uw) -> dict:
+    """Mashq ekranidagi «N marta eslandi» va daraja nuqtalari uchun."""
+    return {"remembered": ReviewStep.objects.filter(user_word=uw, rating__gte=3).count(),
+            "level": memory.mastery_level(uw)}
 
 
 def rating_preview(step, cfg=None):
@@ -297,6 +331,8 @@ def _validate(step, data) -> dict:
         if rating not in (1, 2, 3, 4):
             raise errors.InvalidResult("rating 1..4 bo‘lishi kerak.")
         clean = {"rating": rating}
+        if rating >= 3 and _review_days(data):
+            clean["next_review_days"] = _review_days(data)
     elif t in RECALL_TYPES:
         outcome = data.get("outcome")
         allowed = REVERSE_OUTCOMES if t == T.REVERSE_RECALL else TRANSFER_OUTCOMES
@@ -312,6 +348,8 @@ def _validate(step, data) -> dict:
                  "input_mode": data.get("input_mode") if data.get("input_mode") in ("voice", "keyboard") else None,
                  "heard_text": str(data.get("heard_text") or "")[:200],
                  "attempts": int(data.get("attempts") or 1) if str(data.get("attempts") or "1").isdigit() else 1}
+        if outcome == "exact" and _review_days(data):
+            clean["next_review_days"] = _review_days(data)
     elif t == T.STORY:
         outcome = data.get("recall_outcome")
         if outcome not in ("exact", "shown"):
@@ -319,6 +357,15 @@ def _validate(step, data) -> dict:
         clean = {"recall_outcome": outcome, "words_opened": [int(x) for x in (data.get("words_opened") or [])
                                                              if str(x).isdigit()][:20]}
     return clean
+
+
+def _review_days(data):
+    """Foydalanuvchi tanlagan keyingi takrorlash muddati (kun): 1..365, aks holda None (FSRS o'zi belgilaydi)."""
+    try:
+        days = int(data.get("next_review_days"))
+    except (TypeError, ValueError):
+        return None
+    return days if 1 <= days <= 365 else None
 
 
 def _elapsed_ms(data):
@@ -352,12 +399,16 @@ def submit_result(session: ReviewSession, step: ReviewStep, data: dict) -> dict:
         elif step.type == T.ACTIVE_RECALL and uw is not None:
             step.rating = clean["rating"]
             memory.apply_rating(uw, memory.RECOGNITION, step.rating, now, cfg)
+            if clean.get("next_review_days"):
+                memory.override_interval(uw, memory.RECOGNITION, clean["next_review_days"], now)
             requeue = step.rating <= 2
         elif step.type in RECALL_TYPES and uw is not None:
             step.outcome = clean["outcome"]
             if step.outcome != "recognition_failed":  # ASR xatosi xotira xatosi emas
                 step.rating = OUTCOME_RATING[step.outcome]
                 memory.apply_rating(uw, memory.RECALL, step.rating, now, cfg)
+                if clean.get("next_review_days"):
+                    memory.override_interval(uw, memory.RECALL, clean["next_review_days"], now)
                 if uw.introduced_at is None:
                     uw.introduced_at = now
                     uw.save(update_fields=["introduced_at"])
