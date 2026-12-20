@@ -167,9 +167,6 @@ LIVEKIT_API_SECRET = env("LIVEKIT_API_SECRET", "")
 # B rejim agenti (live_agent konteyneri) LiveKit'ga ichki tarmoq orqali ulanadi (masalan, ws://livekit:7880)
 LIVEKIT_INTERNAL_URL = env("LIVEKIT_INTERNAL_URL", "")
 LIVE_MAX_CONCURRENT_CALLS = int(env("LIVE_MAX_CONCURRENT_CALLS", "3"))
-PRONUNCIATION_ENABLED = env_bool("PRONUNCIATION_ENABLED", True)
-PRONUNCIATION_MODEL = env("PRONUNCIATION_MODEL", "facebook/wav2vec2-lv-60-espeak-cv-ft")
-PRONUNCIATION_THREADS = int(env("PRONUNCIATION_THREADS", "2"))
 
 # --- Celery ---
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", REDIS_URL or "memory://")
@@ -184,6 +181,7 @@ CELERY_TASK_ROUTES = {
 CELERY_BEAT_SCHEDULE = {
     "check-laptop-every-15s": {"task": "speaking.tasks.check_laptop_health", "schedule": 15.0},
     "check-alerts-every-5m": {"task": "speaking.tasks.check_alerts", "schedule": 300.0},
+    "close-stale-conversations-5m": {"task": "speaking.tasks.close_stale_conversations", "schedule": 300.0},
     "cleanup-audio-nightly": {"task": "speaking.tasks.cleanup_old_audio", "schedule": crontab(hour=3, minute=0)},
     "daily-cost-nightly": {"task": "speaking.tasks.compute_daily_costs", "schedule": crontab(hour=0, minute=10)},
     "daily-cost-hourly": {"task": "speaking.tasks.compute_today_costs", "schedule": crontab(minute=5)},

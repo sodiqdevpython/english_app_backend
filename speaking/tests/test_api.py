@@ -144,10 +144,10 @@ class ApiFlowTests(TestCase):
         self.assertEqual(resp.json()["code"], "ai_unavailable")
         self.assertEqual(Turn.objects.filter(conversation_id=cid).count(), 1)
 
-    @mock.patch("speaking.services.analysis.pronunciation.analyze_conversation", return_value=(70, [], False))
     @mock.patch("speaking.services.llm.claude.ClaudeLLM.analyze_transcript")
     @mock.patch("speaking.services.stt.router.LAPTOP.transcribe")
-    def test_finish_generates_report(self, laptop, analyze, _pron):
+    def test_finish_generates_report(self, laptop, analyze):
+        AISettings.objects.filter(pk=1).update(report_stt_cloud_first=False)
         laptop.return_value = STTResult(
             text="um I goed", duration=2.0, provider="laptop",
             words=[Word("um", 0, 0.3, 0.8), Word("I", 0.5, 0.6, 0.9), Word("goed", 0.6, 1.0, 0.2)],
@@ -158,7 +158,7 @@ class ApiFlowTests(TestCase):
                         "explanation_uz": "go -> went"},
                        {"type": "grammar", "turn_order": 1, "original": "ok", "corrected": "ok",
                         "explanation_uz": "-"}],
-            "new_vocabulary": [], "pronunciation_tips": [], "strengths_uz": ["a"], "next_steps_uz": ["b"],
+            "new_vocabulary": [], "strengths_uz": ["a"], "next_steps_uz": ["b"],
             "summary_uz": "Yaxshi",
         }
         cid = self.start()
@@ -174,7 +174,9 @@ class ApiFlowTests(TestCase):
         self.assertEqual(resp.status_code, 200, resp.content)
         report = resp.json()["report"]
         self.assertEqual(report["scores"]["grammar"], 100)  # 0-100 oralig'ida
-        self.assertEqual(report["scores"]["pronunciation"], 70)
+        self.assertNotIn("pronunciation", report["scores"])  # talaffuz baholanmaydi
+        self.assertNotIn("pronunciation", report)
+        self.assertNotIn("pronunciation", analyze.call_args.args[1])  # promptda ham yo'q
         self.assertEqual(len(report["errors"]), 1)
         self.assertEqual(report["fluency"]["filler_count"], 1)
         self.assertEqual(Turn.objects.get(pk=audio_turn.pk).verbatim_text, "um I goed")
@@ -182,6 +184,40 @@ class ApiFlowTests(TestCase):
         resp = self.client.post(f"/api/v1/speaking/conversations/{cid}/turns/", {"audio": fake_audio()},
                                 format="multipart")
         self.assertEqual(resp.json()["code"], "conversation_closed")
+
+    def test_finish_without_speech_discards_conversation(self):
+        cid = self.start()
+        with self.captureOnCommitCallbacks(execute=True):
+            resp = self.client.post(f"/api/v1/speaking/conversations/{cid}/finish/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json(), {"id": cid, "status": "discarded"})
+        self.assertFalse(Conversation.objects.filter(pk=cid).exists())
+
+    @mock.patch("speaking.tasks.generate_report.delay")
+    def test_stale_conversations_are_closed(self, delay):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from speaking.tasks import close_stale_conversations
+
+        old = timezone.now() - timedelta(hours=2)
+        spoke = Conversation.objects.get(pk=self.start())
+        Turn.objects.create(conversation=spoke, order=1, role="user", text="I like trains")
+        Turn.objects.filter(conversation=spoke).update(created_at=old)
+        silent = Conversation.objects.get(pk=self.start())
+        Turn.objects.filter(conversation=silent).update(created_at=old)
+        Conversation.objects.filter(pk__in=[spoke.pk, silent.pk]).update(started_at=old)
+        fresh = Conversation.objects.get(pk=self.start())  # hozir ochilgan suhbatga tegilmaydi
+
+        self.assertEqual(close_stale_conversations(), (1, 1))
+        spoke.refresh_from_db()
+        self.assertEqual(spoke.status, Conversation.Status.REPORT_PENDING)
+        self.assertIsNotNone(spoke.ended_at)
+        delay.assert_called_once_with(spoke.pk)
+        self.assertFalse(Conversation.objects.filter(pk=silent.pk).exists())
+        fresh.refresh_from_db()
+        self.assertEqual(fresh.status, Conversation.Status.ACTIVE)
 
     def test_other_users_conversation_is_hidden(self):
         cid = self.start()

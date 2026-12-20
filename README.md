@@ -23,7 +23,7 @@ speaking/
   tasks.py               Celery: hisobot, noutbuk tekshiruvi (15 s), audio tozalash, xarajatlar, ogohlantirishlar
   services/stt/          laptop.py, groq.py, router.py (noutbuk -> Groq zaxira, 30 s "o'chiq" belgisi)
   services/llm/claude.py suhbat javobi va hisobot tahlili (structured output)
-  services/analysis/     fluency.py, pronunciation.py, report.py
+  services/analysis/     fluency.py, report.py
   services/live.py       B rejim: premium tekshiruvi, limit, LiveKit token (agent dispatch bilan)
   live/                  B rejim agenti: agent.py (worker), call.py (qo'ng'iroq), stt.py, llm.py, tts.py (Kokoro),
                          persistence.py (Turn'larni saqlash), protocol.py (ilova bilan data xabarlar)

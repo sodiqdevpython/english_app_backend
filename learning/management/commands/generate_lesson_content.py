@@ -21,7 +21,7 @@ class Command(BaseCommand):
         parser.add_argument("--force", action="store_true", help="Mavjud kontentni qayta generatsiya qilish")
         parser.add_argument("--workers", type=int, default=4, help="Parallel so'rovlar soni")
         parser.add_argument("--model", help="Model (standart: AI sozlamalari → Suhbat modeli)")
-        parser.add_argument("--effort", choices=["low", "medium", "high"], help="Effort (standart: AI sozlamalari)")
+        parser.add_argument("--effort", choices=["low", "medium", "high"], help="Effort (standart: medium)")
 
     def handle(self, *args, **opts):
         course = Course.objects.filter(slug=opts["course"]).first()
@@ -29,7 +29,7 @@ class Command(BaseCommand):
             raise CommandError(f"Kurs topilmadi: {opts['course']} (avval `manage.py seed_learning`)")
         cfg = AISettings.load()
         model = opts.get("model") or cfg.chat_model
-        effort = opts.get("effort") or cfg.report_effort  # kontent sifati muhim (suhbat effort tezlik uchun past)
+        effort = opts.get("effort") or "medium"  # kontent sifati muhim, tezlik emas
 
         lessons = list(course.lessons.order_by("number"))
         all_titles = [(lesson.number, lesson.title) for lesson in lessons]

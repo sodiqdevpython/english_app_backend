@@ -154,6 +154,7 @@ class LiveApiTests(LiveBase):
         resp = self.token(cid_a)
         self.assertEqual((resp.status_code, resp.json()["code"]), (400, "live_wrong_mode"))
 
+        Turn.objects.create(conversation_id=cid, order=1, role="user", text="hi")  # bo'sh suhbat o'chiriladi
         with self.captureOnCommitCallbacks(execute=False):
             self.client.post(f"/api/v1/speaking/conversations/{cid}/finish/")
         resp = self.token(cid)

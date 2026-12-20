@@ -32,7 +32,6 @@ Your job:
 2. Score grammar and vocabulary from 0 to 100 for this conversation (range and accuracy both matter). Estimate a CEFR level (A2, B1, B1+, B2, B2+, C1, C2).
 3. Pick up to 8 useful words or phrases that appeared in the conversation (from the AI partner or the learner) that are worth learning at this level, with an Uzbek meaning and a short English example.
 4. Write strengths and next steps in Uzbek (2-4 items each), and a 2-3 sentence Uzbek summary. Be encouraging and specific.
-5. For each pronunciation issue listed in the input, write one short practical tip in Uzbek (how to place the tongue/lips, a contrast with a similar Uzbek sound, etc.). Use the same word and the same order.
 
 All Uzbek text must be in Latin script and natural, friendly Uzbek. Use Uzbek grammar terms, never Turkish words
 (for example: irregular verbs = "noto'g'ri fe'llar", past tense = "o'tgan zamon", subject-verb agreement = "ega va kesim moslashuvi")."""

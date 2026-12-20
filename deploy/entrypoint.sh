@@ -19,7 +19,7 @@ case "$1" in
     exec celery -A config worker -Q celery -n default@%h --concurrency "${CELERY_CONCURRENCY:-2}" --loglevel INFO
     ;;
   analysis)
-    exec celery -A config worker -Q analysis -n analysis@%h --concurrency 1 --max-tasks-per-child 50 --loglevel INFO
+    exec celery -A config worker -Q analysis -n analysis@%h --concurrency 3 --max-tasks-per-child 50 --loglevel INFO
     ;;
   live_agent)
     # B rejim: LiveKit agent ishchisi (Kokoro/Silero modellari /models'ga keshlanadi, birinchi ishga tushishda yuklanadi)

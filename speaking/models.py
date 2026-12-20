@@ -63,10 +63,18 @@ class AISettings(models.Model):
     chat_stt_cloud_first = models.BooleanField(
         "Suhbatda avval Groq STT", default=True,
         help_text="Yoqilsa, suhbat gaplari avval Groq'ga yuboriladi (~0.5 s), noutbuk zaxira bo'ladi. "
-                  "O'chiq bo'lsa avval noutbuk (~2-3 s, bepul), keyin Groq. Hisobot (verbatim) har doim noutbukdan.",
+                  "O'chiq bo'lsa avval noutbuk (~2-3 s, bepul), keyin Groq.",
+    )
+    report_stt_cloud_first = models.BooleanField(
+        "Hisobotda avval Groq STT", default=True,
+        help_text="Yoqilsa, hisobot uchun verbatim transkript avval Groq'dan olinadi (parallel, ~1 s). "
+                  "O'chiq bo'lsa avval noutbuk (bepul, lekin gaplar ko'p bo'lsa sekinroq).",
     )
     report_model = models.CharField("Hisobot modeli", max_length=64, default="claude-haiku-5-5")
-    report_effort = models.CharField("Hisobot effort", max_length=8, choices=EFFORT_CHOICES, default="medium")
+    report_effort = models.CharField(
+        "Hisobot effort", max_length=8, choices=EFFORT_CHOICES, default="low",
+        help_text="low — hisobot ~15 s; medium — ~30 s, sifati deyarli bir xil.",
+    )
     chat_system_prompt = models.TextField("Suhbat system prompt", default=prompts.DEFAULT_CHAT_SYSTEM_PROMPT)
     report_system_prompt = models.TextField("Hisobot system prompt", default=prompts.DEFAULT_REPORT_SYSTEM_PROMPT)
     max_reply_tokens = models.PositiveIntegerField(

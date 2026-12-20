@@ -1,10 +1,9 @@
 import logging
-import os
 from datetime import timedelta
 
 from celery import shared_task
-from celery.signals import worker_process_init
-from django.conf import settings
+from django.db.models import Max
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from speaking.models import AISettings, Conversation, ServiceStatus, Turn
@@ -12,20 +11,6 @@ from speaking.services import costs
 from speaking.services.alerts import send_alert
 
 logger = logging.getLogger(__name__)
-
-
-@worker_process_init.connect
-def _preload_pronunciation_model(**kwargs):
-    """analysis ishchisida wav2vec2 modelini oldindan yuklaymiz (birinchi hisobot sekin bo'lmasin)."""
-    if os.environ.get("PRELOAD_PRONUNCIATION_MODEL") != "1" or not settings.PRONUNCIATION_ENABLED:
-        return
-    try:
-        from speaking.services.analysis.pronunciation import PhonemeRecognizer
-
-        PhonemeRecognizer.get()
-        logger.info("Talaffuz modeli oldindan yuklandi")
-    except Exception:
-        logger.exception("Talaffuz modelini oldindan yuklab bo'lmadi")
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=60, acks_late=True)
@@ -47,6 +32,39 @@ def generate_report(self, conversation_id):
         return
     conversation = Conversation.objects.select_related("topic", "user").get(pk=conversation_id)
     notify_report_ready(conversation)
+
+
+STALE_CONVERSATION_MINUTES = 20
+
+
+@shared_task(ignore_result=True)
+def close_stale_conversations():
+    """Tashlab ketilgan suhbatlarni yakunlaydi: o'tgan suhbat davom ettirilmaydi, faqat hisoboti ko'riladi.
+
+    Ilova yopilib qolsa yoki internet uzilsa ham suhbat "davom etmoqda" holatida osilib qolmaydi:
+    o'quvchi gapirgan bo'lsa hisobot tayyorlanadi, umuman gapirmagan bo'lsa bo'sh suhbat o'chiriladi.
+    """
+    cutoff = timezone.now() - timedelta(minutes=STALE_CONVERSATION_MINUTES)
+    stale = (
+        Conversation.objects.filter(status=Conversation.Status.ACTIVE)
+        .annotate(last_activity=Coalesce(Max("turns__created_at"), "started_at"))
+        .filter(last_activity__lt=cutoff)
+    )
+    closed = removed = 0
+    for conv in stale:
+        if not conv.turns.filter(role=Turn.Role.USER).exists():
+            conv.delete()
+            removed += 1
+            continue
+        updated = Conversation.objects.filter(pk=conv.pk, status=Conversation.Status.ACTIVE).update(
+            status=Conversation.Status.REPORT_PENDING, ended_at=conv.last_activity
+        )
+        if updated:
+            generate_report.delay(conv.pk)
+            closed += 1
+    if closed or removed:
+        logger.info("Tashlab ketilgan suhbatlar: %s tasi yakunlandi, %s ta bo'sh suhbat o'chirildi", closed, removed)
+    return closed, removed
 
 
 @shared_task(ignore_result=True)

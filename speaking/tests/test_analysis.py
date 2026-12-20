@@ -1,6 +1,6 @@
 from django.test import SimpleTestCase
 
-from speaking.services.analysis import fluency, pronunciation
+from speaking.services.analysis import fluency
 from speaking.services.analysis.report import filter_errors
 from speaking.services.llm.claude import build_chat_messages, clean_spoken_text
 
@@ -31,41 +31,6 @@ class FluencyTests(SimpleTestCase):
         self.assertEqual(fluency.compute([words])["filler_count"], 0)
         words = [w("it", 0, 0.2), w("was", 0.2, 0.4), w("like", 0.4, 0.6), w("huge", 1.2, 1.5)]
         self.assertEqual(fluency.compute([words])["fillers"].get("like"), 1)
-
-
-class AlignmentTests(SimpleTestCase):
-    def test_substitution_deletion_insertion(self):
-        ops = pronunciation.align(["θ", "ɪ", "ŋ", "k"], ["t", "ɪ", "ŋ", "k", "ə"])
-        kinds = [o[0] for o in ops]
-        self.assertEqual(kinds.count("substitute"), 1)
-        self.assertEqual(kinds.count("insert"), 1)
-        self.assertEqual(kinds.count("match"), 3)
-        ops = pronunciation.align(["w", "ɜ", "l", "d"], ["w", "ɜ", "l"])
-        self.assertEqual([o[0] for o in ops][-1], "delete")
-
-    def test_normalization_ignores_accent_variants(self):
-        self.assertEqual(pronunciation.normalize_phones(["ɐ", "ɾ", "iː", "ɚ"]), ["ə", "t", "i", "ə", "ɹ"])
-        self.assertEqual(pronunciation.normalize_phones(["s", "ɔ"]), pronunciation.normalize_phones(["s", "ɑː"]))
-        self.assertEqual(pronunciation.normalize_phones(["j", "ɪ", "ɹ", "ɹ"], collapse_repeats=True), ["j", "ɪ", "ɹ"])
-
-    def test_summarize_flags_real_errors_and_skips_function_words(self):
-        results = [
-            {"word": "think", "expected_ipa": "θɪŋk", "heard_ipa": "tɪŋk", "expected_len": 4, "errors": 2,
-             "issues": [{"op": "substitute", "expected": "θ", "heard": "t"}], "probability": 0.9},
-            {"word": "the", "expected_ipa": "ðə", "heard_ipa": "zə", "expected_len": 2, "errors": 2,
-             "issues": [], "probability": 0.9},
-            {"word": "beautiful", "expected_ipa": "bjuːɾɪfəl", "heard_ipa": "bjuːɾɪfəl", "expected_len": 8,
-             "errors": 0, "issues": [], "probability": 0.95},
-        ]
-        score, items = pronunciation.summarize([(1, results)])
-        self.assertEqual([i["word"] for i in items], ["think"])
-        self.assertTrue(0 <= score <= 100)
-
-    def test_confidence_only_summary(self):
-        score, items = pronunciation.confidence_only_summary([(1, [w("comfortable", 0, 1, 0.3), w("tea", 1, 2, 0.9)])])
-        self.assertEqual(items[0]["word"], "comfortable")
-        self.assertTrue(items[0]["low_confidence"])
-        self.assertEqual(score, 60)
 
 
 class ReportHelpersTests(SimpleTestCase):

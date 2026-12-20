@@ -204,6 +204,10 @@ class ConversationFinishView(APIView):
                 Conversation.objects.select_for_update(), pk=pk, user=request.user
             )
             if conversation.status == Conversation.Status.ACTIVE:
+                if not conversation.turns.filter(role=Turn.Role.USER).exists():
+                    # o'quvchi hech narsa demagan: baholanadigan narsa yo'q, tarixda bo'sh yozuv qolmasin
+                    conversation.delete()
+                    return Response({"id": pk, "status": "discarded"})
                 conversation.status = Conversation.Status.REPORT_PENDING
                 conversation.ended_at = timezone.now()
                 conversation.save(update_fields=["status", "ended_at"])

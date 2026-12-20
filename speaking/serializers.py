@@ -37,7 +37,6 @@ def _scores(conversation):
     return {
         "grammar": report.grammar_score,
         "vocabulary": report.vocabulary_score,
-        "pronunciation": report.pronunciation_score,
         "fluency": report.fluency_score,
     }
 

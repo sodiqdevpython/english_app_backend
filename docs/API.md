@@ -57,7 +57,10 @@ Xato javoblari doim bir xil ko'rinishda:
  "usage": {"used_seconds_today": 340, "daily_limit_seconds": 1800}}
 ```
 
-`POST /speaking/conversations/{id}/finish/` → 202 `{"id": 12, "status": "report_pending"}`
+`POST /speaking/conversations/{id}/finish/` → 202 `{"id": 12, "status": "report_pending"}`.
+O'quvchi hech narsa demagan bo'lsa suhbat o'chiriladi: 200 `{"id": 12, "status": "discarded"}` (hisobot yo'q).
+Tugagan suhbat davom ettirilmaydi, faqat hisoboti ko'riladi. 20 daqiqadan beri harakatsiz `active` suhbatlarni
+server o'zi yakunlaydi (beat: `close_stale_conversations`, har 5 daqiqada).
 
 `GET /speaking/conversations/` → suhbatlar ro'yxati (eng yangisi birinchi):
 `[{"id","topic","mode","status","started_at","ended_at","total_audio_seconds","scores": {"grammar":..}|null}]`
@@ -74,27 +77,25 @@ Xato javoblari doim bir xil ko'rinishda:
 ```json
 {"status": "ready",
  "report": {
-   "scores": {"grammar": 72, "vocabulary": 68, "pronunciation": 61, "fluency": 70},
+   "scores": {"grammar": 72, "vocabulary": 68, "fluency": 70},
    "estimated_level": "B1+",
    "fluency": {"words_per_minute": 96.4, "long_pauses": 5, "filler_count": 7,
                "fillers": {"um": 4, "uh": 2, "like": 1}, "mean_length_of_run": 5.3,
                "speaking_seconds": 182.0, "total_words": 290},
    "errors": [{"type": "grammar", "turn_order": 1, "original": "I goed to Samarkand",
                "corrected": "I went to Samarkand", "explanation_uz": "\"go\" noto'g'ri fe'l..."}],
-   "pronunciation": [{"word": "think", "turn_order": 3, "expected_ipa": "θɪŋk", "heard_ipa": "tɪŋk",
-                      "issues": [{"op": "substitute", "expected": "θ", "heard": "t"}],
-                      "low_confidence": false, "tip_uz": "\"th\" tovushini aytishda..."}],
    "new_vocabulary": [{"word": "breathtaking", "meaning_uz": "hayratlanarli", "example": "The view was breathtaking."}],
    "strengths_uz": ["..."],
    "next_steps_uz": ["..."],
    "summary_uz": "...",
-   "disclaimer_uz": "Talaffuz bahosi taxminiy..."
+   "disclaimer_uz": "Baholar taxminiy..."
  },
  "model": "claude-haiku-5-5", "created_at": "..."}
 ```
 
 `errors[].type` qiymatlari: `grammar`, `vocabulary`, `word_choice`.
-`pronunciation[].issues[].op`: `substitute`, `delete` (tovush tushib qolgan), `insert` (ortiqcha tovush).
+Talaffuz baholanmaydi (matnga aylantirilgan nutqdan ishonchli emas): `scores` da faqat grammatika, so'z boyligi va ravonlik.
+Hisobot odatda 15–30 s da tayyor bo'ladi (verbatim STT parallel, Claude `low` effort).
 
 ## Qurilma (bildirishnoma)
 

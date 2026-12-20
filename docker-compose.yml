@@ -40,11 +40,7 @@ services:
   analysis:
     <<: *app
     command: ["sh", "/app/deploy/entrypoint.sh", "analysis"]
-    environment:
-      PRONUNCIATION_THREADS: "2"
-      PRELOAD_PRONUNCIATION_MODEL: "1"
-      OMP_NUM_THREADS: "2"
-    mem_limit: 3g
+    mem_limit: 1g  # talaffuz modeli olib tashlandi: ishchi faqat STT/Claude'ni kutadi
     cpus: 2
     cpu_shares: 256  # hisobot fonda: suhbat API (STT/Claude javobi) dan keyin
 

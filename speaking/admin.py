@@ -37,6 +37,7 @@ class AISettingsAdmin(admin.ModelAdmin):
                                     "laptop_chat_timeout", "laptop_verbatim_timeout", "laptop_offline_seconds"]}),
         ("Groq STT (zaxira)", {"fields": ["groq_chat_model", "groq_verbatim_model", "verbatim_prompt"]}),
         ("AI modellari", {"fields": ["chat_model", "chat_effort", "chat_stt_cloud_first", "report_model", "report_effort",
+                                     "report_stt_cloud_first",
                                      "max_reply_tokens", "history_turns"]}),
         ("Promptlar", {"fields": ["chat_system_prompt", "report_system_prompt"]}),
         ("Limitlar", {"fields": ["max_utterance_seconds", "daily_limit_minutes", "audio_retention_days",
@@ -134,8 +135,8 @@ class ConversationAdmin(admin.ModelAdmin):
         if not report:
             return "—"
         url = reverse("admin:speaking_report_change", args=[report.pk])
-        return format_html('<a href="{}">G{} S{} T{} R{}</a>', url, report.grammar_score, report.vocabulary_score,
-                           report.pronunciation_score, report.fluency_score)
+        return format_html('<a href="{}">G{} S{} R{}</a>', url, report.grammar_score, report.vocabulary_score,
+                           report.fluency_score)
 
     @admin.display(description="Kechikishlar")
     def latency_summary(self, obj):
@@ -148,7 +149,7 @@ class ConversationAdmin(admin.ModelAdmin):
 
 @admin.register(Report)
 class ReportAdmin(admin.ModelAdmin):
-    list_display = ["conversation", "user", "grammar_score", "vocabulary_score", "pronunciation_score",
+    list_display = ["conversation", "user", "grammar_score", "vocabulary_score",
                     "fluency_score", "estimated_level", "model", "created_at"]
     list_filter = ["estimated_level", "model"]
     search_fields = ["conversation__user__username"]
