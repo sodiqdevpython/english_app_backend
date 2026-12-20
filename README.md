@@ -1,6 +1,8 @@
 # Speaking AI — backend
 
-Ingliz tilini o'rganuvchilar uchun AI bilan ovozli suhbat moduli backendi. To'liq texnik topshiriq: [docs/SPEC.md](docs/SPEC.md), mobil ilova uchun API: [docs/API.md](docs/API.md).
+Ingliz tilini o'rganuvchilar uchun ilova (Lingvo) backendi: AI bilan ovozli suhbat, kurslar, lug'at, shadowing. Asl texnik topshiriq: [docs/SPEC.md](docs/SPEC.md), mobil ilova uchun API: [docs/API.md](docs/API.md).
+
+> **Joriy holat (2026-12-20), topshiriqdan farqlar:** talaffuz baholanmaydi (wav2vec2 olib tashlangan); B rejim — LiveKit qo'ng'irog'i emas, A rejim bilan bir xil HTTP endpointdagi "qo'llarsiz" chat (telefonda VAD + telefon TTS); LiveKit/Kokoro `live` profili ortida o'chiq; suhbat va hisobot Claude `low` effort + avval Groq STT (javob ~2 s, hisobot ~15 s); tugagan/tashlab ketilgan suhbat davom ettirilmaydi (`close_stale_conversations`). Kutilayotgan: Telegram token va FCM fayllari.
 
 ## Tarkib
 
@@ -11,21 +13,21 @@ Ingliz tilini o'rganuvchilar uchun AI bilan ovozli suhbat moduli backendi. To'li
 | Baza | PostgreSQL 17 (+ har kecha zaxira nusxa) | VPS |
 | STT (birinchi tanlov) | faster-whisper large-v3-turbo, GPU | noutbuk, `stt_worker/` + jprq tunneli |
 | STT (zaxira) | Groq Whisper (`whisper-large-v3-turbo` / `whisper-large-v3`) | bulut |
-| AI suhbatdosh va hisobot | Claude Haiku 5.5 (`claude-haiku-5-5`, effort `medium`, prompt caching) | bulut |
-| Talaffuz | wav2vec2 fonema modeli + espeak-ng | VPS, `analysis` konteyneri (CPU) |
-| B rejim (jonli qo'ng'iroq) | LiveKit server + LiveKit Agents (Silero VAD, Kokoro TTS) | VPS, `livekit` va `live_agent` konteynerlari (CPU) |
+| AI suhbatdosh va hisobot | Claude Haiku 5.5 (`claude-haiku-5-5`, effort `low`, prompt caching) | bulut |
+| B rejim (qo'llarsiz chat) | A rejim bilan bir xil `turns/` endpoint; VAD va TTS telefonda | — |
+| (o'chiq) eski B rejim | LiveKit server + LiveKit Agents (Silero VAD, Kokoro TTS), compose profili `live` | VPS, `livekit`, `live_agent` |
 
 ```
 speaking/
   models.py              Topic, Conversation, Turn, Report, AISettings, CostLog, DailyCost, ServiceStatus, Device
   views.py               API (docs/API.md)
   admin.py               Django admin: mavzular, sozlamalar, suhbatlar (audio pleer), hisobotlar, xarajatlar
-  tasks.py               Celery: hisobot, noutbuk tekshiruvi (15 s), audio tozalash, xarajatlar, ogohlantirishlar
-  services/stt/          laptop.py, groq.py, router.py (noutbuk -> Groq zaxira, 30 s "o'chiq" belgisi)
+  tasks.py               Celery: hisobot, noutbuk tekshiruvi (15 s), tashlab ketilgan suhbatlarni yopish (5 daq), audio tozalash, xarajatlar, ogohlantirishlar
+  services/stt/          laptop.py, groq.py, router.py (standart: avval Groq, noutbuk zaxira — admin'da almashtiriladi)
   services/llm/claude.py suhbat javobi va hisobot tahlili (structured output)
-  services/analysis/     fluency.py, report.py
-  services/live.py       B rejim: premium tekshiruvi, limit, LiveKit token (agent dispatch bilan)
-  live/                  B rejim agenti: agent.py (worker), call.py (qo'ng'iroq), stt.py, llm.py, tts.py (Kokoro),
+  services/analysis/     fluency.py, report.py (verbatim STT parallel -> ravonlik -> Claude)
+  services/live.py       (eski) LiveKit token, premium tekshiruvi
+  live/                  (eski, o'chiq) LiveKit agenti: agent.py (worker), call.py (qo'ng'iroq), stt.py, llm.py, tts.py (Kokoro),
                          persistence.py (Turn'larni saqlash), protocol.py (ilova bilan data xabarlar)
 learning/                profil, kunlik faollik/streak, /home, kurslar, darslar (YouTube), topshiriqlar, natijalar (docs/API_learning.md)
 vocab/                   lug'at: qidiruv, AI bilan so'z yaratish (Claude + SVG rasm), FSRS (2 trek), takrorlash sessiyalari, hikoya (docs/API_vocab.md)
@@ -37,6 +39,9 @@ Seed buyruqlari (`web` ishga tushganda avtomatik, idempotent, tarmoqsiz): `seed_
 Kontent yaratish (lokal, Claude bilan): `generate_lesson_content --course <slug>`, `import_segments <video_id>`; natijani `export_lesson_content` / `export_shadowing_seed` bilan seed fayliga yozing.
 
 ## STT qanday tanlanadi
+
+Standart (`chat_stt_cloud_first` va `report_stt_cloud_first` yoqilgan): avval Groq (~0.5 s), u ishlamasa noutbuk.
+Ikkala belgi o'chirilsa — quyidagi "noutbuk birinchi" tartib:
 
 1. `beat` har 15 soniyada noutbukning `/health` manzilini tekshiradi.
 2. Noutbuk ishlayotgan bo'lsa audio unga yuboriladi (ulanish 2 s, suhbat rejimi 8 s, verbatim 60 s chegarasi).
@@ -74,10 +79,10 @@ docker compose exec web python manage.py createsuperuser
 
 * API: `https://oydinov.uz/api/v1/`, admin: `https://oydinov.uz/admin/` (zaxira: `http://<server>:8100/...`)
 * HTTPS: akm loyihasining Caddy'si (80/443) `/opt/akm/deploy/Caddyfile` oxiridagi alohida `oydinov.uz` bloki orqali `172.18.0.1:8100` ga proksi qiladi (zaxira nusxa `/root/Caddyfile.akm.bak-*`). O'zgartirgandan keyin: `docker exec akm-caddy-1 caddy reload --config /etc/caddy/Caddyfile`.
-* Yangilash: `git pull && docker compose up -d --build`
+* Yangilash: `git pull && nohup sh -c "docker compose build web && docker compose up -d web worker analysis beat" > /tmp/english_deploy.log 2>&1 &`
+  ("exporting layers" 10–15 daqiqa davom etadi — image'da torch bor; `nohup` SSH uzilsa ham to'xtatmaydi)
 * Loglar: `docker compose logs -f web analysis`
 * Zaxira nusxalar: `backups` volume (`docker compose exec backup ls /backups`)
-* Birinchi hisobotda wav2vec2 modeli (~1.2 GB) yuklab olinadi va `models` volume'da saqlanadi.
 
 ## Lokal ishlab chiqish
 
@@ -92,9 +97,11 @@ python manage.py test speaking
 
 * **Telegram ogohlantirishlari** (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`): noutbuk 1 soatdan ko'p o'chiq bo'lsa, Groq ketma-ket 5 marta xato qaytarsa, kunlik xarajat chegaradan oshsa yoki hisobotlar tiqilib qolsa xabar yuboriladi.
 * **Bildirishnomalar** (`FCM_CREDENTIALS_FILE`): Firebase service account JSON fayli. Hisobot tayyor bo'lganda yuboriladi.
-* **B rejim** (`LIVEKIT_*`): sozlanmaguncha B suhbat yaratish va `live-token` `live_unavailable` qaytaradi.
+* **Eski LiveKit B rejimi** (`LIVEKIT_*`): ishlatilmaydi; sozlanmasa `live-token` `live_unavailable` qaytaradi. B (qo'llarsiz) suhbat yaratish bunga bog'liq emas.
 
-## B rejim — jonli qo'ng'iroq (ishlatish)
+## Eski B rejim — LiveKit jonli qo'ng'iroq (o'chirilgan, faqat tarix uchun)
+
+> Production'da o'chiq: Kokoro CPU'da juda sekin edi (javob 9–13 s). Yoqish kerak bo'lsa: `docker compose --profile live up -d`.
 
 Quvur: ilova mikrofoni → LiveKit → `live_agent` (Silero VAD: navbat va AI'ni bo'lish → STT: noutbuk/Groq →
 Claude, A rejimdagi prompt → Kokoro TTS, CPU) → ilova. Har bir gap `Turn` bo'lib saqlanadi (o'quvchi audiosi
