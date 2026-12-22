@@ -79,7 +79,9 @@ def load_call(conversation_id: int) -> CallInfo:
         return info
 
     turns = list(conversation.turns.order_by("order").values_list("order", "role", "text"))
-    info.opening_line = conversation.topic.opening_line
+    # mavzusiz (erkin) suhbatda birinchi gap navbatlar ichida turadi
+    info.opening_line = conversation.topic.opening_line if conversation.topic else (
+        next((text for _, role, text in turns if role == Turn.Role.AI), ""))
     info.next_order = (turns[-1][0] + 1) if turns else 1
     info.has_user_turns = any(role == Turn.Role.USER for _, role, _ in turns)
     ai_turns = [(order, text) for order, role, text in turns if role == Turn.Role.AI]

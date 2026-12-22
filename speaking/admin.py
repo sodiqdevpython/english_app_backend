@@ -6,7 +6,19 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 
-from .models import AISettings, Conversation, CostLog, DailyCost, Device, Report, ServiceStatus, Topic, Turn
+from .models import (
+    AISettings,
+    Conversation,
+    CostLog,
+    DailyCost,
+    Device,
+    IeltsQuestion,
+    IeltsTopic,
+    Report,
+    ServiceStatus,
+    Topic,
+    Turn,
+)
 
 
 @admin.register(Topic)
@@ -27,6 +39,37 @@ class TopicAdmin(admin.ModelAdmin):
         if obj.cover_image:
             return format_html('<img src="{}" style="height:40px;border-radius:6px">', obj.cover_image.url)
         return "—"
+
+
+class IeltsQuestionInline(admin.TabularInline):
+    model = IeltsQuestion
+    extra = 1
+    fields = ["part", "text", "order", "is_active"]
+    ordering = ["part", "order", "id"]
+
+
+@admin.register(IeltsTopic)
+class IeltsTopicAdmin(admin.ModelAdmin):
+    """IELTS savollar bazasi. Imtihon shu yerdagi faol mavzu va savollardan tasodifiy tuziladi."""
+
+    list_display = ["title", "part", "is_opening", "cue_card", "question_count", "is_active"]
+    list_editable = ["is_active"]
+    list_filter = ["part", "is_opening", "is_active"]
+    search_fields = ["title", "cue_card", "questions__text"]
+    inlines = [IeltsQuestionInline]
+    fieldsets = [
+        (None, {"fields": ["part", "title", "is_active"]}),
+        ("Part 1", {"fields": ["is_opening"]}),
+        ("Part 2 kartochkasi (Part 3 savollari ham shu yerga qo'shiladi)",
+         {"fields": ["cue_card", "cue_points", "theme"]}),
+    ]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(n_questions=Count("questions"))
+
+    @admin.display(description="Savollar", ordering="n_questions")
+    def question_count(self, obj):
+        return obj.n_questions
 
 
 @admin.register(AISettings)
@@ -76,7 +119,7 @@ class TurnInline(admin.TabularInline):
     model = Turn
     extra = 0
     can_delete = False
-    fields = ["order", "role", "text", "audio_player", "verbatim_text", "stt_provider", "verbatim_provider",
+    fields = ["order", "role", "part", "text", "audio_player", "verbatim_text", "stt_provider", "verbatim_provider",
               "audio_seconds", "stt_ms", "ai_ms"]
     readonly_fields = fields
     ordering = ["order"]
@@ -107,12 +150,12 @@ def regenerate_reports(modeladmin, request, queryset):
 
 @admin.register(Conversation)
 class ConversationAdmin(admin.ModelAdmin):
-    list_display = ["id", "user", "topic", "mode", "status", "started_at", "total_audio_seconds", "turn_count",
+    list_display = ["id", "user", "kind", "topic", "status", "started_at", "total_audio_seconds", "turn_count",
                     "stt_summary", "report_link"]
-    list_filter = ["status", "mode", "topic", ("started_at", admin.DateFieldListFilter)]
+    list_filter = ["status", "kind", "mode", "topic", ("started_at", admin.DateFieldListFilter)]
     search_fields = ["user__username", "topic__title_en"]
-    readonly_fields = ["user", "topic", "mode", "status", "started_at", "ended_at", "total_audio_seconds",
-                       "live_seconds", "focus_notes", "error_message", "latency_summary"]
+    readonly_fields = ["user", "kind", "topic", "mode", "status", "started_at", "ended_at", "total_audio_seconds",
+                       "live_seconds", "focus_notes", "error_message", "latency_summary", "step", "plan"]
     inlines = [TurnInline]
     actions = [regenerate_reports]
     date_hierarchy = "started_at"
@@ -135,8 +178,9 @@ class ConversationAdmin(admin.ModelAdmin):
         if not report:
             return "—"
         url = reverse("admin:speaking_report_change", args=[report.pk])
-        return format_html('<a href="{}">G{} S{} R{}</a>', url, report.grammar_score, report.vocabulary_score,
-                           report.fluency_score)
+        if report.overall_band is not None:
+            return format_html('<a href="{}">Band {}</a>', url, report.overall_band)
+        return format_html('<a href="{}">G{} S{}</a>', url, report.grammar_score, report.vocabulary_score)
 
     @admin.display(description="Kechikishlar")
     def latency_summary(self, obj):
@@ -149,12 +193,11 @@ class ConversationAdmin(admin.ModelAdmin):
 
 @admin.register(Report)
 class ReportAdmin(admin.ModelAdmin):
-    list_display = ["conversation", "user", "grammar_score", "vocabulary_score",
-                    "fluency_score", "estimated_level", "model", "created_at"]
+    list_display = ["conversation", "user", "overall_band", "estimated_level", "model", "created_at"]
     list_filter = ["estimated_level", "model"]
     search_fields = ["conversation__user__username"]
-    readonly_fields = ["conversation", "grammar_score", "vocabulary_score", "pronunciation_score", "fluency_score",
-                       "estimated_level", "model", "created_at", "updated_at", "pretty_report"]
+    readonly_fields = ["conversation", "overall_band", "grammar_score", "vocabulary_score", "pronunciation_score",
+                       "fluency_score", "estimated_level", "model", "created_at", "updated_at", "pretty_report"]
     exclude = ["content"]
     actions = [regenerate_reports]
 
@@ -170,18 +213,14 @@ class ReportAdmin(admin.ModelAdmin):
             ((e.get("turn_order"), e.get("type"), e.get("original"), e.get("corrected"), e.get("explanation_uz"))
              for e in c.get("errors", [])),
         )
-        pron_html = format_html_join(
-            "", "<li><b>{}</b>: /{}/ → /{}/ {}<br><small>{}</small></li>",
-            ((p.get("word"), p.get("expected_ipa"), p.get("heard_ipa"),
-              "(noaniq)" if p.get("low_confidence") else "", p.get("tip_uz", ""))
-             for p in c.get("pronunciation", [])),
+        bands_html = format_html_join(
+            "", "<li><b>{}</b>: {} <small>{}</small></li>",
+            [(c.get("key"), c.get("band"), c.get("comment_uz", "")) for c in c.get("criteria", [])]
+            + [(f"Part {p.get('part')}", p.get("band"), p.get("comment_uz", "")) for p in c.get("parts", [])],
         )
-        fl = c.get("fluency", {})
         return format_html(
-            "<p>{}</p><h4>Ravonlik</h4><p>{} so'z/daqiqa, {} ta uzun pauza, {} ta to'ldiruvchi, MLR {}</p>"
-            "<h4>Xatolar</h4><ul>{}</ul><h4>Talaffuz</h4><ul>{}</ul>",
-            c.get("summary_uz", ""), fl.get("words_per_minute"), fl.get("long_pauses"), fl.get("filler_count"),
-            fl.get("mean_length_of_run"), errors_html or "—", pron_html or "—",
+            "<p>{}</p><h4>Ballar (IELTS band)</h4><ul>{}</ul><h4>Xatolar</h4><ul>{}</ul>",
+            c.get("summary_uz", ""), bands_html or "—", errors_html or "—",
         )
 
 

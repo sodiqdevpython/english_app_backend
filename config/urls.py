@@ -4,8 +4,8 @@ from django.urls import include, path, re_path
 
 from speaking.views import protected_media
 
-admin.site.site_header = "Speaking AI boshqaruvi"
-admin.site.site_title = "Speaking AI"
+admin.site.site_header = "ShoxAcademy boshqaruvi"
+admin.site.site_title = "ShoxAcademy"
 admin.site.index_title = "Boshqaruv paneli"
 
 

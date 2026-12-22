@@ -1,10 +1,13 @@
-"""Suhbatdan keyingi hisobot: verbatim transkript -> ravonlik -> grammatika/so'z boyligi (Claude).
+"""Suhbatdan keyingi hisobot — IELTS formatida (band 1-9, yarim ballar bilan).
 
-Talaffuz baholanmaydi: matnga aylantirilgan nutqdan talaffuzni ishonchli baholab bo'lmaydi, CPU'dagi
-fonema modeli esa hisobotni 3+ daqiqaga cho'zardi.
+Baho faqat o'quvchi AYTGAN GAPLAR mazmuniga qarab qo'yiladi (Claude Haiku): fikrning ochilishi va bog'lanishi,
+so'z boyligi, grammatika. Tezlik, pauza va to'ldiruvchi so'zlar hisoblanmaydi. Talaffuz ham baholanmaydi: matnga
+aylantirilgan nutqdan uni bilib bo'lmaydi.
+
+IELTS imtihonida har bir topshirilgan qism (Part 1/2/3) alohida baholanadi, umumiy ball shulardan chiqadi.
 """
-import json
 import logging
+import math
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
@@ -12,24 +15,43 @@ from django.db import connections, transaction
 from django.utils import timezone
 
 from speaking.models import AISettings, Conversation, Report, Turn
+from speaking.services import ielts
 from speaking.services.llm.claude import get_llm
 from speaking.services.stt import router as stt_router
-
-from . import fluency
 
 logger = logging.getLogger(__name__)
 
 DISCLAIMER_UZ = (
-    "Baholar taxminiy: ular nutqni matnga aylantirish natijasiga asoslanadi va ba'zi so'zlar noto'g'ri "
-    "eshitilgan bo'lishi mumkin. Ularni aniq baho emas, maslahat sifatida qabul qiling."
+    "Ball taxminiy: u faqat aytgan gaplaringiz matniga qarab qo'yiladi. Talaffuz baholanmaydi, chunki uni matndan "
+    "bilib bo'lmaydi. Ba'zi so'zlar noto'g'ri eshitilgan bo'lishi ham mumkin — bunday so'zlar xato deb hisoblanmaydi."
 )
+
+CRITERIA = ["coherence", "lexical", "grammar"]
+MIN_BAND, MAX_BAND = 1.0, 9.0
+BAND_HINT = "IELTS band from 1 to 9, in steps of 0.5"
 
 REPORT_SCHEMA = {
     "type": "object",
     "properties": {
-        "grammar_score": {"type": "integer", "description": "0-100"},
-        "vocabulary_score": {"type": "integer", "description": "0-100"},
-        "estimated_level": {"type": "string", "description": "CEFR, e.g. B1, B1+, B2"},
+        "sections": {
+            "type": "array",
+            "description": "One item for each section named in the request, in the same order.",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "part": {"type": "integer", "description": "1, 2 or 3 for an IELTS part; 0 for a free conversation"},
+                    "coherence": {"type": "number", "description": BAND_HINT},
+                    "lexical": {"type": "number", "description": BAND_HINT},
+                    "grammar": {"type": "number", "description": BAND_HINT},
+                    "comment_uz": {"type": "string", "description": "1-2 sentences in Uzbek about this section"},
+                },
+                "required": ["part", "coherence", "lexical", "grammar", "comment_uz"],
+                "additionalProperties": False,
+            },
+        },
+        "coherence_uz": {"type": "string", "description": "Uzbek comment on coherence across the whole session"},
+        "lexical_uz": {"type": "string", "description": "Uzbek comment on vocabulary across the whole session"},
+        "grammar_uz": {"type": "string", "description": "Uzbek comment on grammar across the whole session"},
         "errors": {
             "type": "array",
             "items": {
@@ -63,18 +85,45 @@ REPORT_SCHEMA = {
         "summary_uz": {"type": "string"},
     },
     "required": [
-        "grammar_score", "vocabulary_score", "estimated_level", "errors", "new_vocabulary",
+        "sections", "coherence_uz", "lexical_uz", "grammar_uz", "errors", "new_vocabulary",
         "strengths_uz", "next_steps_uz", "summary_uz",
     ],
     "additionalProperties": False,
 }
 
+PART_NAMES = {
+    1: "Part 1 (introduction and interview)",
+    2: "Part 2 (long turn on a cue card)",
+    3: "Part 3 (discussion)",
+}
 
-def _clamp(value, lo=0, hi=100):
+
+def half_band(value) -> float:
+    """IELTS yaxlitlashi: eng yaqin yarim ballga, .25 va .75 yuqoriga (6.25 -> 6.5, 6.75 -> 7.0)."""
     try:
-        return int(max(lo, min(hi, int(value))))
+        number = float(value)
     except (TypeError, ValueError):
-        return 0
+        return MIN_BAND
+    if math.isnan(number):
+        return MIN_BAND
+    return max(MIN_BAND, min(MAX_BAND, math.floor(number * 2 + 0.5) / 2))
+
+
+def mean_band(values) -> float:
+    values = list(values)
+    return half_band(sum(values) / len(values)) if values else MIN_BAND
+
+
+def band_to_cefr(band: float) -> str:
+    """Taxminiy CEFR darajasi (IELTS'ning rasmiy moslik jadvali bo'yicha)."""
+    for floor, level in ((8.5, "C2"), (7.0, "C1"), (5.5, "B2"), (4.0, "B1"), (3.0, "A2")):
+        if band >= floor:
+            return level
+    return "A1"
+
+
+def band_to_percent(band: float) -> int:
+    return int(round(band / MAX_BAND * 100))
 
 
 VERBATIM_WORKERS = 4
@@ -93,9 +142,9 @@ def _transcribe_verbatim(conversation, turn, prefer_cloud, in_thread=False):
 
 
 def ensure_verbatim(conversation, turns):
-    """Har bir o'quvchi gapini verbatim rejimda qayta o'tkazadi (suhbat paytidagi tez transkript baholashga yaramaydi).
+    """Eski ilovalar (ovoz serverga keladi) uchun: har bir gapni verbatim rejimda qayta matnga aylantiradi.
 
-    Gaplar parallel yuboriladi: 10 ta gap ~1 s (ketma-ket ~6 s edi). Natijalar asosiy oqimda saqlanadi.
+    Yangi ilovada nutq telefonning o'zida matnga aylanadi (verbatim_text darhol to'ldiriladi), bu yerda ish qolmaydi.
     """
     todo = [t for t in turns if t.role == Turn.Role.USER and not t.verbatim_text and t.audio]
     cloud = AISettings.load().report_stt_cloud_first
@@ -113,24 +162,52 @@ def ensure_verbatim(conversation, turns):
         turn.save(update_fields=["verbatim_text", "verbatim_words", "verbatim_provider"])
 
 
-def build_transcript(turns):
-    lines = []
+def build_transcript(turns, by_part=False, cue=None):
+    """Transkript. IELTS'da qismlar sarlavha bilan ajratiladi, Part 2 sarlavhasida kartochka matni turadi."""
+    lines, current = [], None
     for turn in turns:
+        if by_part and turn.part and turn.part != current:
+            current = turn.part
+            lines.append(f"\n=== {PART_NAMES.get(current, f'Part {current}')} ===")
+            if current == 2 and cue:
+                points = "; ".join(cue.get("points") or [])
+                lines.append(f"Cue card: {cue.get('prompt', '')} You should say: {points}.")
         if turn.role == Turn.Role.AI:
-            lines.append(f"[{turn.order}] AI: {turn.text}")
+            lines.append(f"[{turn.order}] {'EXAMINER' if by_part else 'AI'}: {turn.text}")
         else:
             lines.append(f"[{turn.order}] LEARNER: {turn.verbatim_text or turn.text}")
-    return "\n".join(lines)
+    return "\n".join(lines).strip()
 
 
-def build_prompt(conversation, turns, fluency_metrics):
+def sections_for(conversation, turns) -> list:
+    """Baholanadigan bo'limlar: IELTS'da o'quvchi gapirgan qismlar ([1, 2, 3]), boshqa suhbatda bitta ([0])."""
+    if conversation.kind == Conversation.Kind.IELTS:
+        return ielts.parts_spoken(turns) or [0]
+    return [0]
+
+
+def build_prompt(conversation, turns, sections):
+    if conversation.kind == Conversation.Kind.IELTS:
+        names = ", ".join(PART_NAMES.get(p, f"Part {p}") for p in sections)
+        intro = (
+            "Session type: mock IELTS Speaking test. The examiner's lines are a fixed script.\n"
+            f"Sections the learner completed: {names}.\n"
+            f"Return one item in `sections` for each of them, with part = {', '.join(str(p) for p in sections)}."
+        )
+        transcript = build_transcript(turns, by_part=True, cue=(conversation.plan or {}).get("cue"))
+    else:
+        topic = f" on the topic \"{conversation.topic.title_en}\"" if conversation.topic else ""
+        intro = (
+            f"Session type: free conversation with an AI partner{topic}.\n"
+            "Return exactly one item in `sections`, with part = 0, for the whole conversation."
+        )
+        transcript = build_transcript(turns)
     return (
-        f"Topic: {conversation.topic.title_en} (level {conversation.topic.level})\n\n"
-        "Transcript (learner lines are verbatim speech recognition; the number in brackets is turn_order):\n"
-        f"{build_transcript(turns)}\n\n"
-        "Fluency metrics (computed from timestamps, for context only):\n"
-        f"{json.dumps({k: v for k, v in fluency_metrics.items() if k != 'score'}, ensure_ascii=False)}\n\n"
-        "Return the analysis as JSON matching the schema. Use turn_order numbers from the transcript."
+        f"{intro}\n\n"
+        "Transcript (the number in brackets is turn_order; LEARNER lines are automatic speech recognition):\n"
+        f"{transcript}\n\n"
+        "Assess the learner and return the result as JSON matching the schema. Use turn_order numbers from the "
+        "transcript for the mistakes."
     )
 
 
@@ -168,40 +245,59 @@ def recurring_focus_notes(user, limit=5):
     return "; ".join(common)
 
 
+def score(analysis, sections) -> dict:
+    """Model bergan bo'lim ballaridan yakuniy ballar: qism bali, mezon bali va umumiy ball."""
+    given = [s for s in analysis.get("sections", []) if isinstance(s, dict)]
+    by_part = {s.get("part"): s for s in given}
+    parts = []
+    for index, part in enumerate(sections):
+        raw = by_part.get(part) or (given[index] if index < len(given) else None)
+        if raw is None:
+            continue
+        bands = {key: half_band(raw.get(key)) for key in CRITERIA}
+        parts.append({"part": part, "band": mean_band(bands.values()), **bands,
+                      "comment_uz": raw.get("comment_uz", "")})
+    criteria = [
+        {"key": key, "band": mean_band(p[key] for p in parts), "comment_uz": analysis.get(f"{key}_uz", "")}
+        for key in CRITERIA
+    ] if parts else []
+    overall = mean_band(c["band"] for c in criteria) if criteria else None
+    return {"overall_band": overall, "criteria": criteria, "parts": parts}
+
+
 def generate(conversation_id):
     conversation = Conversation.objects.select_related("topic", "user").get(pk=conversation_id)
     cfg = AISettings.load()
     turns = list(conversation.turns.order_by("order"))
-    user_turns = [t for t in turns if t.role == Turn.Role.USER]
 
     ensure_verbatim(conversation, turns)
     turns = list(conversation.turns.order_by("order"))
     user_turns = [t for t in turns if t.role == Turn.Role.USER]
-
-    fluency_metrics = fluency.compute([t.verbatim_words for t in user_turns])
+    sections = sections_for(conversation, turns)
 
     if not user_turns:
         analysis = {
-            "grammar_score": 0, "vocabulary_score": 0, "estimated_level": "", "errors": [], "new_vocabulary": [],
+            "sections": [], "errors": [], "new_vocabulary": [],
             "strengths_uz": [], "next_steps_uz": ["Keyingi safar ko'proq gapirib ko'ring."],
-            "summary_uz": "Bu suhbatda o'quvchi gapirmadi, shuning uchun tahlil qilinadigan ma'lumot yo'q.",
+            "summary_uz": "Bu suhbatda o'quvchi gapirmadi, shuning uchun baholanadigan narsa yo'q.",
         }
     else:
-        prompt = build_prompt(conversation, turns, fluency_metrics)
+        prompt = build_prompt(conversation, turns, sections)
         analysis = get_llm().analyze_transcript(conversation, prompt, REPORT_SCHEMA, cfg)
 
-    analysis["errors"] = filter_errors(analysis.get("errors", []))
-
-    scores = {
-        "grammar": _clamp(analysis.get("grammar_score")),
-        "vocabulary": _clamp(analysis.get("vocabulary_score")),
-        "fluency": _clamp(fluency_metrics.get("score")),
-    }
+    scored = score(analysis, sections)
+    overall = scored["overall_band"]
+    band_of = {c["key"]: c["band"] for c in scored["criteria"]}
+    is_ielts = conversation.kind == Conversation.Kind.IELTS
     content = {
-        "scores": scores,
-        "estimated_level": analysis.get("estimated_level", ""),
-        "fluency": {k: v for k, v in fluency_metrics.items() if k != "score"},
-        "errors": analysis.get("errors", []),
+        "format": "ielts",
+        "kind": conversation.kind,
+        "overall_band": overall,
+        "criteria": scored["criteria"],
+        # Qismlar bo'yicha baho faqat imtihonda ko'rsatiladi (erkin suhbat bitta bo'lim)
+        "parts": scored["parts"] if is_ielts else [],
+        "estimated_level": band_to_cefr(overall) if overall else "",
+        "errors": filter_errors(analysis.get("errors", [])),
         "new_vocabulary": analysis.get("new_vocabulary", []),
         "strengths_uz": analysis.get("strengths_uz", []),
         "next_steps_uz": analysis.get("next_steps_uz", []),
@@ -212,9 +308,11 @@ def generate(conversation_id):
         Report.objects.update_or_create(
             conversation=conversation,
             defaults=dict(
-                grammar_score=scores["grammar"],
-                vocabulary_score=scores["vocabulary"],
-                fluency_score=scores["fluency"],
+                overall_band=overall,
+                # 0-100 baholar eski ilovalar uchun band'dan hisoblab qo'yiladi
+                grammar_score=band_to_percent(band_of.get("grammar", 0)),
+                vocabulary_score=band_to_percent(band_of.get("lexical", 0)),
+                fluency_score=band_to_percent(band_of.get("coherence", 0)),
                 estimated_level=content["estimated_level"][:8],
                 content=content,
                 model=cfg.report_model,

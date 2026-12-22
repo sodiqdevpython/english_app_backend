@@ -37,7 +37,7 @@ def notify_report_ready(conversation):
         tokens=tokens,
         notification=messaging.Notification(
             title="Hisobot tayyor!",
-            body=f"\"{conversation.topic.title_uz}\" suhbati bo'yicha natijalaringizni ko'ring.",
+            body=f"\"{conversation.title_uz}\" bo'yicha natijalaringizni ko'ring.",
         ),
         data={"type": "report_ready", "conversation_id": str(conversation.pk)},
     )

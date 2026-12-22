@@ -17,6 +17,8 @@ Xato javoblari doim bir xil ko'rinishda:
 | `ai_unavailable` | 503 | AI vaqtincha ishlamayapti |
 | `not_authenticated` / `permission_denied` | 401 / 403 | ruxsat yo'q |
 | `conversation_closed` | 409 | suhbat allaqachon tugagan |
+| `ielts_not_expected` | 409 | IELTS: hozir javob kutilmayapti (qism orasida) yoki keyingi qismga o'tib bo'lmaydi |
+| `ielts_unavailable` | 503 | IELTS savollar bazasi bo'sh |
 | `live_unavailable` | 503 | B rejim sozlanmagan yoki admin'da o'chirilgan |
 | `live_not_allowed` | 403 | B rejim faqat premium foydalanuvchilar uchun |
 | `live_wrong_mode` | 400 | jonli token A rejimdagi suhbatga so'raldi |
@@ -40,34 +42,93 @@ Xato javoblari doim bir xil ko'rinishda:
 
 ## Suhbat
 
-`POST /speaking/conversations/` `{"topic_id": 1, "mode": "A"}` → 201
+Ikki xil suhbat bor (`kind`):
+
+- `free` — **erkin suhbat**: mavzu oldindan berilmaydi, o'quvchi xohlagan narsasi haqida gapiradi, javobni Claude yozadi;
+- `ielts` — **IELTS Speaking imtihoni**: Part 1 → Part 2 → Part 3. Savollar bazadan (admin: «IELTS mavzulari»)
+  tasodifiy tanlanadi, imtihonchi gaplari tayyor skript — har javobga AI chaqirilmaydi, keyingi savol darhol keladi.
+
+`POST /speaking/conversations/` `{"kind": "free"}` yoki `{"kind": "ielts"}` → 201
+(eski ilovalar `{"topic_id": 1}` yuboradi — mavzuli erkin suhbat, `topic` to'ladi)
 
 ```json
-{"id": 12, "topic": {...topic...}, "mode": "A", "status": "active",
- "started_at": "2026-12-07T10:00:00Z", "ended_at": null, "total_audio_seconds": 0,
- "turns": [{"id": 50, "order": 0, "role": "ai", "text": "Hi! Have you travelled anywhere interesting recently?", "created_at": "..."}],
- "has_report": false}
+{"id": 12, "kind": "ielts", "title": "IELTS Speaking", "topic": null, "mode": "A", "status": "active",
+ "started_at": "2026-12-22T10:00:00Z", "ended_at": null, "total_audio_seconds": 0,
+ "band": null, "parts": [], "scores": null,
+ "turns": [{"id": 50, "order": 0, "role": "ai", "part": 1,
+            "text": "Hello, and welcome to your speaking test. ... Let's talk about your hometown. Where is your hometown?",
+            "created_at": "..."}],
+ "has_report": false,
+ "ielts": {"part": 1, "stage": "answer", "next_part": null, "question": 1, "questions": 11,
+           "cue_card": null, "prep_seconds": 0, "speak_seconds": 0}}
 ```
 
-`POST /speaking/conversations/{id}/turns/` multipart: `audio` (m4a, 16 kHz, mono) →
+`ielts` — imtihon holati (erkin suhbatda `null`). U har bir javobda ham qaytadi:
+
+| `stage` | ma'nosi | ilova nima qiladi |
+|---|---|---|
+| `answer` | oddiy savolga javob kutilmoqda | tinglaydi, ~2 s jimlikdan keyin yuboradi |
+| `long` | Part 2 uzun javobi | `cue_card`ni ko'rsatadi, `prep_seconds` (60) tayyorgarlik, so'ng `speak_seconds` (120) gacha tinglaydi; jimlikda yubormaydi |
+| `part_done` | `part` tugadi, navbatda `next_part` | «Keyingi qism» yoki «Tugatib, baho olish» |
+| `finished` | imtihon tugadi, baholash boshlandi | natija ekraniga o'tadi |
+
+`question` / `questions` — shu qism ichidagi savol tartibi. Part 1: 11 ta savol (3 ta mavzu), Part 2: kartochka +
+1 ta qisqa savol, Part 3: 5 ta savol. Juda qisqa javobdan keyin imtihonchi bir marta «yana ayting» deydi.
+Oxirgi 6 ta imtihonda tushgan mavzular qayta tushmaydi.
+
+`POST /speaking/conversations/{id}/turns/` — bitta gap, ikki xil ko'rinishda:
+
+1. **Matn (amaldagi ilova).** Nutq telefonning o'zida matnga aylanadi (TinyASR), serverga ovoz kelmaydi va STT
+   ishlamaydi. JSON:
+   ```json
+   {"text": "I goed to Samarkand last week.", "audio_seconds": 4.2,
+    "words": [{"text": "I", "start": 0.31, "end": 0.42}, {"text": "goed", "start": 0.45, "end": 0.9}]}
+   ```
+   - `text` — majburiy (bo'sh bo'lsa 400 `audio_too_short`), 4000 belgigacha;
+   - `audio_seconds` — gapirilgan vaqt (kunlik limit hisobi uchun; yo'q bo'lsa so'zlardan taxmin qilinadi, 0.5–300 s);
+   - `words` — ixtiyoriy, so'zlar vaqtlari bilan (gap boshidan soniyalarda); saqlab qo'yiladi.
+2. **Audio (eski ilovalar).** multipart: `audio` (m4a, 16 kHz, mono) — STT serverda (Groq, zaxira noutbuk).
+
+Javob ikkalasida bir xil:
 
 ```json
-{"user_turn": {"id": 51, "order": 1, "role": "user", "text": "I goed to Samarkand last week", "audio_seconds": 4.2, "stt_provider": "laptop", "created_at": "..."},
- "ai_turn": {"id": 52, "order": 2, "role": "ai", "text": "Oh, you went to Samarkand? ...", "created_at": "..."},
- "usage": {"used_seconds_today": 340, "daily_limit_seconds": 1800}}
+{"user_turn": {"id": 51, "order": 1, "role": "user", "part": 1, "text": "I goed to Samarkand last week", "audio_seconds": 4.2, "stt_provider": "device", "created_at": "..."},
+ "ai_turn": {"id": 52, "order": 2, "role": "ai", "part": 1, "text": "What is your hometown known for?", "created_at": "..."},
+ "usage": {"used_seconds_today": 340, "daily_limit_seconds": 1800},
+ "status": "active",
+ "ielts": {"part": 1, "stage": "answer", "next_part": null, "question": 2, "questions": 11,
+           "cue_card": null, "prep_seconds": 0, "speak_seconds": 0}}
+```
+
+`part` — IELTS qismi (1, 2, 3; erkin suhbatda 0). IELTS'da qism orasida (`part_done`) gap yuborilsa:
+409 `ielts_not_expected`. Imtihonning oxirgi savoliga javob berilganda `status` darhol `report_pending` bo'ladi —
+`finish` chaqirish shart emas.
+
+`POST /speaking/conversations/{id}/next-part/` (IELTS, `stage = part_done` bo'lganda) → 201
+
+```json
+{"ai_turn": {"id": 75, "order": 23, "role": "ai", "part": 2, "text": "Now I'm going to give you a topic, ...", "created_at": "..."},
+ "status": "active",
+ "ielts": {"part": 2, "stage": "long", "next_part": null, "question": 1, "questions": 2,
+           "cue_card": {"prompt": "Describe a book you have read recently.",
+                        "points": ["what kind of book it is", "what it is about", "why you decided to read it",
+                                   "and explain what you liked or disliked about it"]},
+           "prep_seconds": 60, "speak_seconds": 120}}
 ```
 
 `POST /speaking/conversations/{id}/finish/` → 202 `{"id": 12, "status": "report_pending"}`.
+Istalgan payt chaqirish mumkin: IELTS'da shu paytgacha topshirilgan qismlar baholanadi (masalan faqat Part 1).
 O'quvchi hech narsa demagan bo'lsa suhbat o'chiriladi: 200 `{"id": 12, "status": "discarded"}` (hisobot yo'q).
 Tugagan suhbat davom ettirilmaydi, faqat hisoboti ko'riladi. 20 daqiqadan beri harakatsiz `active` suhbatlarni
 server o'zi yakunlaydi (beat: `close_stale_conversations`, har 5 daqiqada).
 
-`GET /speaking/conversations/` → suhbatlar ro'yxati (eng yangisi birinchi):
-`[{"id","topic","mode","status","started_at","ended_at","total_audio_seconds","scores": {"grammar":..}|null}]`
+`GET /speaking/conversations/?days=30` → suhbatlar ro'yxati (eng yangisi birinchi; `days` berilmasa oxirgi 100 ta):
+`[{"id","kind","title","topic","mode","status","started_at","ended_at","total_audio_seconds","band": 6.0|null,"parts": [1,2,3],"scores"}]`
+(`band` — umumiy IELTS ball; `scores` — eski 0–100 baholar, eski ilovalar uchun.)
 
-`GET /speaking/conversations/{id}/` → suhbat to'liq (turns bilan).
+`GET /speaking/conversations/{id}/` → suhbat to'liq (turns va `ielts` holati bilan).
 
-## Hisobot
+## Hisobot (IELTS formatida)
 
 `GET /speaking/conversations/{id}/report/`
 
@@ -77,25 +138,41 @@ server o'zi yakunlaydi (beat: `close_stale_conversations`, har 5 daqiqada).
 ```json
 {"status": "ready",
  "report": {
-   "scores": {"grammar": 72, "vocabulary": 68, "fluency": 70},
-   "estimated_level": "B1+",
-   "fluency": {"words_per_minute": 96.4, "long_pauses": 5, "filler_count": 7,
-               "fillers": {"um": 4, "uh": 2, "like": 1}, "mean_length_of_run": 5.3,
-               "speaking_seconds": 182.0, "total_words": 290},
+   "format": "ielts",
+   "kind": "ielts",
+   "overall_band": 6.0,
+   "criteria": [
+     {"key": "coherence", "band": 6.0, "comment_uz": "Savollarga to'liq javob berdingiz..."},
+     {"key": "lexical", "band": 6.0, "comment_uz": "..."},
+     {"key": "grammar", "band": 5.5, "comment_uz": "..."}],
+   "parts": [
+     {"part": 1, "band": 6.0, "coherence": 6.0, "lexical": 6.0, "grammar": 6.0, "comment_uz": "..."},
+     {"part": 2, "band": 6.5, "coherence": 7.0, "lexical": 6.5, "grammar": 6.0, "comment_uz": "..."},
+     {"part": 3, "band": 5.5, "coherence": 5.5, "lexical": 5.5, "grammar": 5.0, "comment_uz": "..."}],
+   "estimated_level": "B2",
    "errors": [{"type": "grammar", "turn_order": 1, "original": "I goed to Samarkand",
                "corrected": "I went to Samarkand", "explanation_uz": "\"go\" noto'g'ri fe'l..."}],
    "new_vocabulary": [{"word": "breathtaking", "meaning_uz": "hayratlanarli", "example": "The view was breathtaking."}],
    "strengths_uz": ["..."],
    "next_steps_uz": ["..."],
    "summary_uz": "...",
-   "disclaimer_uz": "Baholar taxminiy..."
+   "disclaimer_uz": "Ball taxminiy..."
  },
  "model": "claude-haiku-5-5", "created_at": "..."}
 ```
 
-`errors[].type` qiymatlari: `grammar`, `vocabulary`, `word_choice`.
-Talaffuz baholanmaydi (matnga aylantirilgan nutqdan ishonchli emas): `scores` da faqat grammatika, so'z boyligi va ravonlik.
-Hisobot odatda 15–30 s da tayyor bo'ladi (verbatim STT parallel, Claude `low` effort).
+- Ballar — IELTS band (1–9, yarim ballar bilan). Bahoni Claude **faqat aytilgan gaplar mazmuniga** qarab qo'yadi:
+  `coherence` (fikrni ochish va bog'lash — IELTS «Fluency and Coherence»ning matnda ko'rinadigan qismi),
+  `lexical` (so'z boyligi), `grammar` (grammatika). Tezlik, pauza, to'ldiruvchi so'zlar hisoblanmaydi.
+- **Talaffuz baholanmaydi** (matndan bilib bo'lmaydi) — umumiy ball shu uch mezonning o'rtachasi.
+- `parts` — faqat IELTS'da: har bir topshirilgan qism alohida baholanadi (`band` — shu qismning o'rtachasi).
+  Mezon bali — qismlar bo'yicha o'rtacha, `overall_band` — mezonlar o'rtachasi; hammasi IELTS qoidasi bo'yicha
+  yarim ballga yaxlitlanadi (6.25 → 6.5, 6.75 → 7.0). Erkin suhbatda `parts` bo'sh.
+- Nutqni telefon matnga aylantiradi va ~10% so'z o'xshash so'z bilan almashib qolishi mumkin. Claude'ga bu
+  aytilgan (`prompts.ASR_NOTE_CHAT`, `ASR_NOTE_REPORT`): bunday so'zlar xato hisoblanmaydi va ballni tushirmaydi.
+- `errors[].type` qiymatlari: `grammar`, `vocabulary`, `word_choice`.
+- Eski hisobotlarda `format` yo'q: ularda `scores` (0–100) va `fluency` bor.
+- Hisobot odatda 15–30 s da tayyor bo'ladi (Claude `low` effort).
 
 ## Qurilma (bildirishnoma)
 
@@ -107,8 +184,9 @@ Hisobot tayyor bo'lganda FCM data: `{"type": "report_ready", "conversation_id": 
 B rejim A rejim bilan bir xil HTTP endpoint'lardan foydalanadi: `POST /speaking/conversations/` `{"mode": "B"}`,
 keyin har bir gap `POST /speaking/conversations/{id}/turns/`. Farqi ilovada: tugma bosib turilmaydi — ilova
 o'quvchi gapini o'zi aniqlaydi (jimlik ~1 s), yuboradi, AI javobini telefon ovozida o'qiydi va yana tinglaydi.
-Hammaga ochiq (premium shart emas). Suhbat gaplari standart bo'yicha avval Groq'da matnga aylanadi
-(`chat_stt_cloud_first`, ~0.5 s), Claude `chat_effort=low` (~0.7 s).
+Hammaga ochiq (premium shart emas). Amaldagi ilova gapni telefonning o'zida matnga aylantirib (`text`) yuboradi;
+audio yuborilsa, u standart bo'yicha avval Groq'da matnga aylanadi (`chat_stt_cloud_first`, ~0.5 s).
+Claude `chat_effort=low` (~0.7 s).
 
 ## (Eski, standart o'chiq) jonli qo'ng'iroq — LiveKit + Kokoro
 

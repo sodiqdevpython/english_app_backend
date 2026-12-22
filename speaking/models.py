@@ -130,7 +130,69 @@ class AISettings(models.Model):
         return obj
 
 
+class IeltsTopic(models.Model):
+    """IELTS Speaking savollar bazasi: Part 1 mavzusi yoki Part 2 kartochkasi (Part 3 savollari shunga bog'lanadi)."""
+
+    class Part(models.IntegerChoices):
+        ONE = 1, "Part 1 — mavzu"
+        TWO = 2, "Part 2 — kartochka"
+
+    part = models.PositiveSmallIntegerField("Qism", choices=Part.choices)
+    title = models.CharField(
+        "Nomi", max_length=120,
+        help_text="Part 1: \"Let's talk about ___\" gapiga mos (masalan: your hometown). Part 2: qisqa nom (A book).",
+    )
+    is_opening = models.BooleanField(
+        "Ochilish mavzusi", default=False,
+        help_text="Part 1 doim shulardan biri bilan boshlanadi (ish/o'qish, uy, tug'ilgan shahar).",
+    )
+    cue_card = models.CharField("Kartochka topshirig'i", max_length=300, blank=True,
+                                help_text="Part 2: Describe a book you have read recently.")
+    cue_points = models.JSONField("Kartochka bandlari", default=list, blank=True,
+                                  help_text='Part 2: "You should say" bandlari ro\'yxati (JSON).')
+    theme = models.CharField("Part 3 mavzusi", max_length=120, blank=True,
+                             help_text="Part 2: \"Let's consider ___\" gapiga mos (masalan: books and reading).")
+    is_active = models.BooleanField("Faol", default=True)
+
+    class Meta:
+        ordering = ["part", "id"]
+        unique_together = [("part", "title")]
+        verbose_name = "IELTS mavzusi"
+        verbose_name_plural = "IELTS mavzulari"
+
+    def __str__(self):
+        return f"Part {self.part}: {self.title}"
+
+
+class IeltsQuestion(models.Model):
+    """Bitta imtihon savoli. Part 1 savoli Part 1 mavzusiga, Part 2 (kartochkadan keyingi) va Part 3 savollari
+    kartochkaga bog'lanadi."""
+
+    class Part(models.IntegerChoices):
+        ONE = 1, "Part 1"
+        TWO = 2, "Part 2 — kartochkadan keyingi savol"
+        THREE = 3, "Part 3 — muhokama"
+
+    topic = models.ForeignKey(IeltsTopic, on_delete=models.CASCADE, related_name="questions")
+    part = models.PositiveSmallIntegerField("Qism", choices=Part.choices)
+    text = models.CharField("Savol", max_length=300)
+    order = models.PositiveSmallIntegerField("Tartib", default=0)
+    is_active = models.BooleanField("Faol", default=True)
+
+    class Meta:
+        ordering = ["topic", "part", "order", "id"]
+        verbose_name = "IELTS savoli"
+        verbose_name_plural = "IELTS savollari"
+
+    def __str__(self):
+        return self.text
+
+
 class Conversation(models.Model):
+    class Kind(models.TextChoices):
+        FREE = "free", "Erkin suhbat"
+        IELTS = "ielts", "IELTS Speaking"
+
     class Mode(models.TextChoices):
         A = "A", "A — ratsiya"
         B = "B", "B — jonli qo'ng'iroq"
@@ -142,7 +204,16 @@ class Conversation(models.Model):
         FAILED = "failed", "Xato"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="conversations")
-    topic = models.ForeignKey(Topic, on_delete=models.PROTECT, related_name="conversations")
+    kind = models.CharField("Tur", max_length=8, choices=Kind.choices, default=Kind.FREE)
+    topic = models.ForeignKey(
+        Topic, on_delete=models.PROTECT, related_name="conversations", null=True, blank=True,
+        help_text="Faqat eski (mavzuli) suhbatlarda. Erkin suhbat va IELTS'da bo'sh.",
+    )
+    plan = models.JSONField(
+        "IELTS rejasi", default=dict, blank=True,
+        help_text="Suhbat boshida bazadan tasodifiy tanlangan savollar ketma-ketligi.",
+    )
+    step = models.PositiveSmallIntegerField("IELTS qadami", default=0, help_text="Hozir javob kutilayotgan savol.")
     mode = models.CharField("Rejim", max_length=1, choices=Mode.choices, default=Mode.A)
     status = models.CharField("Holat", max_length=16, choices=Status.choices, default=Status.ACTIVE)
     started_at = models.DateTimeField("Boshlangan", default=timezone.now)
@@ -163,7 +234,19 @@ class Conversation(models.Model):
         indexes = [models.Index(fields=["user", "-started_at"])]
 
     def __str__(self):
-        return f"#{self.pk} {self.user} — {self.topic.title_en}"
+        return f"#{self.pk} {self.user} — {self.title_en}"
+
+    @property
+    def title_en(self):
+        if self.topic_id:
+            return self.topic.title_en
+        return "IELTS Speaking" if self.kind == self.Kind.IELTS else "Free talk"
+
+    @property
+    def title_uz(self):
+        if self.topic_id:
+            return self.topic.title_uz
+        return "IELTS Speaking" if self.kind == self.Kind.IELTS else "Erkin suhbat"
 
 
 def turn_audio_path(instance, filename):
@@ -180,6 +263,7 @@ class Turn(models.Model):
     conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name="turns")
     order = models.PositiveIntegerField("Tartib")
     role = models.CharField("Kim", max_length=4, choices=Role.choices)
+    part = models.PositiveSmallIntegerField("IELTS qismi", default=0, help_text="1, 2, 3; boshqa suhbatlarda 0.")
     audio = models.FileField("Audio", upload_to=turn_audio_path, blank=True, null=True)
     text = models.TextField("Matn (tez transkript yoki AI javobi)")
     verbatim_text = models.TextField("Verbatim transkript", blank=True)
@@ -208,6 +292,7 @@ class Report(models.Model):
     pronunciation_score = models.PositiveSmallIntegerField("Talaffuz", default=0)
     fluency_score = models.PositiveSmallIntegerField("Ravonlik", default=0)
     estimated_level = models.CharField("Taxminiy daraja", max_length=8, blank=True)
+    overall_band = models.FloatField("Umumiy ball (IELTS band)", null=True, blank=True)
     content = models.JSONField("Hisobot mazmuni", default=dict)
     model = models.CharField("Model", max_length=64, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

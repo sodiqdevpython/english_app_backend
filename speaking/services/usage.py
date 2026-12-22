@@ -1,7 +1,7 @@
-"""Kunlik limit hisobi: A rejimda o'quvchi gapirgan vaqt, B rejimda jonli qo'ng'iroq vaqti."""
+"""Kunlik limit hisobi: o'quvchi gapirgan vaqt; eski jonli qo'ng'iroqlarda (B rejim) qo'ng'iroq vaqti."""
 from datetime import datetime, time
 
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from django.utils import timezone
 
 
@@ -16,7 +16,9 @@ def used_seconds_today(user) -> float:
     start = today_start()
     spoken = (
         Turn.objects.filter(conversation__user=user, role=Turn.Role.USER, created_at__gte=start)
-        .exclude(conversation__mode=Conversation.Mode.B)
+        # B rejimdagi jonli qo'ng'iroq gaplari live_seconds orqali hisoblanadi; telefonda matnga aylangan
+        # gaplar (stt_provider="device") esa qaysi rejimda bo'lsa ham shu yerda sanaladi
+        .exclude(Q(conversation__mode=Conversation.Mode.B) & ~Q(stt_provider="device"))
         .aggregate(s=Sum("audio_seconds"))["s"]
         or 0.0
     )

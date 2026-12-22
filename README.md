@@ -1,6 +1,6 @@
 # Speaking AI — backend
 
-Ingliz tilini o'rganuvchilar uchun ilova (Lingvo) backendi: AI bilan ovozli suhbat, kurslar, lug'at, shadowing. Asl texnik topshiriq: [docs/SPEC.md](docs/SPEC.md), mobil ilova uchun API: [docs/API.md](docs/API.md).
+Ingliz tilini o'rganuvchilar uchun ilova (ShoxAcademy) backendi: AI bilan ovozli suhbat, kurslar, lug'at, shadowing. Asl texnik topshiriq: [docs/SPEC.md](docs/SPEC.md), mobil ilova uchun API: [docs/API.md](docs/API.md).
 
 > **Joriy holat (2026-12-20), topshiriqdan farqlar:** talaffuz baholanmaydi (wav2vec2 olib tashlangan); B rejim — LiveKit qo'ng'irog'i emas, A rejim bilan bir xil HTTP endpointdagi "qo'llarsiz" chat (telefonda VAD + telefon TTS); LiveKit/Kokoro `live` profili ortida o'chiq; suhbat va hisobot Claude `low` effort + avval Groq STT (javob ~2 s, hisobot ~15 s); tugagan/tashlab ketilgan suhbat davom ettirilmaydi (`close_stale_conversations`). Kutilayotgan: Telegram token va FCM fayllari.
 
@@ -36,6 +36,7 @@ stt_worker/              noutbukdagi Whisper servisi (FastAPI) + start.ps1 (jprq
 ```
 
 Seed buyruqlari (`web` ishga tushganda avtomatik, idempotent, tarmoqsiz): `seed_topics`, `seed_learning`, `seed_shadowing`, `seed_vocab`.
+IELTS Speaking savollar bazasi (36 ta Part 1 mavzusi, 32 ta kartochka + Part 3 savollari) `speaking` `0006` migratsiyasida bir marta yuklanadi va admin'da («IELTS mavzulari») tahrirlanadi; `seed_ielts` — yetishmayotganlarini qo'lda qayta yuklash.
 Kontent yaratish (lokal, Claude bilan): `generate_lesson_content --course <slug>`, `import_segments <video_id>`; natijani `export_lesson_content` / `export_shadowing_seed` bilan seed fayliga yozing.
 
 ## STT qanday tanlanadi

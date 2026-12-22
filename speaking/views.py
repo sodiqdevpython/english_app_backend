@@ -1,7 +1,10 @@
 import logging
 import mimetypes
 import os
+import random
 import tempfile
+from datetime import timedelta
+
 from django.conf import settings
 from django.core.files import File
 from django.db import transaction
@@ -11,12 +14,12 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils._os import safe_join
 from rest_framework import generics, status
-from rest_framework.parsers import FormParser, MultiPartParser
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
-from . import errors
+from . import errors, prompts
 from .models import AISettings, Conversation, Device, Report, Topic, Turn
 from .serializers import (
     ConversationCreateSerializer,
@@ -27,13 +30,19 @@ from .serializers import (
     TurnSerializer,
     UserTurnSerializer,
 )
-from .services import live
+from .services import ielts, live
 from .services.llm.claude import get_llm
 from .services.stt import router as stt_router
 from .services.usage import used_seconds_today
 
 logger = logging.getLogger(__name__)
 MIN_AUDIO_SECONDS = 0.5
+DEVICE_STT = "device"  # nutq telefonning o'zida matnga aylantirilgan (TinyASR)
+MAX_TURN_TEXT = 4000  # belgi (IELTS Part 2: ikki daqiqagacha uzluksiz nutq)
+MAX_HISTORY_DAYS = 365
+MAX_TURN_WORDS = 600
+MAX_DEVICE_SECONDS = 300.0
+NOT_HEARD = "Ovozingiz eshitilmadi. Mikrofonga yaqinroq gapirib, qayta urinib ko'ring."
 mimetypes.add_type("audio/mp4", ".m4a")
 
 
@@ -49,6 +58,35 @@ def audio_duration(path):
     return None
 
 
+def device_words(raw) -> list:
+    """Telefon yuborgan so'zlar ({"text", "start", "end"}) -> Turn.verbatim_words formati. Yaroqsizlari tashlanadi."""
+    words = []
+    if not isinstance(raw, list):
+        return words
+    for item in raw[:MAX_TURN_WORDS]:
+        if not isinstance(item, dict):
+            continue
+        try:
+            word = str(item.get("text") or item.get("word") or "").strip()
+            start, end = float(item["start"]), float(item["end"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if word and 0 <= start <= end < 36000:  # NaN bu shartdan o'tmaydi
+            words.append({"word": word[:64], "start": round(start, 2), "end": round(end, 2)})
+    return words
+
+
+def device_seconds(raw, text: str, words: list) -> float:
+    """Gapirilgan vaqt: telefon yuborgani; bo'lmasa so'zlar vaqtidan yoki so'zlar sonidan taxmin (~2.5 so'z/s)."""
+    try:
+        seconds = float(raw)
+    except (TypeError, ValueError):
+        seconds = 0.0
+    if not 0 < seconds < 36000:  # NaN ham shu yerga tushadi
+        seconds = (words[-1]["end"] - words[0]["start"]) if words else len(text.split()) / 2.5
+    return min(max(seconds, MIN_AUDIO_SECONDS), MAX_DEVICE_SECONDS)
+
+
 class TopicListView(generics.ListAPIView):
     serializer_class = TopicSerializer
     pagination_class = None
@@ -59,30 +97,44 @@ class TopicListView(generics.ListAPIView):
 
 class ConversationListCreateView(APIView):
     def get(self, request):
-        qs = (
-            Conversation.objects.filter(user=request.user)
-            .select_related("topic", "report")
-            .order_by("-started_at")[:100]
-        )
+        """Suhbatlar tarixi. `?days=30` — faqat oxirgi 30 kun."""
+        qs = Conversation.objects.filter(user=request.user).select_related("topic", "report")
+        try:
+            days = int(request.query_params.get("days") or 0)
+        except ValueError:
+            days = 0
+        if days > 0:
+            qs = qs.filter(started_at__gte=timezone.now() - timedelta(days=min(days, MAX_HISTORY_DAYS)))
+        qs = qs.order_by("-started_at")[:100]
         return Response(ConversationListSerializer(qs, many=True, context={"request": request}).data)
 
     def post(self, request):
+        """Yangi suhbat. `kind`: "free" (erkin suhbat) yoki "ielts" (imtihon); eski ilovalar `topic_id` yuboradi."""
         from .services.analysis.report import recurring_focus_notes
 
         serializer = ConversationCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
         cfg = AISettings.load()
-        topic = Topic.objects.get(pk=serializer.validated_data["topic_id"])
         if used_seconds_today(request.user) >= cfg.daily_limit_minutes * 60:
             raise errors.DailyLimitReached(cfg.daily_limit_minutes)
+
+        fields = dict(user=request.user, mode=data["mode"], kind=Conversation.Kind.FREE)
+        part = 0
+        if data.get("kind") == Conversation.Kind.IELTS:
+            plan = ielts.build_plan(request.user)
+            fields.update(kind=Conversation.Kind.IELTS, plan=plan)
+            first_line, part = ielts.opening(plan), plan["steps"][0]["part"]
+        elif data.get("topic_id"):
+            topic = Topic.objects.get(pk=data["topic_id"])
+            fields.update(topic=topic, focus_notes=recurring_focus_notes(request.user))
+            first_line = topic.opening_line
+        else:
+            fields.update(focus_notes=recurring_focus_notes(request.user))
+            first_line = random.choice(prompts.FREE_OPENERS)
         with transaction.atomic():
-            conversation = Conversation.objects.create(
-                user=request.user,
-                topic=topic,
-                mode=serializer.validated_data["mode"],
-                focus_notes=recurring_focus_notes(request.user),
-            )
-            Turn.objects.create(conversation=conversation, order=0, role=Turn.Role.AI, text=topic.opening_line)
+            conversation = Conversation.objects.create(**fields)
+            Turn.objects.create(conversation=conversation, order=0, role=Turn.Role.AI, text=first_line, part=part)
         data = ConversationDetailSerializer(conversation, context={"request": request}).data
         return Response(data, status=status.HTTP_201_CREATED)
 
@@ -100,9 +152,13 @@ class TurnThrottle(UserRateThrottle):
 
 
 class TurnCreateView(APIView):
-    """Bitta gap: audio -> STT (Groq/noutbuk) -> Claude javobi. A (bosib gapirish) va B (qo'llarsiz) rejimlar uchun."""
+    """Bitta gap -> Claude javobi. A (bosib gapirish) va B (qo'llarsiz) rejimlar uchun. Ikki xil kirish:
 
-    parser_classes = [MultiPartParser, FormParser]
+    - `text` (JSON): nutq telefonning o'zida matnga aylantirilgan (TinyASR) — serverga ovoz kelmaydi, STT ishlamaydi;
+    - `audio` (multipart): eski ilovalar uchun — STT serverda (Groq/noutbuk).
+    """
+
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
     throttle_classes = [TurnThrottle]
 
     def post(self, request, pk):
@@ -110,17 +166,39 @@ class TurnCreateView(APIView):
                                          user=request.user)
         if conversation.status != Conversation.Status.ACTIVE:
             raise errors.ConversationClosed()
-        upload = request.FILES.get("audio")
-        if upload is None or upload.size == 0:
-            raise errors.AudioTooShort()
         cfg = AISettings.load()
-        if upload.size > settings.MAX_AUDIO_UPLOAD_BYTES:
-            raise errors.AudioTooLong(cfg.max_utterance_seconds)
+        upload = request.FILES.get("audio")
+        if upload is None and "text" in request.data:
+            return self._text_turn(request, conversation, cfg)
+        return self._audio_turn(request, conversation, cfg, upload)
 
-        used = used_seconds_today(request.user)
+    @staticmethod
+    def _usage(user, cfg):
+        used = used_seconds_today(user)
         limit_seconds = cfg.daily_limit_minutes * 60
         if used >= limit_seconds:
             raise errors.DailyLimitReached(cfg.daily_limit_minutes)
+        return used, limit_seconds
+
+    def _text_turn(self, request, conversation, cfg):
+        text = " ".join(str(request.data.get("text") or "").split())[:MAX_TURN_TEXT]
+        if not text:
+            raise errors.AudioTooShort(NOT_HEARD)
+        used, limit_seconds = self._usage(request.user, cfg)
+        words = device_words(request.data.get("words"))
+        duration = device_seconds(request.data.get("audio_seconds"), text, words)
+        # Telefondagi transkript vaqtlari bilan keladi: hisobot uchun qayta STT kerak emas (verbatim_* to'ldiriladi).
+        fields = dict(text=text, audio_seconds=round(duration, 2), stt_provider=DEVICE_STT,
+                      verbatim_text=text, verbatim_words=words, verbatim_provider=DEVICE_STT)
+        user_turn, ai_turn = self._reply(conversation, cfg, fields)
+        return self._respond(request, user_turn, ai_turn, used, limit_seconds, duration)
+
+    def _audio_turn(self, request, conversation, cfg, upload):
+        if upload is None or upload.size == 0:
+            raise errors.AudioTooShort()
+        if upload.size > settings.MAX_AUDIO_UPLOAD_BYTES:
+            raise errors.AudioTooLong(cfg.max_utterance_seconds)
+        used, limit_seconds = self._usage(request.user, cfg)
 
         ext = os.path.splitext(upload.name or "")[1].lower()[:6] or ".m4a"
         tmp_dir = os.path.join(settings.MEDIA_ROOT, "tmp")
@@ -143,45 +221,67 @@ class TurnCreateView(APIView):
             if duration > cfg.max_utterance_seconds + 1:
                 raise errors.AudioTooLong(cfg.max_utterance_seconds)
             if not result.text.strip():
-                raise errors.AudioTooShort("Ovozingiz eshitilmadi. Mikrofonga yaqinroq gapirib, qayta urinib ko'ring.")
+                raise errors.AudioTooShort(NOT_HEARD)
 
-            history = list(conversation.turns.order_by("order"))
-            pending = Turn(conversation=conversation, role=Turn.Role.USER, text=result.text,
-                           order=(history[-1].order + 1) if history else 1)
-            reply, ai_ms = get_llm().chat_reply(conversation, history + [pending], cfg)
-
-            with transaction.atomic():
-                locked = Conversation.objects.select_for_update().get(pk=conversation.pk)
-                if locked.status != Conversation.Status.ACTIVE:
-                    raise errors.ConversationClosed()
-                next_order = (locked.turns.aggregate(m=Max("order"))["m"] or 0) + 1
-                user_turn = Turn(
-                    conversation=locked,
-                    order=next_order,
-                    role=Turn.Role.USER,
-                    text=result.text,
-                    audio_seconds=round(duration, 2),
-                    stt_provider=result.provider,
-                    stt_ms=result.elapsed_ms,
-                )
-                with open(tmp_path, "rb") as fh:
-                    user_turn.audio.save(f"turn{ext}", File(fh), save=False)
-                user_turn.save()
-                ai_turn = Turn.objects.create(conversation=locked, order=next_order + 1, role=Turn.Role.AI,
-                                              text=reply, ai_ms=ai_ms)
-                locked.total_audio_seconds = round(locked.total_audio_seconds + duration, 2)
-                locked.save(update_fields=["total_audio_seconds"])
+            fields = dict(text=result.text, audio_seconds=round(duration, 2), stt_provider=result.provider,
+                          stt_ms=result.elapsed_ms)
+            user_turn, ai_turn = self._reply(conversation, cfg, fields, audio_path=tmp_path, ext=ext)
         finally:
             try:
                 os.unlink(tmp_path)
             except OSError:
                 pass
+        return self._respond(request, user_turn, ai_turn, used, limit_seconds, duration)
 
+    @staticmethod
+    def _reply(conversation, cfg, fields, audio_path=None, ext=""):
+        """Javobni oladi, so'ng o'quvchi va AI navbatlarini bitta tranzaksiyada saqlaydi.
+
+        Erkin suhbatda javobni Claude yozadi; IELTS'da keyingi savol tayyor rejadan olinadi (AI chaqirilmaydi).
+        """
+        is_ielts = conversation.kind == Conversation.Kind.IELTS
+        reply, ai_ms = None, None
+        if not is_ielts:
+            history = list(conversation.turns.order_by("order"))
+            pending = Turn(conversation=conversation, role=Turn.Role.USER, text=fields["text"],
+                           order=(history[-1].order + 1) if history else 1)
+            reply, ai_ms = get_llm().chat_reply(conversation, history + [pending], cfg)
+
+        with transaction.atomic():
+            locked = Conversation.objects.select_for_update().get(pk=conversation.pk)
+            if locked.status != Conversation.Status.ACTIVE:
+                raise errors.ConversationClosed()
+            part = ai_part = 0
+            update = ["total_audio_seconds"]
+            if is_ielts:
+                part, reply, ai_part, finished = ielts.answer(locked, fields["text"])
+                update += ["plan", "step"]
+                if finished:  # oxirgi savolga javob berildi: baholash darhol boshlanadi
+                    from .tasks import generate_report
+
+                    locked.status = Conversation.Status.REPORT_PENDING
+                    locked.ended_at = timezone.now()
+                    update += ["status", "ended_at"]
+                    transaction.on_commit(lambda: generate_report.delay(locked.pk))
+            next_order = (locked.turns.aggregate(m=Max("order"))["m"] or 0) + 1
+            user_turn = Turn(conversation=locked, order=next_order, role=Turn.Role.USER, part=part, **fields)
+            if audio_path:
+                with open(audio_path, "rb") as fh:
+                    user_turn.audio.save(f"turn{ext}", File(fh), save=False)
+            user_turn.save()
+            ai_turn = Turn.objects.create(conversation=locked, order=next_order + 1, role=Turn.Role.AI,
+                                          text=reply, ai_ms=ai_ms, part=ai_part)
+            locked.total_audio_seconds = round(locked.total_audio_seconds + fields["audio_seconds"], 2)
+            locked.save(update_fields=update)
+        return user_turn, ai_turn
+
+    @staticmethod
+    def _respond(request, user_turn, ai_turn, used, limit_seconds, duration):
         # Kunlik faollik: o'quvchi gapirgan vaqt + AI javobini tinglash (~2.5 so'z/soniya)
         try:
             from learning.services.activity import record_activity
 
-            record_activity(request.user, "speaking_ai", seconds=duration + len(reply.split()) / 2.5)
+            record_activity(request.user, "speaking_ai", seconds=duration + len(ai_turn.text.split()) / 2.5)
         except Exception:  # faollik hisobi suhbatni hech qachon buzmasin
             logger.exception("speaking_ai faolligini yozib bo'lmadi")
 
@@ -190,9 +290,30 @@ class TurnCreateView(APIView):
                 "user_turn": UserTurnSerializer(user_turn).data,
                 "ai_turn": TurnSerializer(ai_turn).data,
                 "usage": {"used_seconds_today": round(used + duration), "daily_limit_seconds": limit_seconds},
+                "status": ai_turn.conversation.status,
+                "ielts": ielts.state(ai_turn.conversation),
             },
             status=status.HTTP_201_CREATED,
         )
+
+
+class ConversationNextPartView(APIView):
+    """IELTS: qism tugagach o'quvchi "keyingi qism"ni bosadi — imtihonchi navbatdagi qismni boshlaydi."""
+
+    def post(self, request, pk):
+        with transaction.atomic():
+            conversation = get_object_or_404(Conversation.objects.select_for_update(), pk=pk, user=request.user)
+            if conversation.status != Conversation.Status.ACTIVE:
+                raise errors.ConversationClosed()
+            if conversation.kind != Conversation.Kind.IELTS:
+                raise ielts.IeltsNotExpected("Bu suhbat IELTS imtihoni emas.")
+            text, part = ielts.next_part(conversation)
+            next_order = (conversation.turns.aggregate(m=Max("order"))["m"] or 0) + 1
+            ai_turn = Turn.objects.create(conversation=conversation, order=next_order, role=Turn.Role.AI,
+                                          text=text, part=part)
+            conversation.save(update_fields=["plan"])
+        return Response({"ai_turn": TurnSerializer(ai_turn).data, "status": conversation.status,
+                         "ielts": ielts.state(conversation)}, status=status.HTTP_201_CREATED)
 
 
 class ConversationFinishView(APIView):

@@ -8,6 +8,8 @@ urlpatterns = [
     path("conversations/<int:pk>/", views.ConversationDetailView.as_view(), name="conversation-detail"),
     path("conversations/<int:pk>/turns/", views.TurnCreateView.as_view(), name="conversation-turns"),
     path("conversations/<int:pk>/finish/", views.ConversationFinishView.as_view(), name="conversation-finish"),
+    path("conversations/<int:pk>/next-part/", views.ConversationNextPartView.as_view(),
+         name="conversation-next-part"),
     path("conversations/<int:pk>/report/", views.ReportView.as_view(), name="conversation-report"),
     path("devices/", views.DeviceView.as_view(), name="devices"),
     path("live-token/", views.LiveTokenView.as_view(), name="live-token"),

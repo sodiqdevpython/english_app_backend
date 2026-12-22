@@ -22,6 +22,15 @@ def fake_audio():
     return f
 
 
+def analysis(sections, **extra):
+    """Claude qaytaradigan hisobot (IELTS formatida) namunasi."""
+    return {
+        "sections": sections, "coherence_uz": "Fikr ochilgan", "lexical_uz": "So'z yetarli", "grammar_uz": "Xato bor",
+        "errors": [], "new_vocabulary": [], "strengths_uz": ["a"], "next_steps_uz": ["b"], "summary_uz": "Yaxshi",
+        **extra,
+    }
+
+
 @override_settings(MEDIA_ROOT=MEDIA, CELERY_TASK_ALWAYS_EAGER=True, LAPTOP_STT_SECRET="x" * 30, GROQ_API_KEY="g")
 class ApiFlowTests(TestCase):
     @classmethod
@@ -116,6 +125,95 @@ class ApiFlowTests(TestCase):
         self.assertEqual(resp.json()["code"], "stt_unavailable")
         self.assertEqual(groq.call_count, 2)  # bir marta qayta urinadi
 
+    @mock.patch("speaking.services.stt.groq.GroqWhisperProvider.transcribe")
+    @mock.patch("speaking.services.stt.router.LAPTOP.transcribe")
+    @mock.patch("speaking.services.llm.claude.ClaudeLLM.chat_reply", return_value=("Oh, you went to the park?", 700))
+    def test_text_turn_from_device_skips_stt(self, llm, laptop, groq):
+        """Telefon nutqni o'zi matnga aylantirgan: server faqat Claude'ga boradi, audio saqlanmaydi."""
+        cid = self.start()
+        resp = self.client.post(
+            f"/api/v1/speaking/conversations/{cid}/turns/",
+            {"text": "  I goed   to park. ", "audio_seconds": 2.4,
+             "words": [{"text": "I", "start": 0.2, "end": 0.4}, {"text": "goed", "start": 0.45, "end": 0.9},
+                       {"text": "to", "start": 1.6, "end": 1.7}, {"text": "park.", "start": 1.7, "end": 2.2},
+                       {"text": "", "start": 3, "end": 4}, {"start": 1}, "junk",
+                       {"text": "x", "start": 5, "end": 4}]},
+            format="json")
+        self.assertEqual(resp.status_code, 201, resp.content)
+        body = resp.json()
+        self.assertEqual(body["user_turn"]["text"], "I goed to park.")
+        self.assertEqual(body["user_turn"]["stt_provider"], "device")
+        self.assertEqual(body["user_turn"]["audio_seconds"], 2.4)
+        self.assertEqual(body["ai_turn"]["text"], "Oh, you went to the park?")
+        self.assertEqual(body["usage"]["used_seconds_today"], 2)
+        laptop.assert_not_called()
+        groq.assert_not_called()
+        self.assertEqual(llm.call_args.args[1][-1].text, "I goed to park.")  # Claude'ga shu matn boradi
+        turn = Turn.objects.get(conversation_id=cid, order=1)
+        self.assertFalse(turn.audio)
+        self.assertEqual(turn.verbatim_text, "I goed to park.")
+        self.assertEqual(turn.verbatim_provider, "device")
+        self.assertEqual([w["word"] for w in turn.verbatim_words], ["I", "goed", "to", "park."])
+        self.assertEqual(Conversation.objects.get(pk=cid).total_audio_seconds, 2.4)
+
+    @mock.patch("speaking.services.llm.claude.ClaudeLLM.chat_reply", return_value=("Nice!", 700))
+    def test_text_turn_validation(self, _llm):
+        cid = self.start()
+        url = f"/api/v1/speaking/conversations/{cid}/turns/"
+        resp = self.client.post(url, {"text": "   "}, format="json")
+        self.assertEqual((resp.status_code, resp.json()["code"]), (400, "audio_too_short"))
+        self.assertFalse(Turn.objects.filter(conversation_id=cid, role="user").exists())
+        # vaqt yuborilmasa so'zlar sonidan taxmin qilinadi; bema'ni qiymat chegaralanadi
+        resp = self.client.post(url, {"text": "one two three four five"}, format="json")
+        self.assertEqual(resp.json()["user_turn"]["audio_seconds"], 2.0)
+        resp = self.client.post(url, {"text": "hello", "audio_seconds": 99999}, format="json")
+        self.assertEqual(resp.json()["user_turn"]["audio_seconds"], 0.5)
+        resp = self.client.post(url, {"text": "hello", "audio_seconds": 4000}, format="json")
+        self.assertEqual(resp.json()["user_turn"]["audio_seconds"], 300.0)
+        resp = self.client.post(url, {"text": "x" * 5000, "audio_seconds": "nan", "words": "oops"}, format="json")
+        self.assertEqual(resp.status_code, 201, resp.content)
+        self.assertEqual(len(resp.json()["user_turn"]["text"]), 4000)
+
+    def test_text_turn_respects_daily_limit_and_closed_conversation(self):
+        cid = self.start()
+        url = f"/api/v1/speaking/conversations/{cid}/turns/"
+        conv = Conversation.objects.get(pk=cid)
+        Turn.objects.create(conversation=conv, order=1, role="user", text="x", audio_seconds=1800)
+        resp = self.client.post(url, {"text": "hello there"}, format="json")
+        self.assertEqual((resp.status_code, resp.json()["code"]), (429, "daily_limit_reached"))
+        Conversation.objects.filter(pk=cid).update(status=Conversation.Status.READY)
+        resp = self.client.post(url, {"text": "hello there"}, format="json")
+        self.assertEqual(resp.json()["code"], "conversation_closed")
+
+    @mock.patch("speaking.services.stt.groq.GroqWhisperProvider.transcribe")
+    @mock.patch("speaking.services.stt.router.LAPTOP.transcribe")
+    @mock.patch("speaking.services.llm.claude.ClaudeLLM.analyze_transcript")
+    @mock.patch("speaking.services.llm.claude.ClaudeLLM.chat_reply", return_value=("Oh, you went?", 700))
+    def test_report_for_device_turns_needs_no_stt(self, _llm, analyze, laptop, groq):
+        analyze.return_value = analysis(
+            [{"part": 0, "coherence": 6, "lexical": 5.5, "grammar": 5, "comment_uz": "Qisqa suhbat"}])
+        cid = self.start()
+        words = [{"text": "Um,", "start": 0.0, "end": 0.3}, {"text": "I", "start": 0.5, "end": 0.6},
+                 {"text": "goed", "start": 0.6, "end": 1.0}, {"text": "home.", "start": 2.0, "end": 2.4}]
+        resp = self.client.post(f"/api/v1/speaking/conversations/{cid}/turns/",
+                                {"text": "Um, I goed home.", "audio_seconds": 2.4, "words": words}, format="json")
+        self.assertEqual(resp.status_code, 201, resp.content)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.client.post(f"/api/v1/speaking/conversations/{cid}/finish/").status_code, 202)
+        resp = self.client.get(f"/api/v1/speaking/conversations/{cid}/report/")
+        self.assertEqual(resp.status_code, 200, resp.content)
+        report = resp.json()["report"]
+        self.assertEqual(report["format"], "ielts")
+        self.assertEqual(report["overall_band"], 5.5)
+        self.assertEqual([(c["key"], c["band"]) for c in report["criteria"]],
+                         [("coherence", 6.0), ("lexical", 5.5), ("grammar", 5.0)])
+        self.assertEqual(report["parts"], [])  # erkin suhbatda qismlar yo'q
+        self.assertNotIn("fluency", report)  # tezlik, pauza kabi o'lchovlar yo'q
+        self.assertIn("LEARNER: Um, I goed home.", analyze.call_args.args[1])
+        self.assertIn("part = 0", analyze.call_args.args[1])
+        laptop.assert_not_called()
+        groq.assert_not_called()
+
     @mock.patch("speaking.views.audio_duration", return_value=75.0)
     def test_audio_too_long(self, _d):
         cid = self.start()
@@ -152,15 +250,13 @@ class ApiFlowTests(TestCase):
             text="um I goed", duration=2.0, provider="laptop",
             words=[Word("um", 0, 0.3, 0.8), Word("I", 0.5, 0.6, 0.9), Word("goed", 0.6, 1.0, 0.2)],
         )
-        analyze.return_value = {
-            "grammar_score": 150, "vocabulary_score": 60, "estimated_level": "B1",
-            "errors": [{"type": "grammar", "turn_order": 1, "original": "I goed", "corrected": "I went",
-                        "explanation_uz": "go -> went"},
-                       {"type": "grammar", "turn_order": 1, "original": "ok", "corrected": "ok",
-                        "explanation_uz": "-"}],
-            "new_vocabulary": [], "strengths_uz": ["a"], "next_steps_uz": ["b"],
-            "summary_uz": "Yaxshi",
-        }
+        analyze.return_value = analysis(
+            [{"part": 0, "coherence": 15, "lexical": 6.2, "grammar": "x", "comment_uz": ""}],
+            errors=[{"type": "grammar", "turn_order": 1, "original": "I goed", "corrected": "I went",
+                     "explanation_uz": "go -> went"},
+                    {"type": "grammar", "turn_order": 1, "original": "ok", "corrected": "ok",
+                     "explanation_uz": "-"}],
+        )
         cid = self.start()
         conv = Conversation.objects.get(pk=cid)
         audio_turn = Turn(conversation=conv, order=1, role="user", text="I go", audio_seconds=2)
@@ -173,12 +269,13 @@ class ApiFlowTests(TestCase):
         resp = self.client.get(f"/api/v1/speaking/conversations/{cid}/report/")
         self.assertEqual(resp.status_code, 200, resp.content)
         report = resp.json()["report"]
-        self.assertEqual(report["scores"]["grammar"], 100)  # 0-100 oralig'ida
-        self.assertNotIn("pronunciation", report["scores"])  # talaffuz baholanmaydi
-        self.assertNotIn("pronunciation", report)
-        self.assertNotIn("pronunciation", analyze.call_args.args[1])  # promptda ham yo'q
+        bands = {c["key"]: c["band"] for c in report["criteria"]}
+        self.assertEqual(bands, {"coherence": 9.0, "lexical": 6.0, "grammar": 1.0})  # 1-9 oralig'ida, yarim ballar
+        self.assertEqual(report["overall_band"], 5.5)  # (9 + 6 + 1) / 3 = 5.33 -> 5.5
+        self.assertEqual(report["estimated_level"], "B2")
+        self.assertNotIn("pronunciation", report)  # talaffuz baholanmaydi
         self.assertEqual(len(report["errors"]), 1)
-        self.assertEqual(report["fluency"]["filler_count"], 1)
+        self.assertEqual(Conversation.objects.get(pk=cid).report.overall_band, 5.5)
         self.assertEqual(Turn.objects.get(pk=audio_turn.pk).verbatim_text, "um I goed")
         # tugagan suhbatga gap yuborib bo'lmaydi
         resp = self.client.post(f"/api/v1/speaking/conversations/{cid}/turns/", {"audio": fake_audio()},

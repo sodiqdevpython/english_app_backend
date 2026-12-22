@@ -1,36 +1,7 @@
 from django.test import SimpleTestCase
 
-from speaking.services.analysis import fluency
-from speaking.services.analysis.report import filter_errors
+from speaking.services.analysis.report import band_to_cefr, filter_errors, half_band, score
 from speaking.services.llm.claude import build_chat_messages, clean_spoken_text
-
-
-def w(word, start, end, p=0.9):
-    return {"word": word, "start": start, "end": end, "probability": p}
-
-
-class FluencyTests(SimpleTestCase):
-    def test_counts_pauses_fillers_and_runs(self):
-        words = [w("Um,", 0.0, 0.3), w("I", 0.4, 0.5), w("went", 0.5, 0.8), w("there", 0.8, 1.1),
-                 w("uh", 1.9, 2.1), w("yesterday", 2.2, 2.8)]
-        m = fluency.compute([words])
-        self.assertEqual(m["filler_count"], 2)
-        self.assertEqual(m["fillers"], {"um": 1, "uh": 1})
-        self.assertEqual(m["long_pauses"], 1)  # 1.1 -> 1.9
-        self.assertEqual(m["total_words"], 4)
-        self.assertGreater(m["words_per_minute"], 0)
-        self.assertTrue(0 <= m["score"] <= 100)
-
-    def test_empty(self):
-        m = fluency.compute([[], None])
-        self.assertEqual(m["total_words"], 0)
-        self.assertEqual(m["score"], 0)
-
-    def test_like_is_filler_only_near_pause(self):
-        words = [w("I", 0, 0.2), w("like", 0.2, 0.4), w("tea", 0.4, 0.7)]
-        self.assertEqual(fluency.compute([words])["filler_count"], 0)
-        words = [w("it", 0, 0.2), w("was", 0.2, 0.4), w("like", 0.4, 0.6), w("huge", 1.2, 1.5)]
-        self.assertEqual(fluency.compute([words])["fillers"].get("like"), 1)
 
 
 class ReportHelpersTests(SimpleTestCase):
@@ -41,6 +12,29 @@ class ReportHelpersTests(SimpleTestCase):
             {"original": "I goed", "corrected": "I went"},
         ]
         self.assertEqual(len(filter_errors(errs)), 1)
+
+    def test_half_band_rounds_like_ielts(self):
+        self.assertEqual([half_band(v) for v in (6.24, 6.25, 6.74, 6.75, 0, 12, "x", None, float("nan"))],
+                         [6.0, 6.5, 6.5, 7.0, 1.0, 9.0, 1.0, 1.0, 1.0])
+        self.assertEqual([band_to_cefr(b) for b in (9, 7, 6.5, 5.5, 5, 3.5, 2)],
+                         ["C2", "C1", "B2", "B2", "B1", "A2", "A1"])
+
+    def test_score_builds_part_criterion_and_overall_bands(self):
+        analysis = {
+            "sections": [
+                {"part": 3, "coherence": 5, "lexical": 5, "grammar": 5, "comment_uz": "uch"},
+                {"part": 1, "coherence": 7, "lexical": 6, "grammar": 6, "comment_uz": "bir"},
+            ],
+            "coherence_uz": "c", "lexical_uz": "l", "grammar_uz": "g",
+        }
+        result = score(analysis, [1, 3])
+        self.assertEqual([(p["part"], p["band"], p["comment_uz"]) for p in result["parts"]],
+                         [(1, 6.5, "bir"), (3, 5.0, "uch")])  # (7+6+6)/3 = 6.33 -> 6.5
+        self.assertEqual([(c["key"], c["band"], c["comment_uz"]) for c in result["criteria"]],
+                         [("coherence", 6.0, "c"), ("lexical", 5.5, "l"), ("grammar", 5.5, "g")])
+        self.assertEqual(result["overall_band"], 5.5)  # (6 + 5.5 + 5.5) / 3 = 5.67 -> 5.5
+        # model bo'lim bermasa ball ham yo'q
+        self.assertEqual(score({"sections": []}, [0]), {"overall_band": None, "criteria": [], "parts": []})
 
 
 class ChatHelpersTests(SimpleTestCase):
@@ -59,6 +53,8 @@ class ChatHelpersTests(SimpleTestCase):
         msgs = build_chat_messages(turns, 2, "Travel")
         self.assertEqual(msgs[0]["role"], "user")
         self.assertEqual(msgs[-1]["content"], "yes")
+        # mavzusiz (erkin) suhbat
+        self.assertIn("free conversation", build_chat_messages(turns, 20, "")[0]["content"])
 
 
 class GroqRequestTests(SimpleTestCase):

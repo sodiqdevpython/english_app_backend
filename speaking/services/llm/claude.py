@@ -11,7 +11,7 @@ import time
 import anthropic
 from django.conf import settings
 
-from speaking import errors
+from speaking import errors, prompts
 from speaking.services import costs
 
 logger = logging.getLogger(__name__)
@@ -44,21 +44,26 @@ def _text_of(response) -> str:
 
 
 def _topic_block(conversation) -> str:
+    """Shu suhbatga xos ko'rsatma: mavzuli suhbatda mavzu, erkin suhbatda "mavzu yo'q" bloki."""
     topic = conversation.topic
-    lines = [
-        f"Conversation topic: {topic.title_en}",
-        f"Topic level: {topic.level}",
-        f"Planned length: about {topic.duration_minutes} minutes.",
-        f"You opened the conversation with: \"{topic.opening_line}\"",
-    ]
-    if topic.ai_instructions:
-        lines.append(f"Topic-specific instructions: {topic.ai_instructions}")
+    if topic is None:
+        lines = [prompts.FREE_TALK_BLOCK]
+    else:
+        lines = [
+            f"Conversation topic: {topic.title_en}",
+            f"Topic level: {topic.level}",
+            f"Planned length: about {topic.duration_minutes} minutes.",
+            f"You opened the conversation with: \"{topic.opening_line}\"",
+        ]
+        if topic.ai_instructions:
+            lines.append(f"Topic-specific instructions: {topic.ai_instructions}")
+    blocks = ["\n".join(lines), prompts.ASR_NOTE_CHAT]
     if conversation.focus_notes:
-        lines.append(
+        blocks.append(
             "The learner's recurring mistakes from previous sessions (create natural chances to use these "
             "structures correctly, never mention them): " + conversation.focus_notes
         )
-    return "\n".join(lines)
+    return "\n\n".join(blocks)
 
 
 def build_chat_messages(turns, history_turns, topic_title):
@@ -73,7 +78,8 @@ def build_chat_messages(turns, history_turns, topic_title):
         else:
             messages.append({"role": role, "content": text})
     if not messages or messages[0]["role"] != "user":
-        messages.insert(0, {"role": "user", "content": f"(The learner opened a speaking practice about \"{topic_title}\".)"})
+        opened = f"a speaking practice about \"{topic_title}\"" if topic_title else "a free conversation practice"
+        messages.insert(0, {"role": "user", "content": f"(The learner opened {opened}.)"})
     return messages
 
 
@@ -85,7 +91,8 @@ class ClaudeLLM:
             {"type": "text", "text": cfg.chat_system_prompt},
             {"type": "text", "text": _topic_block(conversation), "cache_control": {"type": "ephemeral"}},
         ]
-        messages = build_chat_messages(turns, cfg.history_turns, conversation.topic.title_en)
+        messages = build_chat_messages(turns, cfg.history_turns,
+                                       conversation.topic.title_en if conversation.topic else "")
         started = time.monotonic()
         try:
             response = get_client().messages.create(
@@ -121,7 +128,10 @@ class ClaudeLLM:
             response = get_client().messages.create(
                 model=cfg.report_model,
                 max_tokens=16000,
-                system=[{"type": "text", "text": cfg.report_system_prompt, "cache_control": {"type": "ephemeral"}}],
+                system=[
+                    {"type": "text", "text": cfg.report_system_prompt},
+                    {"type": "text", "text": prompts.ASR_NOTE_REPORT, "cache_control": {"type": "ephemeral"}},
+                ],
                 messages=[{"role": "user", "content": user_prompt}],
                 output_config={"effort": cfg.report_effort, "format": {"type": "json_schema", "schema": schema}},
                 timeout=180.0,
