@@ -37,6 +37,7 @@ stt_worker/              noutbukdagi Whisper servisi (FastAPI) + start.ps1 (jprq
 
 Seed buyruqlari (`web` ishga tushganda avtomatik, idempotent, tarmoqsiz): `seed_topics`, `seed_learning`, `seed_shadowing`, `seed_vocab`.
 IELTS Speaking savollar bazasi (36 ta Part 1 mavzusi, 32 ta kartochka + Part 3 savollari) `speaking` `0006` migratsiyasida bir marta yuklanadi va admin'da («IELTS mavzulari») tahrirlanadi; `seed_ielts` — yetishmayotganlarini qo'lda qayta yuklash.
+Mavzu bo'yicha mashq (ilovadagi «Mavzular»): har bir qism uchun 20 tadan mavzu, har biriga 10 ta so'z va 5 ta collocation (`speaking/seed/topic_bank.py`) `0007` migratsiyasida yuklanadi, admin'da «Mashq mavzulari»da tahrirlanadi; savollar IELTS bazasidagi mavzudan olinadi. Suhbat paytida ko'rsatiladigan maslahat so'zlar (mavzu so'zlari + o'quvchi lug'at bo'limida yodlayotgan so'zlar) va ularni gapdan topish — `speaking/services/hints.py`. Erkin suhbatda AI o'quvchi yodlayotgan so'zlarni vaqti-vaqti bilan o'zi ishlatadi va unga profildagi ismi bilan murojaat qiladi (`prompts.LEARNER_WORDS_BLOCK`, `LEARNER_NAME_BLOCK`).
 Kontent yaratish (lokal, Claude bilan): `generate_lesson_content --course <slug>`, `import_segments <video_id>`; natijani `export_lesson_content` / `export_shadowing_seed` bilan seed fayliga yozing.
 
 ## STT qanday tanlanadi

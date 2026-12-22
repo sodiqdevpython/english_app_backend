@@ -40,15 +40,37 @@ Xato javoblari doim bir xil ko'rinishda:
   "cover_image": "http://.../media/topics/travel.jpg", "duration_minutes": 10, "order": 1}]
 ```
 
+## Mavzu bo'yicha mashq
+
+`GET /speaking/practice-topics/` → har bir qism (Part 1/2/3) uchun 20 tadan tayyor mavzu, so'z va collocation'lari
+bilan (bitta so'rovda, sahifalanmaydi):
+
+```json
+[{"id": 3, "part": 1, "title": "Hometown", "title_uz": "Tug'ilgan shahar", "questions": 6, "cue_card": "",
+  "words": [{"text": "bustling", "meaning_uz": "gavjum, serharakat"}],
+  "collocations": [{"text": "a close-knit community", "meaning_uz": "ahil mahalla"}],
+  "times": 2, "band": 6.5}]
+```
+
+- `questions` — mashqda beriladigan savollar soni (Part 2: kartochka + qisqa savollar); `cue_card` — faqat Part 2;
+- har bir mavzuda 10 ta so'z va 5 ta collocation (admin: «Mashq mavzulari»; manba: `speaking/seed/topic_bank.py`);
+- `times` / `band` — o'quvchi shu mavzuni necha marta yakunlagani va oxirgi natijasi (bo'lmasa 0 / `null`).
+
+Mashq `POST /speaking/conversations/` `{"kind": "topic", "practice_topic_id": 3}` bilan boshlanadi (pastda).
+
 ## Suhbat
 
-Ikki xil suhbat bor (`kind`):
+Uch xil suhbat bor (`kind`):
 
 - `free` — **erkin suhbat**: mavzu oldindan berilmaydi, o'quvchi xohlagan narsasi haqida gapiradi, javobni Claude yozadi;
 - `ielts` — **IELTS Speaking imtihoni**: Part 1 → Part 2 → Part 3. Savollar bazadan (admin: «IELTS mavzulari»)
-  tasodifiy tanlanadi, imtihonchi gaplari tayyor skript — har javobga AI chaqirilmaydi, keyingi savol darhol keladi.
+  tasodifiy tanlanadi, imtihonchi gaplari tayyor skript — har javobga AI chaqirilmaydi, keyingi savol darhol keladi;
+- `topic` — **mavzu bo'yicha mashq**: o'quvchi mavzuni o'zi tanlaydi (`practice_topic_id`), shu mavzuning savollari
+  beriladi (bitta qism: Part 1 — 6 ta savol, Part 2 — kartochka + 2 ta qisqa savol, Part 3 — 6 ta savol). Imtihon
+  kabi tayyor skript (`ielts` holati shu ko'rinishda keladi, `part_done` bo'lmaydi), oxirgi javobdan keyin baholanadi.
 
-`POST /speaking/conversations/` `{"kind": "free"}` yoki `{"kind": "ielts"}` → 201
+`POST /speaking/conversations/` `{"kind": "free"}`, `{"kind": "ielts"}` yoki
+`{"kind": "topic", "practice_topic_id": 3}` → 201
 (eski ilovalar `{"topic_id": 1}` yuboradi — mavzuli erkin suhbat, `topic` to'ladi)
 
 ```json
@@ -57,13 +79,31 @@ Ikki xil suhbat bor (`kind`):
  "band": null, "parts": [], "scores": null,
  "turns": [{"id": 50, "order": 0, "role": "ai", "part": 1,
             "text": "Hello, and welcome to your speaking test. ... Let's talk about your hometown. Where is your hometown?",
-            "created_at": "..."}],
+            "vocab": [], "created_at": "..."}],
  "has_report": false,
+ "practice_topic": null,
+ "hints": {"words": [], "collocations": [], "mine": []},
  "ielts": {"part": 1, "stage": "answer", "next_part": null, "question": 1, "questions": 11,
            "cue_card": null, "prep_seconds": 0, "speak_seconds": 0}}
 ```
 
-`ielts` — imtihon holati (erkin suhbatda `null`). U har bir javobda ham qaytadi:
+`practice_topic` — mavzu bo'yicha mashqda `{"id", "part", "title", "title_uz"}` (`title` = «Hometown · Part 1»).
+
+`hints` — suhbat paytida ekranda turadigan **maslahat so'zlar** (har biri `{"text", "meaning_uz"}`), suhbat boshida
+bir marta belgilanadi:
+
+- `words`, `collocations` — mavzu bo'yicha mashqda shu mavzuning 10 ta so'zi va 5 ta collocation'i;
+- `mine` — o'quvchi lug'at bo'limida **hozir yodlayotgan** so'zlardan 8 tagacha (o'zlashtirilmaganlari; yetmasa
+  saqlab qo'ygan so'zlaridan). Erkin suhbatda Claude shu so'zlarni vaqti-vaqti bilan o'zi ishlatadi
+  (`prompts.LEARNER_WORDS_BLOCK`). IELTS imtihonida maslahat so'zlar berilmaydi (hammasi bo'sh).
+
+Har bir gapdagi (`turns[]`, `user_turn`, `ai_turn`) `vocab` — shu gapda ishlatilgan maslahat so'zlar:
+`[{"text": "hectic", "meaning_uz": "tig'iz, band", "match": "hectic"}]`. `match` — so'zning gapdagi aynan ko'rinishi
+("commuting", "had a really hectic schedule"): ilova AI gapida shu bo'lakni ajratib, tarjimasini ko'rsatadi, o'quvchi
+gapida esa so'zni «ishlatildi» deb belgilaydi. So'z shakllari (-s, -ed, -ing, noto'g'ri fe'llar) va ibora ichidagi
+qo'shimcha so'zlar hisobga olinadi (`speaking/services/hints.py`).
+
+`ielts` — imtihon yoki mashq holati (erkin suhbatda `null`). U har bir javobda ham qaytadi:
 
 | `stage` | ma'nosi | ilova nima qiladi |
 |---|---|---|
@@ -123,7 +163,7 @@ Tugagan suhbat davom ettirilmaydi, faqat hisoboti ko'riladi. 20 daqiqadan beri h
 server o'zi yakunlaydi (beat: `close_stale_conversations`, har 5 daqiqada).
 
 `GET /speaking/conversations/?days=30` → suhbatlar ro'yxati (eng yangisi birinchi; `days` berilmasa oxirgi 100 ta):
-`[{"id","kind","title","topic","mode","status","started_at","ended_at","total_audio_seconds","band": 6.0|null,"parts": [1,2,3],"scores"}]`
+`[{"id","kind","title","topic","practice_topic","mode","status","started_at","ended_at","total_audio_seconds","band": 6.0|null,"parts": [1,2,3],"scores"}]`
 (`band` — umumiy IELTS ball; `scores` — eski 0–100 baholar, eski ilovalar uchun.)
 
 `GET /speaking/conversations/{id}/` → suhbat to'liq (turns va `ielts` holati bilan).
@@ -156,7 +196,9 @@ server o'zi yakunlaydi (beat: `close_stale_conversations`, har 5 daqiqada).
    "strengths_uz": ["..."],
    "next_steps_uz": ["..."],
    "summary_uz": "...",
-   "disclaimer_uz": "Ball taxminiy..."
+   "disclaimer_uz": "Ball taxminiy...",
+   "used_phrases": [{"text": "bustling", "meaning_uz": "gavjum, serharakat"}],
+   "shown_phrases": 16
  },
  "model": "claude-haiku-5-5", "created_at": "..."}
 ```
@@ -170,6 +212,9 @@ server o'zi yakunlaydi (beat: `close_stale_conversations`, har 5 daqiqada).
   yarim ballga yaxlitlanadi (6.25 → 6.5, 6.75 → 7.0). Erkin suhbatda `parts` bo'sh.
 - Nutqni telefon matnga aylantiradi va ~10% so'z o'xshash so'z bilan almashib qolishi mumkin. Claude'ga bu
   aytilgan (`prompts.ASR_NOTE_CHAT`, `ASR_NOTE_REPORT`): bunday so'zlar xato hisoblanmaydi va ballni tushirmaydi.
+- `used_phrases` — suhbat paytida ko'rsatilgan maslahat so'zlardan (`hints`) o'quvchi o'zi ishlatganlari;
+  `shown_phrases` — jami nechta so'z ko'rsatilgan. Matndan topiladi (AI baholamaydi). Mavzu bo'yicha mashqda
+  `kind` = `"topic"`, `parts` bo'sh (bitta qism), baholovchiga mavzu so'zlari ham aytiladi.
 - `errors[].type` qiymatlari: `grammar`, `vocabulary`, `word_choice`.
 - Eski hisobotlarda `format` yo'q: ularda `scores` (0–100) va `fluency` bor.
 - Hisobot odatda 15–30 s da tayyor bo'ladi (Claude `low` effort).

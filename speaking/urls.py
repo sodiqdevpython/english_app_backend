@@ -4,6 +4,7 @@ from . import views
 
 urlpatterns = [
     path("topics/", views.TopicListView.as_view(), name="topics"),
+    path("practice-topics/", views.PracticeTopicListView.as_view(), name="practice-topics"),
     path("conversations/", views.ConversationListCreateView.as_view(), name="conversations"),
     path("conversations/<int:pk>/", views.ConversationDetailView.as_view(), name="conversation-detail"),
     path("conversations/<int:pk>/turns/", views.TurnCreateView.as_view(), name="conversation-turns"),

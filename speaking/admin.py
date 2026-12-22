@@ -14,6 +14,8 @@ from .models import (
     Device,
     IeltsQuestion,
     IeltsTopic,
+    PracticePhrase,
+    PracticeTopic,
     Report,
     ServiceStatus,
     Topic,
@@ -70,6 +72,33 @@ class IeltsTopicAdmin(admin.ModelAdmin):
     @admin.display(description="Savollar", ordering="n_questions")
     def question_count(self, obj):
         return obj.n_questions
+
+
+class PracticePhraseInline(admin.TabularInline):
+    model = PracticePhrase
+    extra = 1
+    fields = ["kind", "text", "meaning_uz", "order"]
+    ordering = ["kind", "order", "id"]
+
+
+@admin.register(PracticeTopic)
+class PracticeTopicAdmin(admin.ModelAdmin):
+    """Mavzu bo'yicha mashq: ilovadagi «Mavzular» ro'yxati. Savollar `Savollar manbasi`dagi IELTS mavzusidan
+    olinadi, so'z va collocation'lar shu yerda yoziladi."""
+
+    list_display = ["title", "title_uz", "part", "bank", "phrase_count", "order", "is_active"]
+    list_editable = ["order", "is_active"]
+    list_filter = ["part", "is_active"]
+    search_fields = ["title", "title_uz", "phrases__text"]
+    autocomplete_fields = ["bank"]
+    inlines = [PracticePhraseInline]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("bank").annotate(n_phrases=Count("phrases"))
+
+    @admin.display(description="So'zlar", ordering="n_phrases")
+    def phrase_count(self, obj):
+        return obj.n_phrases
 
 
 @admin.register(AISettings)
@@ -153,9 +182,10 @@ class ConversationAdmin(admin.ModelAdmin):
     list_display = ["id", "user", "kind", "topic", "status", "started_at", "total_audio_seconds", "turn_count",
                     "stt_summary", "report_link"]
     list_filter = ["status", "kind", "mode", "topic", ("started_at", admin.DateFieldListFilter)]
-    search_fields = ["user__username", "topic__title_en"]
-    readonly_fields = ["user", "kind", "topic", "mode", "status", "started_at", "ended_at", "total_audio_seconds",
-                       "live_seconds", "focus_notes", "error_message", "latency_summary", "step", "plan"]
+    search_fields = ["user__username", "topic__title_en", "practice_topic__title"]
+    readonly_fields = ["user", "kind", "topic", "practice_topic", "mode", "status", "started_at", "ended_at",
+                       "total_audio_seconds", "live_seconds", "focus_notes", "error_message", "latency_summary",
+                       "step", "plan", "hints"]
     inlines = [TurnInline]
     actions = [regenerate_reports]
     date_hierarchy = "started_at"

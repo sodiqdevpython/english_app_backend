@@ -13,6 +13,9 @@ Suhbat boshida reja tuziladi va `Conversation.plan`da saqlanadi:
      "probed": [3]}                               # qisqa javobdan keyin "yana ayting" deyilgan qadamlar
 
 `Conversation.step` — hozir javob kutilayotgan qadam. Tartib: Part 1 (to'liq) -> Part 2 -> Part 3.
+
+Mavzu bo'yicha mashq (`Conversation.Kind.TOPIC`) ham shu mexanizmda ishlaydi, faqat rejada bitta qism va bitta mavzu
+bo'ladi (`build_topic_plan`): o'quvchi mavzuni o'zi tanlaydi, savollar shu mavzudan beriladi.
 """
 import random
 
@@ -47,6 +50,14 @@ PART3_INTRO = ("We've been talking about {title}, and I'd like to discuss with y
                "related to this. Let's consider {theme}. {question}")
 PART_END = "Thank you. That is the end of Part {part}."
 TEST_END = "Thank you very much. That is the end of the speaking test."
+
+# Mavzu bo'yicha mashq: bitta qism, bitta mavzu
+TOPIC_PART1_QUESTIONS = 6
+TOPIC_PART2_FOLLOW_UPS = 2
+TOPIC_PART3_QUESTIONS = 6
+TOPIC_PART1_INTRO = "Let's talk about {title}. {question}"
+TOPIC_PART3_INTRO = "Let's talk about {theme}. {question}"
+TOPIC_END = "Thank you. That is the end of this practice."
 PROBES = {
     1: ["Why is that?", "Can you tell me a little more about that?"],
     2: ["Can you tell me a little more about that?"],
@@ -149,6 +160,51 @@ def build_plan(user, rng=None) -> dict:
     }
 
 
+def _topic_steps(practice_topic, rng):
+    """Mashq mavzusining qadamlari (tayyor reja qatorlari)."""
+    bank, part = practice_topic.bank, practice_topic.part
+    if part == 1:
+        questions = _questions(bank, 1, TOPIC_PART1_QUESTIONS, rng, keep_first=True)
+        return [
+            {"part": 1, "type": ANSWER,
+             "text": question if n else TOPIC_PART1_INTRO.format(title=bank.title, question=question)}
+            for n, question in enumerate(questions)
+        ]
+    if part == 2:
+        if not bank.cue_card:
+            return []
+        steps = [{"part": 2, "type": LONG, "text": PART2_INTRO.format(cue=bank.cue_card)}]
+        return steps + [{"part": 2, "type": ANSWER, "text": question}
+                        for question in _questions(bank, 2, TOPIC_PART2_FOLLOW_UPS, rng)]
+    theme = bank.theme or _lower_first(bank.title)
+    return [
+        {"part": 3, "type": ANSWER,
+         "text": question if n else TOPIC_PART3_INTRO.format(theme=theme, question=question)}
+        for n, question in enumerate(_questions(bank, 3, TOPIC_PART3_QUESTIONS, rng))
+    ]
+
+
+def topic_question_count(practice_topic) -> int:
+    """Mashqda nechta savol beriladi (ro'yxatda ko'rsatish uchun). `bank.questions` oldindan yuklangan bo'lsin."""
+    bank, part = practice_topic.bank, practice_topic.part
+    have = sum(1 for q in bank.questions.all() if q.part == part and q.is_active)
+    if part == 1:
+        return min(have, TOPIC_PART1_QUESTIONS)
+    if part == 2:
+        return (1 + min(have, TOPIC_PART2_FOLLOW_UPS)) if bank.cue_card else 0
+    return min(have, TOPIC_PART3_QUESTIONS)
+
+
+def build_topic_plan(practice_topic, rng=None) -> dict:
+    """Bitta mavzu bo'yicha mashq rejasi: shu mavzuning savollari, bitta qism."""
+    steps = _topic_steps(practice_topic, rng or random.Random())
+    if not steps:
+        raise IeltsBankEmpty("Bu mavzuda hali savollar yo'q. Boshqa mavzuni tanlang.")
+    bank = practice_topic.bank
+    cue = {"prompt": bank.cue_card, "points": list(bank.cue_points or [])} if practice_topic.part == 2 else None
+    return {"steps": steps, "cue": cue, "topics": [bank.id], "wait": False, "probed": [], "end": TOPIC_END}
+
+
 def opening(plan) -> str:
     return plan["steps"][0]["text"]
 
@@ -163,8 +219,8 @@ def parts_spoken(turns) -> list:
 
 
 def state(conversation):
-    """Ilovaga beriladigan holat: qaysi qism, nima kutilmoqda. IELTS bo'lmagan suhbatda None."""
-    if conversation.kind != Conversation.Kind.IELTS:
+    """Ilovaga beriladigan holat: qaysi qism, nima kutilmoqda. Erkin suhbatda None."""
+    if not conversation.is_scripted:
         return None
     steps, plan, index = _steps(conversation), conversation.plan or {}, conversation.step
     if not steps:
@@ -218,7 +274,7 @@ def answer(conversation, text: str, rng=None):
     conversation.step = index + 1
     if index + 1 >= len(steps):
         conversation.plan = plan
-        return part, TEST_END, part, True
+        return part, plan.get("end") or TEST_END, part, True
     following = steps[index + 1]
     if following["part"] != part:
         plan["wait"] = True

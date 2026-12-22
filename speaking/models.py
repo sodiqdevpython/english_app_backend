@@ -188,10 +188,65 @@ class IeltsQuestion(models.Model):
         return self.text
 
 
+class PracticeTopic(models.Model):
+    """Mavzu bo'yicha mashq: bitta qism (Part 1/2/3) uchun tayyor mavzu.
+
+    Savollar IELTS bazasidagi `bank` yozuvidan olinadi (Part 1 — mavzu savollari, Part 2 — kartochka va undan keyingi
+    savollar, Part 3 — shu kartochkaning muhokama savollari); so'z va iboralar (PracticePhrase) shu mavzuga yozilgan.
+    """
+
+    class Part(models.IntegerChoices):
+        ONE = 1, "Part 1"
+        TWO = 2, "Part 2"
+        THREE = 3, "Part 3"
+
+    part = models.PositiveSmallIntegerField("Qism", choices=Part.choices)
+    bank = models.ForeignKey(
+        IeltsTopic, on_delete=models.CASCADE, related_name="practice_topics", verbose_name="Savollar manbasi",
+        help_text="Part 1 uchun Part 1 mavzusi, Part 2 va 3 uchun kartochka.",
+    )
+    title = models.CharField("Nomi (inglizcha)", max_length=80)
+    title_uz = models.CharField("Nomi (o'zbekcha)", max_length=80)
+    order = models.PositiveSmallIntegerField("Tartib", default=0)
+    is_active = models.BooleanField("Faol", default=True)
+
+    class Meta:
+        ordering = ["part", "order", "id"]
+        unique_together = [("part", "bank")]
+        verbose_name = "Mashq mavzusi"
+        verbose_name_plural = "Mashq mavzulari"
+
+    def __str__(self):
+        return f"Part {self.part}: {self.title}"
+
+
+class PracticePhrase(models.Model):
+    """Mavzuga mos 7+ darajadagi so'z yoki collocation (tarjimasi bilan). Suhbat paytida maslahat sifatida chiqadi."""
+
+    class Kind(models.TextChoices):
+        WORD = "word", "So'z"
+        COLLOCATION = "collocation", "Collocation"
+
+    topic = models.ForeignKey(PracticeTopic, on_delete=models.CASCADE, related_name="phrases")
+    kind = models.CharField("Turi", max_length=12, choices=Kind.choices, default=Kind.WORD)
+    text = models.CharField("Inglizcha", max_length=80)
+    meaning_uz = models.CharField("Tarjimasi", max_length=120)
+    order = models.PositiveSmallIntegerField("Tartib", default=0)
+
+    class Meta:
+        ordering = ["topic", "kind", "order", "id"]
+        verbose_name = "Mashq so'zi"
+        verbose_name_plural = "Mashq so'zlari"
+
+    def __str__(self):
+        return f"{self.text} — {self.meaning_uz}"
+
+
 class Conversation(models.Model):
     class Kind(models.TextChoices):
         FREE = "free", "Erkin suhbat"
         IELTS = "ielts", "IELTS Speaking"
+        TOPIC = "topic", "Mavzu bo'yicha mashq"
 
     class Mode(models.TextChoices):
         A = "A", "A — ratsiya"
@@ -209,9 +264,18 @@ class Conversation(models.Model):
         Topic, on_delete=models.PROTECT, related_name="conversations", null=True, blank=True,
         help_text="Faqat eski (mavzuli) suhbatlarda. Erkin suhbat va IELTS'da bo'sh.",
     )
+    practice_topic = models.ForeignKey(
+        PracticeTopic, on_delete=models.SET_NULL, related_name="conversations", null=True, blank=True,
+        verbose_name="Mashq mavzusi", help_text="Faqat mavzu bo'yicha mashqda.",
+    )
     plan = models.JSONField(
         "IELTS rejasi", default=dict, blank=True,
         help_text="Suhbat boshida bazadan tasodifiy tanlangan savollar ketma-ketligi.",
+    )
+    hints = models.JSONField(
+        "Maslahat so'zlar", default=dict, blank=True,
+        help_text='Suhbat boshida belgilanadi: {"words": [...], "collocations": [...], "mine": [...]}. '
+                  "`mine` — o'quvchi lug'at bo'limida yodlayotgan so'zlar.",
     )
     step = models.PositiveSmallIntegerField("IELTS qadami", default=0, help_text="Hozir javob kutilayotgan savol.")
     mode = models.CharField("Rejim", max_length=1, choices=Mode.choices, default=Mode.A)
@@ -237,15 +301,25 @@ class Conversation(models.Model):
         return f"#{self.pk} {self.user} — {self.title_en}"
 
     @property
+    def is_scripted(self):
+        """Savollar tayyor rejadan beriladi (imtihon yoki mavzu bo'yicha mashq): har javobga AI chaqirilmaydi."""
+        return self.kind in (self.Kind.IELTS, self.Kind.TOPIC)
+
+    @property
     def title_en(self):
         if self.topic_id:
             return self.topic.title_en
+        if self.kind == self.Kind.TOPIC:
+            practice = self.practice_topic
+            return f"{practice.title} · Part {practice.part}" if practice else "Topic practice"
         return "IELTS Speaking" if self.kind == self.Kind.IELTS else "Free talk"
 
     @property
     def title_uz(self):
         if self.topic_id:
             return self.topic.title_uz
+        if self.kind == self.Kind.TOPIC:
+            return self.title_en if self.practice_topic_id else "Mavzu bo'yicha mashq"
         return "IELTS Speaking" if self.kind == self.Kind.IELTS else "Erkin suhbat"
 
 

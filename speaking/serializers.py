@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
-from .models import Conversation, Device, Report, Topic, Turn
-from .services import ielts
+from .models import Conversation, Device, PracticeTopic, Report, Topic, Turn
+from .services import hints, ielts
 
 
 class TopicSerializer(serializers.ModelSerializer):
@@ -20,15 +20,71 @@ class TopicSerializer(serializers.ModelSerializer):
 
 
 class TurnSerializer(serializers.ModelSerializer):
+    """`vocab` — shu gapda ishlatilgan maslahat so'zlar ([{"text", "meaning_uz", "match"}]): AI gapida ilova so'zni
+    ajratib tarjimasini ko'rsatadi, o'quvchi gapida esa "ishlatdingiz" deb belgilaydi. Suhbatning maslahat so'zlari
+    serializer kontekstida (`hints`) beriladi."""
+
+    vocab = serializers.SerializerMethodField()
+
     class Meta:
         model = Turn
-        fields = ["id", "order", "role", "part", "text", "created_at"]
+        fields = ["id", "order", "role", "part", "text", "vocab", "created_at"]
+
+    def get_vocab(self, obj):
+        return hints.find_used(obj.text, self.context.get("hints"))
 
 
-class UserTurnSerializer(serializers.ModelSerializer):
+class UserTurnSerializer(TurnSerializer):
     class Meta:
         model = Turn
-        fields = ["id", "order", "role", "part", "text", "audio_seconds", "stt_provider", "created_at"]
+        fields = ["id", "order", "role", "part", "text", "vocab", "audio_seconds", "stt_provider", "created_at"]
+
+
+class PracticeTopicBriefSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PracticeTopic
+        fields = ["id", "part", "title", "title_uz"]
+
+
+class PracticeTopicSerializer(serializers.ModelSerializer):
+    """Mavzular ro'yxati: nechta savol, kartochka (Part 2), so'z va collocation'lar, o'quvchining oxirgi natijasi."""
+
+    questions = serializers.SerializerMethodField()
+    cue_card = serializers.SerializerMethodField()
+    words = serializers.SerializerMethodField()
+    collocations = serializers.SerializerMethodField()
+    times = serializers.SerializerMethodField()
+    band = serializers.SerializerMethodField()
+
+    class Meta:
+        model = PracticeTopic
+        fields = ["id", "part", "title", "title_uz", "questions", "cue_card", "words", "collocations", "times", "band"]
+
+    def get_questions(self, obj):
+        return ielts.topic_question_count(obj)
+
+    def get_cue_card(self, obj):
+        return obj.bank.cue_card if obj.part == 2 else ""
+
+    def _phrases(self, obj):
+        cache = self.context.setdefault("_phrases", {})
+        if obj.pk not in cache:
+            cache[obj.pk] = hints.topic_phrases(obj)
+        return cache[obj.pk]
+
+    def get_words(self, obj):
+        return self._phrases(obj)["words"]
+
+    def get_collocations(self, obj):
+        return self._phrases(obj)["collocations"]
+
+    def get_times(self, obj):
+        """O'quvchi shu mavzuni necha marta yakunlagan."""
+        return (self.context.get("results") or {}).get(obj.pk, {}).get("times", 0)
+
+    def get_band(self, obj):
+        """Shu mavzudagi oxirgi natija (IELTS band) yoki null."""
+        return (self.context.get("results") or {}).get(obj.pk, {}).get("band")
 
 
 def _report(conversation):
@@ -40,6 +96,7 @@ def _report(conversation):
 
 class ConversationListSerializer(serializers.ModelSerializer):
     topic = TopicSerializer(read_only=True)
+    practice_topic = PracticeTopicBriefSerializer(read_only=True)
     title = serializers.CharField(source="title_uz", read_only=True)
     band = serializers.SerializerMethodField()
     parts = serializers.SerializerMethodField()
@@ -47,8 +104,8 @@ class ConversationListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Conversation
-        fields = ["id", "kind", "title", "topic", "mode", "status", "started_at", "ended_at", "total_audio_seconds",
-                  "band", "parts", "scores"]
+        fields = ["id", "kind", "title", "topic", "practice_topic", "mode", "status", "started_at", "ended_at",
+                  "total_audio_seconds", "band", "parts", "scores"]
 
     def get_band(self, obj):
         """Umumiy IELTS ball (hisobot tayyor bo'lsa)."""
@@ -73,12 +130,21 @@ class ConversationListSerializer(serializers.ModelSerializer):
 
 
 class ConversationDetailSerializer(ConversationListSerializer):
-    turns = TurnSerializer(many=True, read_only=True)
+    turns = serializers.SerializerMethodField()
     has_report = serializers.SerializerMethodField()
     ielts = serializers.SerializerMethodField()
+    hints = serializers.SerializerMethodField()
 
     class Meta(ConversationListSerializer.Meta):
-        fields = ConversationListSerializer.Meta.fields + ["turns", "has_report", "ielts"]
+        fields = ConversationListSerializer.Meta.fields + ["turns", "has_report", "ielts", "hints"]
+
+    def get_turns(self, obj):
+        return TurnSerializer(obj.turns.all(), many=True, context={"hints": obj.hints}).data
+
+    def get_hints(self, obj):
+        """Suhbat paytida ko'rsatiladigan so'zlar: mavzu so'zlari, collocation'lar va o'quvchining o'z so'zlari."""
+        saved = obj.hints or {}
+        return {group: saved.get(group) or [] for group in hints.GROUPS}
 
     def get_has_report(self, obj):
         return Report.objects.filter(conversation=obj).exists()
@@ -88,10 +154,11 @@ class ConversationDetailSerializer(ConversationListSerializer):
 
 
 class ConversationCreateSerializer(serializers.Serializer):
-    """`kind` — "free" yoki "ielts". Eski ilovalar `topic_id` yuboradi (mavzuli erkin suhbat)."""
+    """`kind` — "free", "ielts" yoki "topic" (`practice_topic_id` bilan). Eski ilovalar `topic_id` yuboradi."""
 
     kind = serializers.ChoiceField(choices=Conversation.Kind.choices, required=False)
     topic_id = serializers.IntegerField(required=False)
+    practice_topic_id = serializers.IntegerField(required=False)
     mode = serializers.ChoiceField(choices=Conversation.Mode.choices, default=Conversation.Mode.A)
 
     def validate_topic_id(self, value):
@@ -101,7 +168,14 @@ class ConversationCreateSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         if not attrs.get("kind") and not attrs.get("topic_id"):
-            raise serializers.ValidationError({"kind": "Suhbat turi ko'rsatilmadi (free yoki ielts)."})
+            raise serializers.ValidationError({"kind": "Suhbat turi ko'rsatilmadi (free, ielts yoki topic)."})
+        if attrs.get("kind") == Conversation.Kind.TOPIC:
+            topic = PracticeTopic.objects.filter(
+                pk=attrs.get("practice_topic_id"), is_active=True, bank__is_active=True
+            ).select_related("bank").first()
+            if topic is None:
+                raise serializers.ValidationError({"practice_topic_id": "Mavzu topilmadi yoki faol emas."})
+            attrs["practice_topic"] = topic
         return attrs
 
 

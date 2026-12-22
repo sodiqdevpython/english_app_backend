@@ -43,6 +43,18 @@ def _text_of(response) -> str:
     return "".join(block.text for block in response.content if getattr(block, "type", "") == "text").strip()
 
 
+_NAME_JUNK = re.compile(r"[^\w .'\-]", re.UNICODE)
+
+
+def learner_name(user) -> str:
+    """O'quvchining profildagi ismi (ilova ham shuni ko'rsatadi): ism, bo'lmasa login. Promptga qo'yilgani uchun
+    ortiqcha belgilardan tozalanadi."""
+    if user is None:
+        return ""
+    raw = (getattr(user, "first_name", "") or "").strip() or (getattr(user, "username", "") or "")
+    return " ".join(_NAME_JUNK.sub(" ", raw).split())[:60]
+
+
 def _topic_block(conversation) -> str:
     """Shu suhbatga xos ko'rsatma: mavzuli suhbatda mavzu, erkin suhbatda "mavzu yo'q" bloki."""
     topic = conversation.topic
@@ -58,6 +70,12 @@ def _topic_block(conversation) -> str:
         if topic.ai_instructions:
             lines.append(f"Topic-specific instructions: {topic.ai_instructions}")
     blocks = ["\n".join(lines), prompts.ASR_NOTE_CHAT]
+    name = learner_name(conversation.user)
+    if name:
+        blocks.append(prompts.LEARNER_NAME_BLOCK.format(name=name))
+    mine = [str(item.get("text") or "") for item in (conversation.hints or {}).get("mine") or []]
+    if any(mine):
+        blocks.append(prompts.LEARNER_WORDS_BLOCK.format(words=", ".join(word for word in mine if word)))
     if conversation.focus_notes:
         blocks.append(
             "The learner's recurring mistakes from previous sessions (create natural chances to use these "

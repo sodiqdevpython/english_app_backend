@@ -20,17 +20,18 @@ from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
 from . import errors, prompts
-from .models import AISettings, Conversation, Device, Report, Topic, Turn
+from .models import AISettings, Conversation, Device, PracticeTopic, Report, Topic, Turn
 from .serializers import (
     ConversationCreateSerializer,
     ConversationDetailSerializer,
     ConversationListSerializer,
     LiveTokenSerializer,
+    PracticeTopicSerializer,
     TopicSerializer,
     TurnSerializer,
     UserTurnSerializer,
 )
-from .services import ielts, live
+from .services import hints, ielts, live
 from .services.llm.claude import get_llm
 from .services.stt import router as stt_router
 from .services.usage import used_seconds_today
@@ -95,10 +96,34 @@ class TopicListView(generics.ListAPIView):
         return Topic.objects.filter(is_active=True).order_by("order", "id")
 
 
+class PracticeTopicListView(APIView):
+    """Mavzu bo'yicha mashq: har bir qism uchun tayyor mavzular, so'z va collocation'lari bilan (bitta so'rovda)."""
+
+    def get(self, request):
+        topics = (
+            PracticeTopic.objects.filter(is_active=True, bank__is_active=True)
+            .select_related("bank").prefetch_related("phrases", "bank__questions").order_by("part", "order", "id")
+        )
+        # O'quvchining shu mavzulardagi natijalari: necha marta yakunlagan va oxirgi bali
+        results = {}
+        done = (
+            Conversation.objects.filter(user=request.user, kind=Conversation.Kind.TOPIC,
+                                        practice_topic__isnull=False, status=Conversation.Status.READY)
+            .order_by("started_at").values_list("practice_topic_id", "report__overall_band")
+        )
+        for topic_id, band in done:
+            entry = results.setdefault(topic_id, {"times": 0, "band": None})
+            entry["times"] += 1
+            if band is not None:
+                entry["band"] = band
+        data = PracticeTopicSerializer(topics, many=True, context={"request": request, "results": results}).data
+        return Response([item for item in data if item["questions"]])
+
+
 class ConversationListCreateView(APIView):
     def get(self, request):
         """Suhbatlar tarixi. `?days=30` — faqat oxirgi 30 kun."""
-        qs = Conversation.objects.filter(user=request.user).select_related("topic", "report")
+        qs = Conversation.objects.filter(user=request.user).select_related("topic", "practice_topic", "report")
         try:
             days = int(request.query_params.get("days") or 0)
         except ValueError:
@@ -109,7 +134,8 @@ class ConversationListCreateView(APIView):
         return Response(ConversationListSerializer(qs, many=True, context={"request": request}).data)
 
     def post(self, request):
-        """Yangi suhbat. `kind`: "free" (erkin suhbat) yoki "ielts" (imtihon); eski ilovalar `topic_id` yuboradi."""
+        """Yangi suhbat. `kind`: "free" (erkin suhbat), "ielts" (imtihon) yoki "topic" (tanlangan mavzu bo'yicha
+        mashq, `practice_topic_id` bilan); eski ilovalar `topic_id` yuboradi."""
         from .services.analysis.report import recurring_focus_notes
 
         serializer = ConversationCreateSerializer(data=request.data)
@@ -121,16 +147,23 @@ class ConversationListCreateView(APIView):
 
         fields = dict(user=request.user, mode=data["mode"], kind=Conversation.Kind.FREE)
         part = 0
-        if data.get("kind") == Conversation.Kind.IELTS:
+        if data.get("kind") == Conversation.Kind.TOPIC:
+            practice = data["practice_topic"]
+            plan = ielts.build_topic_plan(practice)
+            fields.update(kind=Conversation.Kind.TOPIC, practice_topic=practice, plan=plan,
+                          hints=hints.build(request.user, practice))
+            first_line, part = ielts.opening(plan), plan["steps"][0]["part"]
+        elif data.get("kind") == Conversation.Kind.IELTS:  # imtihon: maslahat so'zlar ko'rsatilmaydi
             plan = ielts.build_plan(request.user)
             fields.update(kind=Conversation.Kind.IELTS, plan=plan)
             first_line, part = ielts.opening(plan), plan["steps"][0]["part"]
         elif data.get("topic_id"):
             topic = Topic.objects.get(pk=data["topic_id"])
-            fields.update(topic=topic, focus_notes=recurring_focus_notes(request.user))
+            fields.update(topic=topic, focus_notes=recurring_focus_notes(request.user),
+                          hints=hints.build(request.user))
             first_line = topic.opening_line
         else:
-            fields.update(focus_notes=recurring_focus_notes(request.user))
+            fields.update(focus_notes=recurring_focus_notes(request.user), hints=hints.build(request.user))
             first_line = random.choice(prompts.FREE_OPENERS)
         with transaction.atomic():
             conversation = Conversation.objects.create(**fields)
@@ -142,7 +175,8 @@ class ConversationListCreateView(APIView):
 class ConversationDetailView(APIView):
     def get(self, request, pk):
         conversation = get_object_or_404(
-            Conversation.objects.select_related("topic").prefetch_related("turns"), pk=pk, user=request.user
+            Conversation.objects.select_related("topic", "practice_topic").prefetch_related("turns"),
+            pk=pk, user=request.user,
         )
         return Response(ConversationDetailSerializer(conversation, context={"request": request}).data)
 
@@ -237,9 +271,10 @@ class TurnCreateView(APIView):
     def _reply(conversation, cfg, fields, audio_path=None, ext=""):
         """Javobni oladi, so'ng o'quvchi va AI navbatlarini bitta tranzaksiyada saqlaydi.
 
-        Erkin suhbatda javobni Claude yozadi; IELTS'da keyingi savol tayyor rejadan olinadi (AI chaqirilmaydi).
+        Erkin suhbatda javobni Claude yozadi; imtihon va mavzu bo'yicha mashqda keyingi savol tayyor rejadan
+        olinadi (AI chaqirilmaydi).
         """
-        is_ielts = conversation.kind == Conversation.Kind.IELTS
+        is_ielts = conversation.is_scripted
         reply, ai_ms = None, None
         if not is_ielts:
             history = list(conversation.turns.order_by("order"))
@@ -287,8 +322,8 @@ class TurnCreateView(APIView):
 
         return Response(
             {
-                "user_turn": UserTurnSerializer(user_turn).data,
-                "ai_turn": TurnSerializer(ai_turn).data,
+                "user_turn": UserTurnSerializer(user_turn, context={"hints": ai_turn.conversation.hints}).data,
+                "ai_turn": TurnSerializer(ai_turn, context={"hints": ai_turn.conversation.hints}).data,
                 "usage": {"used_seconds_today": round(used + duration), "daily_limit_seconds": limit_seconds},
                 "status": ai_turn.conversation.status,
                 "ielts": ielts.state(ai_turn.conversation),

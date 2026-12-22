@@ -14,9 +14,10 @@ from concurrent.futures import ThreadPoolExecutor
 from django.db import connections, transaction
 from django.utils import timezone
 
+from speaking import prompts
 from speaking.models import AISettings, Conversation, Report, Turn
-from speaking.services import ielts
-from speaking.services.llm.claude import get_llm
+from speaking.services import hints, ielts
+from speaking.services.llm.claude import get_llm, learner_name
 from speaking.services.stt import router as stt_router
 
 logger = logging.getLogger(__name__)
@@ -180,14 +181,40 @@ def build_transcript(turns, by_part=False, cue=None):
 
 
 def sections_for(conversation, turns) -> list:
-    """Baholanadigan bo'limlar: IELTS'da o'quvchi gapirgan qismlar ([1, 2, 3]), boshqa suhbatda bitta ([0])."""
-    if conversation.kind == Conversation.Kind.IELTS:
+    """Baholanadigan bo'limlar: imtihon va mavzu bo'yicha mashqda o'quvchi gapirgan qismlar ([1, 2, 3]), erkin
+    suhbatda bitta ([0])."""
+    if conversation.is_scripted:
         return ielts.parts_spoken(turns) or [0]
     return [0]
 
 
+def _shown_words(conversation) -> str:
+    """Suhbat paytida ekranda turgan mavzu so'zlari (baholovchi ularni o'quvchi ishlatganini aytib o'tishi uchun)."""
+    saved = conversation.hints or {}
+    shown = [str(item.get("text") or "") for group in ("words", "collocations") for item in saved.get(group) or []]
+    shown = [text for text in shown if text]
+    if not shown:
+        return ""
+    return (
+        "\nDuring the session the app showed the learner these useful words and phrases for the topic: "
+        + "; ".join(shown) + ".\n"
+        "If the learner used some of them correctly, say so in the vocabulary comment. Do not lower any band because "
+        "they were not used."
+    )
+
+
 def build_prompt(conversation, turns, sections):
-    if conversation.kind == Conversation.Kind.IELTS:
+    if conversation.kind == Conversation.Kind.TOPIC:
+        names = ", ".join(PART_NAMES.get(p, f"Part {p}") for p in sections)
+        practice = conversation.practice_topic
+        topic = f" on the topic \"{practice.title}\"" if practice else ""
+        intro = (
+            f"Session type: IELTS Speaking practice{topic}: only {names}. The examiner's lines are a fixed script.\n"
+            f"Return one item in `sections` for it, with part = {', '.join(str(p) for p in sections)}."
+            + _shown_words(conversation)
+        )
+        transcript = build_transcript(turns, by_part=True, cue=(conversation.plan or {}).get("cue"))
+    elif conversation.kind == Conversation.Kind.IELTS:
         names = ", ".join(PART_NAMES.get(p, f"Part {p}") for p in sections)
         intro = (
             "Session type: mock IELTS Speaking test. The examiner's lines are a fixed script.\n"
@@ -202,6 +229,9 @@ def build_prompt(conversation, turns, sections):
             "Return exactly one item in `sections`, with part = 0, for the whole conversation."
         )
         transcript = build_transcript(turns)
+    name = learner_name(conversation.user)
+    if name:
+        intro += "\n" + prompts.LEARNER_NAME_REPORT.format(name=name)
     return (
         f"{intro}\n\n"
         "Transcript (the number in brackets is turn_order; LEARNER lines are automatic speech recognition):\n"
@@ -266,7 +296,7 @@ def score(analysis, sections) -> dict:
 
 
 def generate(conversation_id):
-    conversation = Conversation.objects.select_related("topic", "user").get(pk=conversation_id)
+    conversation = Conversation.objects.select_related("topic", "practice_topic", "user").get(pk=conversation_id)
     cfg = AISettings.load()
     turns = list(conversation.turns.order_by("order"))
 
@@ -303,6 +333,9 @@ def generate(conversation_id):
         "next_steps_uz": analysis.get("next_steps_uz", []),
         "summary_uz": analysis.get("summary_uz", ""),
         "disclaimer_uz": DISCLAIMER_UZ,
+        # Suhbat paytida ko'rsatilgan so'zlardan o'quvchi o'zi ishlatganlari (matndan topiladi, AI baholamaydi)
+        "used_phrases": hints.used_in_turns(turns, conversation.hints),
+        "shown_phrases": hints.total(conversation.hints),
     }
     with transaction.atomic():
         Report.objects.update_or_create(
