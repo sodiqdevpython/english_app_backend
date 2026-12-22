@@ -125,6 +125,11 @@ class TopicPracticeTests(TestCase):
         self.user = get_user_model().objects.create_user("ali", password="secret123")
         self.client = APIClient()
         self.client.force_authenticate(self.user)
+        # imtihonchi qarori (AI): bu testlarda har gap javob deb olinadi; so'rovlar test_examiner.py'da
+        patcher = mock.patch("speaking.services.llm.claude.ClaudeLLM.examiner_decision",
+                             return_value=({"action": "answer", "say": ""}, 5))
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def topic(self, part):
         return PracticeTopic.objects.filter(part=part).select_related("bank").first()
@@ -196,7 +201,7 @@ class TopicPracticeTests(TestCase):
             body = self.say(cid)
         self.assertEqual(body["ai_turn"]["text"], "Thank you. That is the end of this practice.")
         self.assertEqual((body["status"], body["ielts"]["stage"]), ("report_pending", "finished"))
-        chat.assert_not_called()  # savollar tayyor: har javobga AI chaqirilmaydi
+        chat.assert_not_called()  # savollar tayyor: imtihonchi gaplarini AI yozmaydi
 
         prompt = analyze.call_args.args[1]
         self.assertIn(f'IELTS Speaking practice on the topic "{topic.title}": only Part 1', prompt)

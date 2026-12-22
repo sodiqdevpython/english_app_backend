@@ -1,8 +1,10 @@
 """IELTS Speaking imtihon ketma-ketligi.
 
 Savollar bazadan (IeltsTopic / IeltsQuestion) tasodifiy tanlanadi, imtihonchi gaplari esa tayyor skript: haqiqiy
-imtihonda ham imtihonchi savollarni o'qib beradi. Shu sabab IELTS suhbatida har javobga AI chaqirilmaydi — keyingi
-savol darhol keladi; AI (Haiku) faqat oxirida baho qo'yadi.
+imtihonda ham imtihonchi savollarni o'qib beradi. Savol matnlarini AI yozmaydi, lekin o'quvchi gapidan keyin
+imtihonchi nima qilishini AI hal qiladi (`decide`): gap javob bo'lsa — keyingi savol; o'quvchi savolni qaytarishni
+yoki tushuntirishni so'rasa — o'sha savolda qolinadi (AI qaytaradi yoki sodda so'zlar bilan aytib beradi); "bilmayman,
+keyingisi" desa — keyingi savolga o'tiladi. Uzun gap aniq javob, unda AI'dan so'ralmaydi. Bahoni oxirida AI qo'yadi.
 
 Suhbat boshida reja tuziladi va `Conversation.plan`da saqlanadi:
 
@@ -10,17 +12,24 @@ Suhbat boshida reja tuziladi va `Conversation.plan`da saqlanadi:
      "cue": {"prompt": "...", "points": [...]},   # Part 2 kartochkasi
      "topics": [12, 30, 7, 41],                   # tanlangan IeltsTopic id'lari (keyingi safar takrorlanmasin)
      "wait": False,                               # qism tugadi, o'quvchi "keyingi qism"ni bosishi kutilmoqda
-     "probed": [3]}                               # qisqa javobdan keyin "yana ayting" deyilgan qadamlar
+     "probed": [3],                               # qisqa javobdan keyin "yana ayting" deyilgan qadamlar
+     "holds": {"3": 1}}                           # qadam -> necha marta qaytarildi/tushuntirildi
+
+Qadamdagi `q` — savolning o'zi (kirish gapisiz): qaytarib aytish va AI uchun.
 
 `Conversation.step` — hozir javob kutilayotgan qadam. Tartib: Part 1 (to'liq) -> Part 2 -> Part 3.
 
 Mavzu bo'yicha mashq (`Conversation.Kind.TOPIC`) ham shu mexanizmda ishlaydi, faqat rejada bitta qism va bitta mavzu
 bo'ladi (`build_topic_plan`): o'quvchi mavzuni o'zi tanlaydi, savollar shu mavzudan beriladi.
 """
+import logging
 import random
+import re
 
 from speaking import errors
-from speaking.models import Conversation, IeltsQuestion, IeltsTopic
+from speaking.models import Conversation, IeltsQuestion, IeltsTopic, Turn
+
+logger = logging.getLogger(__name__)
 
 PART1_OPENING_QUESTIONS = 3
 PART1_TOPICS = 2
@@ -64,6 +73,20 @@ PROBES = {
     3: ["Why do you think that is?", "Could you explain that a little more?"],
 }
 LONG_TURN_PROBE = "Can you tell me anything more about that?"
+
+# O'quvchi gapidan keyin imtihonchi nima qiladi (AI qarori, `decide`)
+ANSWERED, REPEAT, EXPLAIN, SKIP = "answer", "repeat", "explain", "skip"
+HOLD_ACTIONS = (REPEAT, EXPLAIN)   # o'sha savolda qolinadi
+MAX_HOLDS = 3                      # bitta savol shuncha marta qaytariladi/tushuntiriladi, keyin imtihonchi davom etadi
+DECIDE_MAX_WORDS = 35              # bundan uzun gap — aniq javob: AI'dan so'ralmaydi
+REPEAT_LINE = "Of course. {question}"
+MOVE_ON = "No problem, let's move on. {line}"
+MOVE_ON_INTRO = "No problem. {line}"  # keyingi gapning o'zida kirish bor ("Let's move on to talk about ...")
+# AI javob bermagan paytdagi zaxira: faqat eng aniq "qaytaring" iboralari
+_ASKS_AGAIN = re.compile(
+    r"\b(repeat|pardon|once more|one more time|(say|ask) (it|that|this) again|question again"
+    r"|did ?n[o']?t (hear|catch)|(do|did|ca) ?n[o']?t understand|cannot understand)\b", re.IGNORECASE)
+_ASKS_AGAIN_MAX_WORDS = 12
 
 
 class IeltsBankEmpty(errors.AppError):
@@ -135,21 +158,21 @@ def build_plan(user, rng=None) -> dict:
                 text = PART1_INTRO.format(title=topic.title, question=question)
             else:
                 text = PART1_SWITCH[(index - 1) % len(PART1_SWITCH)].format(title=topic.title, question=question)
-            steps.append({"part": 1, "type": ANSWER, "text": text})
+            steps.append({"part": 1, "type": ANSWER, "text": text, "q": question})
         used.append(topic.id)
 
     # Part 2: kartochka + qisqa savol
     card = _pick(cards, 1, recent, rng)[0]
     used.append(card.id)
-    steps.append({"part": 2, "type": LONG, "text": PART2_INTRO.format(cue=card.cue_card)})
+    steps.append({"part": 2, "type": LONG, "text": PART2_INTRO.format(cue=card.cue_card), "q": card.cue_card})
     for question in _questions(card, 2, PART2_FOLLOW_UPS, rng):
-        steps.append({"part": 2, "type": ANSWER, "text": question})
+        steps.append({"part": 2, "type": ANSWER, "text": question, "q": question})
 
     # Part 3: shu kartochka mavzusidagi muhokama
     for n, question in enumerate(_questions(card, 3, PART3_QUESTIONS, rng)):
         text = question if n else PART3_INTRO.format(
             title=_lower_first(card.title), theme=card.theme or _lower_first(card.title), question=question)
-        steps.append({"part": 3, "type": ANSWER, "text": text})
+        steps.append({"part": 3, "type": ANSWER, "text": text, "q": question})
 
     return {
         "steps": steps,
@@ -166,19 +189,19 @@ def _topic_steps(practice_topic, rng):
     if part == 1:
         questions = _questions(bank, 1, TOPIC_PART1_QUESTIONS, rng, keep_first=True)
         return [
-            {"part": 1, "type": ANSWER,
+            {"part": 1, "type": ANSWER, "q": question,
              "text": question if n else TOPIC_PART1_INTRO.format(title=bank.title, question=question)}
             for n, question in enumerate(questions)
         ]
     if part == 2:
         if not bank.cue_card:
             return []
-        steps = [{"part": 2, "type": LONG, "text": PART2_INTRO.format(cue=bank.cue_card)}]
-        return steps + [{"part": 2, "type": ANSWER, "text": question}
+        steps = [{"part": 2, "type": LONG, "text": PART2_INTRO.format(cue=bank.cue_card), "q": bank.cue_card}]
+        return steps + [{"part": 2, "type": ANSWER, "text": question, "q": question}
                         for question in _questions(bank, 2, TOPIC_PART2_FOLLOW_UPS, rng)]
     theme = bank.theme or _lower_first(bank.title)
     return [
-        {"part": 3, "type": ANSWER,
+        {"part": 3, "type": ANSWER, "q": question,
          "text": question if n else TOPIC_PART3_INTRO.format(theme=theme, question=question)}
         for n, question in enumerate(_questions(bank, 3, TOPIC_PART3_QUESTIONS, rng))
     ]
@@ -235,7 +258,7 @@ def state(conversation):
 
     in_part = [i for i, step in enumerate(steps) if step["part"] == part]
     current = index if stage in (ANSWER, LONG) else in_part[-1]
-    probed = index in plan.get("probed", [])
+    probed = index in plan.get("probed", []) or bool((plan.get("holds") or {}).get(str(index)))
     return {
         "part": part,
         "stage": stage,
@@ -248,11 +271,52 @@ def state(conversation):
     }
 
 
-def answer(conversation, text: str, rng=None):
-    """O'quvchi javobidan keyingi imtihonchi gapi.
+def _question(plan, step) -> str:
+    """Qadamdagi savolning o'zi (eski rejalarda `q` yo'q: unda butun gap)."""
+    return step.get("q") or step["text"]
 
-    Suhbatning `plan` va `step` maydonlarini o'zgartiradi (saqlash chaqiruvchida). Qaytaradi:
-    (javob qaysi qismga tegishli, imtihonchi gapi, shu gap qismi, imtihon tugadimi).
+
+def decide(conversation, text: str, cfg):
+    """O'quvchi gapi javobmi yoki savolni qaytarish/tushuntirish so'rovimi — AI hal qiladi.
+
+    Tranzaksiyadan TASHQARIDA chaqiriladi (tarmoq so'rovi). `answer`ga beriladigan qarorni qaytaradi:
+    {"step": qaysi qadam uchun, "action": answer|repeat|explain|skip, "say": imtihonchi gapi, "ms": AI vaqti};
+    qaror kerak bo'lmasa (uzun gap — aniq javob; hozir javob kutilmayapti) None.
+
+    Suhbatni hech qachon to'xtatmaydi: AI javob bermasa eng aniq "qaytaring" iboralarigina taniladi, qolgani javob
+    deb olinadi.
+    """
+    steps, plan, index = _steps(conversation), conversation.plan or {}, conversation.step
+    if index >= len(steps) or plan.get("wait") or len(text.split()) > DECIDE_MAX_WORDS:
+        return None
+    step = steps[index]
+    long_turn = step["type"] == LONG
+    question = _question(plan, step)
+    points = (plan.get("cue") or {}).get("points") if long_turn else None
+    if points:
+        question = f"{question} You should say: {'; '.join(points)}."
+    last_line = (conversation.turns.filter(role=Turn.Role.AI).order_by("-order").values_list("text", flat=True).first()
+                 or step["text"])
+    try:
+        from speaking.services.llm.claude import get_llm
+
+        result, ms = get_llm().examiner_decision(
+            conversation, part=step["part"], question=question, last_line=last_line, text=text,
+            long_turn=long_turn, cfg=cfg)
+        return {"step": index, "action": result["action"], "say": result.get("say") or "", "ms": ms}
+    except Exception as exc:  # noqa: BLE001 — imtihonchi qarori suhbatni hech qachon buzmasin
+        if not isinstance(exc, errors.AIUnavailable):
+            logger.exception("Imtihonchi qarorini olib bo'lmadi")
+    asks = len(text.split()) <= _ASKS_AGAIN_MAX_WORDS and _ASKS_AGAIN.search(text)
+    return {"step": index, "action": REPEAT if asks else ANSWERED, "say": "", "ms": None}
+
+
+def answer(conversation, text: str, rng=None, decision=None):
+    """O'quvchi gapidan keyingi imtihonchi gapi.
+
+    `decision` — `decide` qaytargan AI qarori (yo'q bo'lsa gap javob deb olinadi). Suhbatning `plan` va `step`
+    maydonlarini o'zgartiradi (saqlash chaqiruvchida). Qaytaradi:
+    (gap qaysi qismga tegishli, imtihonchi gapi, shu gap qismi, imtihon tugadimi).
     """
     rng = rng or random
     steps, plan, index = _steps(conversation), dict(conversation.plan or {}), conversation.step
@@ -262,9 +326,21 @@ def answer(conversation, text: str, rng=None):
     part = step["part"]
     words = len(text.split())
     probed = list(plan.get("probed", []))
+    # qaror boshqa qadam uchun chiqqan bo'lsa (ikki so'rov ketma-ket kelgan) hisobga olinmaydi
+    action = decision["action"] if decision and decision.get("step") == index else ANSWERED
+
+    if action in HOLD_ACTIONS:
+        holds = dict(plan.get("holds") or {})
+        if holds.get(str(index), 0) < MAX_HOLDS:  # o'sha savolda qolinadi: qadam ham, savol raqami ham o'zgarmaydi
+            holds[str(index)] = holds.get(str(index), 0) + 1
+            plan["holds"] = holds
+            conversation.plan = plan
+            line = decision.get("say") or REPEAT_LINE.format(question=_question(plan, step))
+            return part, line, part, False
+        action = SKIP  # juda ko'p so'raldi: imtihonchi davom etadi
 
     short = words < (SHORT_LONG_TURN_WORDS if step["type"] == LONG else SHORT_ANSWER_WORDS)
-    if short and index not in probed:
+    if short and index not in probed and action != SKIP:
         probed.append(index)
         plan["probed"] = probed
         conversation.plan = plan
@@ -281,8 +357,11 @@ def answer(conversation, text: str, rng=None):
         conversation.plan = plan
         return part, PART_END.format(part=part), part, False
     conversation.plan = plan
-    # Uzun javobdan keyin imtihonchi avval rahmat aytadi, so'ng qisqa savol beradi
-    line = f"Thank you. {following['text']}" if step["type"] == LONG else following["text"]
+    if action == SKIP:
+        has_intro = following.get("q") and following["text"] != following["q"]
+        line = (MOVE_ON_INTRO if has_intro else MOVE_ON).format(line=following["text"])
+    else:  # uzun javobdan keyin imtihonchi avval rahmat aytadi, so'ng qisqa savol beradi
+        line = f"Thank you. {following['text']}" if step["type"] == LONG else following["text"]
     return part, line, part, False
 
 

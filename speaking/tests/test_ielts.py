@@ -84,6 +84,11 @@ class IeltsFlowTests(TestCase):
         self.user = get_user_model().objects.create_user("ali", password="secret123")
         self.client = APIClient()
         self.client.force_authenticate(self.user)
+        # imtihonchi qarori (AI): bu testlarda har gap javob deb olinadi; so'rovlar test_examiner.py'da
+        patcher = mock.patch("speaking.services.llm.claude.ClaudeLLM.examiner_decision",
+                             return_value=({"action": "answer", "say": ""}, 5))
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def start(self):
         resp = self.client.post(URL, {"kind": "ielts"}, format="json")
@@ -164,7 +169,7 @@ class IeltsFlowTests(TestCase):
             body = self.say(cid)
         self.assertEqual(body["ai_turn"]["text"], "Thank you very much. That is the end of the speaking test.")
         self.assertEqual((body["status"], body["ielts"]["stage"]), ("report_pending", "finished"))
-        chat.assert_not_called()  # imtihonda har javobga AI chaqirilmaydi
+        chat.assert_not_called()  # imtihonchi gaplarini AI yozmaydi: savollar tayyor
 
         # natija IELTS formatida: qismlar bo'yicha va umumiy ball
         prompt = analyze.call_args.args[1]
@@ -173,6 +178,7 @@ class IeltsFlowTests(TestCase):
         self.assertIn("=== Part 2 (long turn on a cue card) ===", prompt)
         self.assertIn(f"Cue card: {plan['cue']['prompt']}", prompt)
         self.assertIn("EXAMINER: Thank you. That is the end of Part 1.", prompt)
+        self.assertNotIn("asked to hear a question again", prompt)  # bunday so'rov bo'lmagan
         report = self.client.get(f"{URL}{cid}/report/").json()["report"]
         self.assertEqual((report["format"], report["kind"]), ("ielts", "ielts"))
         self.assertEqual([(p["part"], p["band"], p["comment_uz"]) for p in report["parts"]],

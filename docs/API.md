@@ -64,7 +64,8 @@ Uch xil suhbat bor (`kind`):
 
 - `free` — **erkin suhbat**: mavzu oldindan berilmaydi, o'quvchi xohlagan narsasi haqida gapiradi, javobni Claude yozadi;
 - `ielts` — **IELTS Speaking imtihoni**: Part 1 → Part 2 → Part 3. Savollar bazadan (admin: «IELTS mavzulari»)
-  tasodifiy tanlanadi, imtihonchi gaplari tayyor skript — har javobga AI chaqirilmaydi, keyingi savol darhol keladi;
+  tasodifiy tanlanadi, savollar tayyor skript. O'quvchi gapidan keyin imtihonchi nima qilishini AI hal qiladi
+  (pastda «Savolni qaytarish»); uzun gap aniq javob — unda AI'dan so'ralmaydi, keyingi savol darhol keladi;
 - `topic` — **mavzu bo'yicha mashq**: o'quvchi mavzuni o'zi tanlaydi (`practice_topic_id`), shu mavzuning savollari
   beriladi (bitta qism: Part 1 — 6 ta savol, Part 2 — kartochka + 2 ta qisqa savol, Part 3 — 6 ta savol). Imtihon
   kabi tayyor skript (`ielts` holati shu ko'rinishda keladi, `part_done` bo'lmaydi), oxirgi javobdan keyin baholanadi.
@@ -115,6 +116,15 @@ qo'shimcha so'zlar hisobga olinadi (`speaking/services/hints.py`).
 `question` / `questions` — shu qism ichidagi savol tartibi. Part 1: 11 ta savol (3 ta mavzu), Part 2: kartochka +
 1 ta qisqa savol, Part 3: 5 ta savol. Juda qisqa javobdan keyin imtihonchi bir marta «yana ayting» deydi.
 Oxirgi 6 ta imtihonda tushgan mavzular qayta tushmaydi.
+
+**Savolni qaytarish (`ielts` va `topic`).** O'quvchi javob bermay «savolni qaytaring», «tushunmadim», «bu so'z nima
+degani?» desa, keyingi savolga o'tilmaydi: `ai_turn.text` — o'sha savolning qaytarilgani yoki sodda so'zlar bilan
+tushuntirilgani, `ielts.question` va `ielts.stage` o'zgarmaydi (Part 2 kartochkasida `prep_seconds` qayta
+berilmaydi — 0). «Bilmayman, keyingisi» desa imtihonchi «No problem, let's move on. …» deb keyingi savolni beradi.
+Gap javobmi yoki shunday so'rovmi — buni AI (Claude Haiku, ~1 soniya) hal qiladi; 35 so'zdan uzun gap so'rovsiz
+javob deb olinadi. Bitta savol ko'pi bilan 3 marta qaytariladi/tushuntiriladi, so'ng imtihonchi davom etadi. AI
+javob bermasa mashq to'xtamaydi: eng aniq «repeat / pardon / don't understand» iboralarigina taniladi, qolgani javob.
+Ilova uchun hech narsa o'zgarmaydi: u `ai_turn`ni ko'rsatib o'qiydi va `ielts` holatiga qaraydi.
 
 `POST /speaking/conversations/{id}/turns/` — bitta gap, ikki xil ko'rinishda:
 

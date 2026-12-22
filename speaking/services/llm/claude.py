@@ -20,6 +20,20 @@ _client = None
 
 REFUSAL_REPLY = "Let's talk about something a little different. What else would you like to tell me about this topic?"
 
+# Imtihonchi qarori (examiner_decision): o'quvchi gapidan keyin imtihonchi nima qiladi
+EXAMINER_ACTIONS = ("answer", "repeat", "explain", "skip")
+EXAMINER_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "action": {"type": "string", "enum": list(EXAMINER_ACTIONS)},
+        "say": {"type": "string"},
+    },
+    "required": ["action", "say"],
+    "additionalProperties": False,
+}
+EXAMINER_MAX_TOKENS = 600
+EXAMINER_TIMEOUT = 8.0  # soniya; o'tib ketsa suhbat AI'siz davom etadi
+
 
 def get_client():
     global _client
@@ -167,6 +181,52 @@ class ClaudeLLM:
         if response.stop_reason == "max_tokens":
             raise RuntimeError("Claude hisobot javobi max_tokens'da kesildi")
         return json.loads(_text_of(response))
+
+    def examiner_decision(self, conversation, *, part, question, last_line, text, long_turn, cfg):
+        """Skriptli suhbat (imtihon, mavzu mashqi): o'quvchi gapi javobmi yoki savolni qaytarish/tushuntirish
+        so'rovimi — shuni AI aniqlaydi. ({"action": ..., "say": ...}, ms) qaytaradi.
+
+        Kichik va tez so'rov: bitta gap, qisqa JSON javob. Har qanday nosozlikda AIUnavailable — chaqiruvchi
+        (ielts.decide) bunda suhbatni to'xtatmaydi.
+        """
+        where = prompts.EXAMINER_WHERE_LONG if long_turn else prompts.EXAMINER_WHERE_ANSWER.format(part=part)
+        user_prompt = prompts.EXAMINER_DECISION_USER.format(
+            where=where, question=_one_line(question), last_line=_one_line(last_line), text=_one_line(text))
+        started = time.monotonic()
+        try:
+            response = get_client().with_options(max_retries=0).messages.create(
+                model=cfg.chat_model,
+                max_tokens=EXAMINER_MAX_TOKENS,
+                system=prompts.EXAMINER_DECISION_PROMPT,
+                messages=[{"role": "user", "content": user_prompt}],
+                output_config={"effort": "low", "format": {"type": "json_schema", "schema": EXAMINER_SCHEMA}},
+                timeout=EXAMINER_TIMEOUT,
+            )
+        except anthropic.APIError as exc:
+            latency = int((time.monotonic() - started) * 1000)
+            logger.warning("Claude imtihonchi qarori xatosi: %s", exc)
+            costs.log_llm(model=cfg.chat_model, purpose="examiner", latency_ms=latency, success=False,
+                          error=str(exc), conversation=conversation, user=conversation.user)
+            raise errors.AIUnavailable() from exc
+        latency = int((time.monotonic() - started) * 1000)
+        costs.log_llm(model=cfg.chat_model, purpose="examiner", usage=response.usage, latency_ms=latency,
+                      conversation=conversation, user=conversation.user)
+        if response.stop_reason != "end_turn":  # refusal, max_tokens, schema_enforcement_failed: javob yaroqsiz
+            logger.warning("Claude imtihonchi qarori yaroqsiz: stop_reason=%s", response.stop_reason)
+            raise errors.AIUnavailable()
+        try:
+            data = json.loads(_text_of(response))
+            action = data["action"]
+        except (ValueError, KeyError, TypeError) as exc:
+            raise errors.AIUnavailable() from exc
+        if action not in EXAMINER_ACTIONS:
+            raise errors.AIUnavailable()
+        return {"action": action, "say": clean_spoken_text(str(data.get("say") or ""))}, latency
+
+
+def _one_line(text) -> str:
+    """Promptdagi qo'shtirnoq ichiga qo'yiladigan matn: bir satr, ichki qo'shtirnoqlar oddiy tirnoqqa."""
+    return " ".join(str(text or "").split()).replace('"', "'")
 
 
 def get_llm():

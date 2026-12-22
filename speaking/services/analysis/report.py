@@ -203,6 +203,12 @@ def _shown_words(conversation) -> str:
     )
 
 
+HOLD_NOTE = (
+    "\nWhen the learner asked to hear a question again or to have it explained, the examiner did so. That is a normal "
+    "part of the test: do not list such a request as a mistake and do not lower a band for it."
+)
+
+
 def build_prompt(conversation, turns, sections):
     if conversation.kind == Conversation.Kind.TOPIC:
         names = ", ".join(PART_NAMES.get(p, f"Part {p}") for p in sections)
@@ -213,6 +219,7 @@ def build_prompt(conversation, turns, sections):
             f"Return one item in `sections` for it, with part = {', '.join(str(p) for p in sections)}."
             + _shown_words(conversation)
         )
+        intro += HOLD_NOTE if (conversation.plan or {}).get("holds") else ""
         transcript = build_transcript(turns, by_part=True, cue=(conversation.plan or {}).get("cue"))
     elif conversation.kind == Conversation.Kind.IELTS:
         names = ", ".join(PART_NAMES.get(p, f"Part {p}") for p in sections)
@@ -221,6 +228,7 @@ def build_prompt(conversation, turns, sections):
             f"Sections the learner completed: {names}.\n"
             f"Return one item in `sections` for each of them, with part = {', '.join(str(p) for p in sections)}."
         )
+        intro += HOLD_NOTE if (conversation.plan or {}).get("holds") else ""
         transcript = build_transcript(turns, by_part=True, cue=(conversation.plan or {}).get("cue"))
     else:
         topic = f" on the topic \"{conversation.topic.title_en}\"" if conversation.topic else ""

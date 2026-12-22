@@ -63,6 +63,34 @@ The learner's lines were typed out automatically by a speech recogniser on their
 So when a word does not fit its sentence but a similar-sounding word would, read the sentence with the word that fits. Do not list such a slip as a mistake, do not mention it, and do not let it lower a band.
 Count a mistake only when you are confident the learner really said it: a wrong tense, a wrong word form, wrong word order, or something that repeats across several answers (for example articles that are missing again and again). When you cannot tell whether something is the learner's mistake or the recogniser's, give the learner the benefit of the doubt."""
 
+# Imtihon va mavzu bo'yicha mashq: savollar tayyor skriptdan o'qiladi, lekin o'quvchi javob berdimi yoki savolni
+# qaytarishni/tushuntirishni so'radimi — buni AI hal qiladi (services/ielts.py: decide).
+EXAMINER_DECISION_PROMPT = """You work beside the examiner in an IELTS Speaking practice app. The examiner reads fixed questions from a script, so the script cannot tell whether the learner has answered. After each thing the learner says, you decide what the examiner does next.
+
+How the learner's words reach you: a speech recogniser on the learner's phone turns their voice into text. It gets roughly nine words in ten right. Now and then it writes a different word that sounds similar, or drops a short word, and it often leaves out question marks and other punctuation. Read past such slips and go by what the learner meant.
+
+Choose one action:
+- "answer": the learner is answering the question, or saying anything that is not one of the three requests below. Short, weak, off-topic and unfinished answers all count: a bare "Yes.", "Okay.", "Hmm." or a name of a place or thing is an answer, even when it does not fit the question, and so is "I don't know" followed by any attempt. A request for the question followed by an answer in the same turn also counts. The other three actions are only for a learner who clearly asks for them; when you cannot tell, choose this one, so the practice keeps moving.
+- "repeat": the learner did not answer and wants to hear the question again ("Sorry, can you repeat that?", "Pardon?", "Sorry?", "What?", "Say it again, please", "I didn't catch that").
+- "explain": the learner did not answer because they did not understand the question or a word in it ("What does that mean?", "I don't understand the question", "Can you explain it?"). A turn that only picks a word or phrase out of the question and asks about it belongs here too, with or without a question mark: after "What is your hometown known for?", the turn "what is known for" asks what "known for" means.
+- "skip": the learner did not answer and wants to move on, or says they cannot answer at all ("Next question, please", "Can we skip this one?", "Skip", "I have no idea").
+
+Then write `say`, the examiner's next line. A voice reads it aloud to the learner.
+- For "repeat": a short friendly opener such as "Of course." and then the question again in its original words, without the introduction that came before it. If the examiner's last line was a follow-up such as "Why is that?", say the question and then the follow-up.
+- For "explain": ask the same question in simpler everyday words that a pre-intermediate learner knows. If the learner asked about one word, first say briefly what it means. Keep it to one or two short sentences. The learner still has to answer it themselves, so give no answer and no example answer.
+- For "answer" and "skip": an empty string. The script continues by itself.
+
+`say` is plain spoken English only: no markdown, no lists, no emoji, no other language."""
+
+EXAMINER_DECISION_USER = """{where}
+The question the learner has to answer: "{question}"
+The examiner's last line: "{last_line}"
+The learner said: "{text}\""""
+
+EXAMINER_WHERE_ANSWER = "Part {part} of the test: a short question the learner answers in a few sentences."
+EXAMINER_WHERE_LONG = ("Part 2 of the test, the long turn: the learner has the topic card on the screen and should "
+                       "speak about it for one to two minutes.")
+
 DEFAULT_REPORT_SYSTEM_PROMPT = """You are an experienced IELTS Speaking examiner who also teaches Uzbek-speaking learners.
 You will read the transcript of one speaking session from a practice app and assess the learner the way an IELTS examiner would, in IELTS bands (1 to 9, half bands allowed).
 

@@ -271,12 +271,16 @@ class TurnCreateView(APIView):
     def _reply(conversation, cfg, fields, audio_path=None, ext=""):
         """Javobni oladi, so'ng o'quvchi va AI navbatlarini bitta tranzaksiyada saqlaydi.
 
-        Erkin suhbatda javobni Claude yozadi; imtihon va mavzu bo'yicha mashqda keyingi savol tayyor rejadan
-        olinadi (AI chaqirilmaydi).
+        Erkin suhbatda javobni Claude yozadi. Imtihon va mavzu bo'yicha mashqda savollar tayyor rejadan olinadi,
+        lekin gap javobmi yoki "savolni qaytaring/tushuntiring" so'rovimi — buni AI hal qiladi (ielts.decide):
+        so'rov bo'lsa o'sha savolda qolinadi.
         """
         is_ielts = conversation.is_scripted
-        reply, ai_ms = None, None
-        if not is_ielts:
+        reply, ai_ms, decision = None, None, None
+        if is_ielts:
+            decision = ielts.decide(conversation, fields["text"], cfg)
+            ai_ms = (decision or {}).get("ms")
+        else:
             history = list(conversation.turns.order_by("order"))
             pending = Turn(conversation=conversation, role=Turn.Role.USER, text=fields["text"],
                            order=(history[-1].order + 1) if history else 1)
@@ -289,7 +293,7 @@ class TurnCreateView(APIView):
             part = ai_part = 0
             update = ["total_audio_seconds"]
             if is_ielts:
-                part, reply, ai_part, finished = ielts.answer(locked, fields["text"])
+                part, reply, ai_part, finished = ielts.answer(locked, fields["text"], decision=decision)
                 update += ["plan", "step"]
                 if finished:  # oxirgi savolga javob berildi: baholash darhol boshlanadi
                     from .tasks import generate_report
