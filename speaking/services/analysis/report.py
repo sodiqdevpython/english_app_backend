@@ -15,6 +15,7 @@ from django.db import connections, transaction
 from django.utils import timezone
 
 from speaking import prompts
+from speaking.lang import tr
 from speaking.models import AISettings, Conversation, Report, Turn
 from speaking.services import hints, ielts
 from speaking.services.llm.claude import get_llm, learner_name
@@ -26,10 +27,62 @@ DISCLAIMER_UZ = (
     "Ball taxminiy: u faqat aytgan gaplaringiz matniga qarab qo'yiladi. Talaffuz baholanmaydi, chunki uni matndan "
     "bilib bo'lmaydi. Ba'zi so'zlar noto'g'ri eshitilgan bo'lishi ham mumkin — bunday so'zlar xato deb hisoblanmaydi."
 )
+DISCLAIMER_EN = (
+    "The band is an estimate: it is based only on the text of what you said. Pronunciation is not assessed, because "
+    "it can’t be judged from text. Some words may also have been misheard — such words are not counted as mistakes."
+)
+
+
+# Umumiy ballga qo'shimcha berilgan hisobotlarda izohga shu gap qo'shiladi (pastda: `allowance_of`).
+ALLOWANCE_NOTE_UZ = " Shu sababli umumiy ball biroz foydangizga yaxlitlanadi."
+ALLOWANCE_NOTE_EN = " For the same reason the overall band is rounded slightly in your favour."
+
+
+def disclaimer(allowance: float, english: bool = False) -> str:
+    if english:
+        return DISCLAIMER_EN + (ALLOWANCE_NOTE_EN if allowance else "")
+    return DISCLAIMER_UZ + (ALLOWANCE_NOTE_UZ if allowance else "")
+
+
+def localized(content):
+    """Saqlangan hisobot — so'rov tilida: doimiy izoh (`disclaimer_uz`) inglizcha so'rovda inglizcha qaytadi.
+
+    AI yozgan izohlar (xulosa, kuchli tomonlar, maslahatlar) o'zbekcha saqlanadi va shundayligicha qoladi.
+    """
+    if not isinstance(content, dict) or not content.get("disclaimer_uz"):
+        return content
+    english = disclaimer(content.get("band_allowance") or 0, english=True)
+    return {**content, "disclaimer_uz": tr(content["disclaimer_uz"], english)}
+
 
 CRITERIA = ["coherence", "lexical", "grammar"]
 MIN_BAND, MAX_BAND = 1.0, 9.0
 BAND_HINT = "IELTS band from 1 to 9, in steps of 0.5"
+
+ERROR_SHARES = ["none or almost none", "a few", "about a third", "about half", "most"]
+
+# Model ball qo'yishdan OLDIN yozadigan kuzatuvlar. Sxemada ballardan oldin turadi: javob shu tartibda yoziladi,
+# ya'ni ball dalilga tayanadi. (Shusiz kuchli javoblar ham 7 atrofida qolib ketar edi.)
+EVIDENCE_SCHEMA = {
+    "type": "object",
+    "description": "What you observed in this section, noted before you choose its bands.",
+    "properties": {
+        "less_common_items": {
+            "type": "array", "items": {"type": "string"},
+            "description": "Up to 8 less common or idiomatic items the learner used correctly, in their exact words.",
+        },
+        "complex_structures": {
+            "type": "array", "items": {"type": "string"},
+            "description": "Kinds of complex structure the learner produced correctly.",
+        },
+        "error_sentences": {
+            "type": "string", "enum": ERROR_SHARES,
+            "description": "How many of the learner's sentences contain a real language error.",
+        },
+    },
+    "required": ["less_common_items", "complex_structures", "error_sentences"],
+    "additionalProperties": False,
+}
 
 REPORT_SCHEMA = {
     "type": "object",
@@ -41,12 +94,13 @@ REPORT_SCHEMA = {
                 "type": "object",
                 "properties": {
                     "part": {"type": "integer", "description": "1, 2 or 3 for an IELTS part; 0 for a free conversation"},
+                    "evidence": EVIDENCE_SCHEMA,
                     "coherence": {"type": "number", "description": BAND_HINT},
                     "lexical": {"type": "number", "description": BAND_HINT},
                     "grammar": {"type": "number", "description": BAND_HINT},
                     "comment_uz": {"type": "string", "description": "1-2 sentences in Uzbek about this section"},
                 },
-                "required": ["part", "coherence", "lexical", "grammar", "comment_uz"],
+                "required": ["part", "evidence", "coherence", "lexical", "grammar", "comment_uz"],
                 "additionalProperties": False,
             },
         },
@@ -110,9 +164,31 @@ def half_band(value) -> float:
     return max(MIN_BAND, min(MAX_BAND, math.floor(number * 2 + 0.5) / 2))
 
 
-def mean_band(values) -> float:
+def mean_band(values, allowance: float = 0.0) -> float:
+    """O'rtacha ball, yarim ballga yaxlitlangan. `allowance` yaxlitlashdan oldin qo'shiladi (pastda: `allowance_of`)."""
     values = list(values)
-    return half_band(sum(values) / len(values)) if values else MIN_BAND
+    return half_band(sum(values) / len(values) + allowance) if values else MIN_BAND
+
+
+MAX_ALLOWANCE = 1.0
+
+
+def allowance_of(cfg) -> float:
+    """Yakuniy ballga qo'shimcha (AISettings.report_band_allowance, standart 0.25).
+
+    Nutqni telefon matnga aylantiradi va ba'zi so'zlarni noto'g'ri yozadi yoki tushirib qoldiradi, shuning uchun
+    matn o'quvchi aslida aytganidan biroz yomonroq ko'rinadi. Buni qoplash uchun umumiy ball va qism bali
+    o'rtachaga shu son qo'shilib yaxlitlanadi. Ballar 0.5 qadamda bo'lgani uchun natija yo o'zgarmaydi, yo yarim
+    ballga ko'tariladi (o'rtacha 6.0 yoki 6.17 -> 6.5; 6.33 -> 6.5 — o'zi ham shunday edi). Mezon ballari
+    (coherence, lexical, grammar) qo'shimchasiz, baholovchi qanday qo'ygan bo'lsa shunday qoladi.
+    """
+    try:
+        value = float(getattr(cfg, "report_band_allowance", 0) or 0)
+    except (TypeError, ValueError):
+        return 0.0
+    if math.isnan(value):
+        return 0.0
+    return max(0.0, min(MAX_ALLOWANCE, value))
 
 
 def band_to_cefr(band: float) -> str:
@@ -283,24 +359,43 @@ def recurring_focus_notes(user, limit=5):
     return "; ".join(common)
 
 
-def score(analysis, sections) -> dict:
-    """Model bergan bo'lim ballaridan yakuniy ballar: qism bali, mezon bali va umumiy ball."""
+def _evidence(raw) -> dict:
+    """Bo'lim bo'yicha model yozgan kuzatuvlar — hisobotda saqlanadi (ball nega shunday chiqqanini ko'rish uchun)."""
+    raw = raw if isinstance(raw, dict) else {}
+    share = raw.get("error_sentences")
+
+    def texts(key):
+        return [str(item)[:120] for item in raw.get(key) or [] if isinstance(item, str) and item.strip()][:8]
+
+    return {
+        "less_common_items": texts("less_common_items"),
+        "complex_structures": texts("complex_structures"),
+        "error_sentences": share if share in ERROR_SHARES else "",
+    }
+
+
+def score(analysis, sections, allowance: float = 0.0) -> dict:
+    """Model bergan bo'lim ballaridan yakuniy ballar: qism bali, mezon bali va umumiy ball.
+
+    `allowance` — umumiy ball va qism baliga yaxlitlashdan oldin qo'shiladigan son (`allowance_of`).
+    """
     given = [s for s in analysis.get("sections", []) if isinstance(s, dict)]
     by_part = {s.get("part"): s for s in given}
-    parts = []
+    parts, evidence = [], []
     for index, part in enumerate(sections):
         raw = by_part.get(part) or (given[index] if index < len(given) else None)
         if raw is None:
             continue
         bands = {key: half_band(raw.get(key)) for key in CRITERIA}
-        parts.append({"part": part, "band": mean_band(bands.values()), **bands,
+        parts.append({"part": part, "band": mean_band(bands.values(), allowance), **bands,
                       "comment_uz": raw.get("comment_uz", "")})
+        evidence.append({"part": part, **_evidence(raw.get("evidence"))})
     criteria = [
         {"key": key, "band": mean_band(p[key] for p in parts), "comment_uz": analysis.get(f"{key}_uz", "")}
         for key in CRITERIA
     ] if parts else []
-    overall = mean_band(c["band"] for c in criteria) if criteria else None
-    return {"overall_band": overall, "criteria": criteria, "parts": parts}
+    overall = mean_band((c["band"] for c in criteria), allowance) if criteria else None
+    return {"overall_band": overall, "criteria": criteria, "parts": parts, "evidence": evidence}
 
 
 def generate(conversation_id):
@@ -323,7 +418,8 @@ def generate(conversation_id):
         prompt = build_prompt(conversation, turns, sections)
         analysis = get_llm().analyze_transcript(conversation, prompt, REPORT_SCHEMA, cfg)
 
-    scored = score(analysis, sections)
+    allowance = allowance_of(cfg)
+    scored = score(analysis, sections, allowance)
     overall = scored["overall_band"]
     band_of = {c["key"]: c["band"] for c in scored["criteria"]}
     is_ielts = conversation.kind == Conversation.Kind.IELTS
@@ -334,13 +430,18 @@ def generate(conversation_id):
         "criteria": scored["criteria"],
         # Qismlar bo'yicha baho faqat imtihonda ko'rsatiladi (erkin suhbat bitta bo'lim)
         "parts": scored["parts"] if is_ielts else [],
+        # Ballar tayangan kuzatuvlar, bo'lim bo'yicha: [{"part", "less_common_items", "complex_structures",
+        # "error_sentences"}] — ball nega shunday chiqqanini tekshirish uchun (ilova hozircha ko'rsatmaydi)
+        "evidence": scored["evidence"],
         "estimated_level": band_to_cefr(overall) if overall else "",
         "errors": filter_errors(analysis.get("errors", [])),
         "new_vocabulary": analysis.get("new_vocabulary", []),
         "strengths_uz": analysis.get("strengths_uz", []),
         "next_steps_uz": analysis.get("next_steps_uz", []),
         "summary_uz": analysis.get("summary_uz", ""),
-        "disclaimer_uz": DISCLAIMER_UZ,
+        "disclaimer_uz": disclaimer(allowance),
+        # Umumiy ball va qism baliga yaxlitlashdan oldin qo'shilgan son (0 — qo'shilmagan)
+        "band_allowance": allowance,
         # Suhbat paytida ko'rsatilgan so'zlardan o'quvchi o'zi ishlatganlari (matndan topiladi, AI baholamaydi)
         "used_phrases": hints.used_in_turns(turns, conversation.hints),
         "shown_phrases": hints.total(conversation.hints),

@@ -133,7 +133,11 @@ def answer(attempt, question_id, *, answer_text=None, option_index=None, hint_us
         if option_index is None or not isinstance(option_index, int) or not 0 <= option_index < len(options):
             from rest_framework.exceptions import ValidationError
 
-            raise ValidationError({"option_index": [f"0 dan {len(options) - 1} gacha bo'lgan variant raqamini yuboring."]})
+            from speaking.lang import tr
+
+            last = len(options) - 1
+            raise ValidationError({"option_index": [tr(f"0 dan {last} gacha bo'lgan variant raqamini yuboring.",
+                                                       f"Send an option number from 0 to {last}.")]})
         if qa.attempts == 0:  # testda har bir savolga bitta javob; takroriy so'rov oldingi natijani qaytaradi
             qa.attempts = 1
             qa.selected_index = option_index

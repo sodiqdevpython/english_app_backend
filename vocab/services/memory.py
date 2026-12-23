@@ -6,6 +6,7 @@ from datetime import datetime, time, timedelta
 from django.db.models import Q
 from django.utils import timezone
 
+from speaking.lang import plural, tr
 from vocab.models import MemoryTrack, UserWord, VocabSettings
 
 from . import fsrs
@@ -126,23 +127,38 @@ def rating_preview(track: MemoryTrack, now=None, cfg=None) -> dict:
     return fsrs.preview(to_card(track), now, cfg.desired_retention, **APP_STEPS)
 
 
+SOON_AGAIN = ("tez orada yana", "again soon")
+TODAY_AGAIN = ("bugun yana", "again today")
+TODAY = ("bugun", "today")
+TOMORROW = ("ertaga", "tomorrow")
+TOMORROW_MORNING = ("ertaga ertalab", "tomorrow morning")
+
+
+def _in_days(days: int) -> str:
+    """«3 kundan so‘ng» / «in 3 days» — so'rov tilida (hafta, oy, yilga yaxlitlab)."""
+    if days < 7:
+        return tr(f"{days} kundan so‘ng", f"in {days} {plural(days, 'day')}")
+    if days < 30:
+        n = round(days / 7)
+        return tr(f"{n} haftadan so‘ng", f"in {n} {plural(n, 'week')}")
+    if days < 365:
+        n = round(days / 30)
+        return tr(f"{n} oydan so‘ng", f"in {n} {plural(n, 'month')}")
+    n = round(days / 365)
+    return tr(f"{n} yildan so‘ng", f"in {n} {plural(n, 'year')}")
+
+
 def interval_label(delta: timedelta) -> str:
-    """FSRS oralig'ini ActiveRecall tugmasi ostidagi yorliqqa aylantiradi."""
+    """FSRS oralig'ini ActiveRecall tugmasi ostidagi yorliqqa aylantiradi (so'rov tilida)."""
     seconds = delta.total_seconds()
     if seconds < 15 * 60:
-        return "tez orada yana"
+        return tr(*SOON_AGAIN)
     if seconds < 20 * 3600:
-        return "bugun yana"
+        return tr(*TODAY_AGAIN)
     days = round(seconds / 86400)
     if days <= 1:
-        return "ertaga"
-    if days < 7:
-        return f"{days} kundan so‘ng"
-    if days < 30:
-        return f"{round(days / 7)} haftadan so‘ng"
-    if days < 365:
-        return f"{round(days / 30)} oydan so‘ng"
-    return f"{round(days / 365)} yildan so‘ng"
+        return tr(*TOMORROW)
+    return _in_days(days)
 
 
 def due_label(due_at, user, now=None) -> str | None:
@@ -153,16 +169,10 @@ def due_label(due_at, user, now=None) -> str | None:
     tz = user_tz(user)
     days = (due_at.astimezone(tz).date() - now.astimezone(tz).date()).days
     if days <= 0:
-        return "bugun"
+        return tr(*TODAY)
     if days == 1:
-        return "ertaga"
-    if days < 7:
-        return f"{days} kundan so‘ng"
-    if days < 30:
-        return f"{round(days / 7)} haftadan so‘ng"
-    if days < 365:
-        return f"{round(days / 30)} oydan so‘ng"
-    return f"{round(days / 365)} yildan so‘ng"
+        return tr(*TOMORROW)
+    return _in_days(days)
 
 
 # --- holat / daraja -----------------------------------------------------------------------------------------

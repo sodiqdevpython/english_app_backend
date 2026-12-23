@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from .lang import tr
 from .models import Conversation, Device, PracticeTopic, Report, Topic, Turn
 from .services import hints, ielts
 
@@ -97,7 +98,7 @@ def _report(conversation):
 class ConversationListSerializer(serializers.ModelSerializer):
     topic = TopicSerializer(read_only=True)
     practice_topic = PracticeTopicBriefSerializer(read_only=True)
-    title = serializers.CharField(source="title_uz", read_only=True)
+    title = serializers.CharField(source="title_local", read_only=True)
     band = serializers.SerializerMethodField()
     parts = serializers.SerializerMethodField()
     scores = serializers.SerializerMethodField()
@@ -163,18 +164,22 @@ class ConversationCreateSerializer(serializers.Serializer):
 
     def validate_topic_id(self, value):
         if not Topic.objects.filter(pk=value, is_active=True).exists():
-            raise serializers.ValidationError("Mavzu topilmadi yoki faol emas.")
+            raise serializers.ValidationError(tr("Mavzu topilmadi yoki faol emas.",
+                                                 "The topic was not found or is not active."))
         return value
 
     def validate(self, attrs):
         if not attrs.get("kind") and not attrs.get("topic_id"):
-            raise serializers.ValidationError({"kind": "Suhbat turi ko'rsatilmadi (free, ielts yoki topic)."})
+            raise serializers.ValidationError({"kind": tr(
+                "Suhbat turi ko'rsatilmadi (free, ielts yoki topic).",
+                "The conversation kind is missing (free, ielts or topic).")})
         if attrs.get("kind") == Conversation.Kind.TOPIC:
             topic = PracticeTopic.objects.filter(
                 pk=attrs.get("practice_topic_id"), is_active=True, bank__is_active=True
             ).select_related("bank").first()
             if topic is None:
-                raise serializers.ValidationError({"practice_topic_id": "Mavzu topilmadi yoki faol emas."})
+                raise serializers.ValidationError({"practice_topic_id": tr(
+                    "Mavzu topilmadi yoki faol emas.", "The topic was not found or is not active.")})
             attrs["practice_topic"] = topic
         return attrs
 

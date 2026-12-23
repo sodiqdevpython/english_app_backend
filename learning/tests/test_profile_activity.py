@@ -65,6 +65,35 @@ class MeTests(TestCase):
         self.assertEqual(bad.json()["code"], "validation_error")
         self.assertIn("timezone", bad.json()["fields"])
 
+    def test_level_can_change_once_a_day(self):
+        me = self.client.get("/api/v1/me").json()
+        self.assertEqual((me["level_locked_until"], me["telegram_linked"]), (None, False))
+        start = timezone.now()
+
+        def patch(after=timedelta(0), lang="uz", **body):
+            with mock.patch("django.utils.timezone.now", return_value=start + after):
+                return self.client.patch("/api/v1/me", body, format="json", HTTP_ACCEPT_LANGUAGE=lang)
+
+        self.assertIsNone(patch(level="A2").json()["level_locked_until"])  # o'sha daraja — qulflamaydi
+        self.assertIsNone(patch(first_name="Aziz").json()["level_locked_until"])
+        first = patch(level="B1")
+        self.assertEqual((first.status_code, first.json()["level"]), (200, "B1"))
+        self.assertEqual(datetime.fromisoformat(first.json()["level_locked_until"]), start + timedelta(hours=24))
+
+        locked = patch(timedelta(hours=23), level="C1", first_name="Bobur", timezone="Europe/London")
+        self.assertEqual(locked.status_code, 409)
+        self.assertEqual(locked.json(), {"code": "level_locked",
+                                         "detail": "Darajani 24 soatda bir marta o'zgartirish mumkin."})
+        self.assertEqual(patch(level="C1", lang="en").json()["detail"], "You can change your level once every 24 hours.")
+        self.user.refresh_from_db()
+        profile = UserProfile.objects.get(user=self.user)
+        self.assertEqual((self.user.first_name, profile.level, profile.timezone), ("Aziz", "B1", "Asia/Tashkent"))
+        self.assertEqual(patch(timedelta(hours=1), level="B1").status_code, 200)  # o'sha daraja — mumkin
+
+        again = patch(timedelta(hours=24), level="C1")
+        self.assertEqual((again.status_code, again.json()["level"]), (200, "C1"))
+        self.assertIsNotNone(again.json()["level_locked_until"])
+
     def test_patch_settings(self):
         resp = self.client.patch("/api/v1/me/settings", {"daily_goal_minutes": 30, "interests": ["IT", "Gaming", "IT"],
                                                          "playback_speed_default": 0.75, "subtitles_default": True}, format="json")

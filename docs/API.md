@@ -25,6 +25,21 @@ Xato javoblari doim bir xil ko'rinishda:
 | `not_found` | 404 | topilmadi |
 | `validation_error` | 400 | noto'g'ri ma'lumot |
 
+### Xabarlar tili
+
+Ilova har bir so'rovda `Accept-Language: en` yoki `Accept-Language: uz` yuboradi (ilovaning o'z tili; yangi
+o'rnatilgan ilovada — `en`). Server shu tilda qaytaradi:
+
+- xato xabarlarini (`detail`, `fields` ichidagi matnlar);
+- o'zi yasaydigan yorliqlarni: takrorlash muddati (`label_uz`, `next_review_label`: «ertaga» / «tomorrow»,
+  «2 kundan so‘ng» / «in 2 days»), suhbat nomi (`title`: «Erkin suhbat» / «Free talk»), hisobotdagi doimiy izoh
+  (`disclaimer_uz`), so'z yaratish xatosi (`error.message_uz`).
+
+Maydon nomlari o'zgarmagan (`*_uz` — tarixiy nom, ichidagi matn so'rov tilida). Sarlavha bo'lmasa (eski ilova) yoki
+boshqa til bo'lsa — o'zbekcha, avvalgidek. O'quv kontenti ikki tilga o'tkazilmagan: so'z ma'nolari, tarjimalar, AI
+izohlari (`summary_uz`, `strengths_uz`, …), kurs matnlari o'zbekcha qoladi. Kod: `speaking/lang.py`
+(`LanguageMiddleware`, `tr(uz, en)`); har bir `AppError` da `message` (o'zbekcha) va `message_en`.
+
 ## Auth
 
 - `POST /auth/register/` `{"username","password"}` → `{"id","username"}` (sinov uchun)
@@ -53,7 +68,7 @@ bilan (bitta so'rovda, sahifalanmaydi):
 ```
 
 - `questions` — mashqda beriladigan savollar soni (Part 2: kartochka + qisqa savollar); `cue_card` — faqat Part 2;
-- har bir mavzuda 10 ta so'z va 5 ta collocation (admin: «Mashq mavzulari»; manba: `speaking/seed/topic_bank.py`);
+- har bir mavzuda 20 ta so'z va 10 ta collocation/ibora (admin: «Mashq mavzulari»; manba: `speaking/seed/topic_bank.py`);
 - `times` / `band` — o'quvchi shu mavzuni necha marta yakunlagani va oxirgi natijasi (bo'lmasa 0 / `null`).
 
 Mashq `POST /speaking/conversations/` `{"kind": "topic", "practice_topic_id": 3}` bilan boshlanadi (pastda).
@@ -63,8 +78,10 @@ Mashq `POST /speaking/conversations/` `{"kind": "topic", "practice_topic_id": 3}
 Uch xil suhbat bor (`kind`):
 
 - `free` — **erkin suhbat**: mavzu oldindan berilmaydi, o'quvchi xohlagan narsasi haqida gapiradi, javobni Claude yozadi;
-- `ielts` — **IELTS Speaking imtihoni**: Part 1 → Part 2 → Part 3. Savollar bazadan (admin: «IELTS mavzulari»)
-  tasodifiy tanlanadi, savollar tayyor skript. O'quvchi gapidan keyin imtihonchi nima qilishini AI hal qiladi
+- `ielts` — **IELTS Speaking imtihoni**: Part 1 → Part 2 → Part 3. Savollar **«Mavzular» bo'limidagi mavzulardan**
+  (`/speaking/practice-topics/`) tasodifiy tanlanadi: Part 1 — bitta ochilish mavzusi + 2 ta mavzu, Part 2 — bitta
+  kartochka, Part 3 — shu kartochkaning muhokamasi («Mavzular»da u bo'lmasa — boshqa Part 3 mavzusi). Savollar tayyor
+  skript, tushgan mavzularning so'zlari ham beriladi (`hints`). O'quvchi gapidan keyin imtihonchi nima qilishini AI hal qiladi
   (pastda «Savolni qaytarish»); uzun gap aniq javob — unda AI'dan so'ralmaydi, keyingi savol darhol keladi;
 - `topic` — **mavzu bo'yicha mashq**: o'quvchi mavzuni o'zi tanlaydi (`practice_topic_id`), shu mavzuning savollari
   beriladi (bitta qism: Part 1 — 6 ta savol, Part 2 — kartochka + 2 ta qisqa savol, Part 3 — 6 ta savol). Imtihon
@@ -83,9 +100,11 @@ Uch xil suhbat bor (`kind`):
             "vocab": [], "created_at": "..."}],
  "has_report": false,
  "practice_topic": null,
- "hints": {"words": [], "collocations": [], "mine": []},
+ "hints": {"words": [{"text": "bustling", "meaning_uz": "gavjum, serharakat", "topic": 3}],
+           "collocations": [{"text": "a close-knit community", "meaning_uz": "ahil jamoa", "topic": 3}],
+           "mine": [{"text": "hectic", "meaning_uz": "tig'iz, band"}]},
  "ielts": {"part": 1, "stage": "answer", "next_part": null, "question": 1, "questions": 11,
-           "cue_card": null, "prep_seconds": 0, "speak_seconds": 0}}
+           "cue_card": null, "prep_seconds": 0, "speak_seconds": 0, "topic": 3}}
 ```
 
 `practice_topic` — mavzu bo'yicha mashqda `{"id", "part", "title", "title_uz"}` (`title` = «Hometown · Part 1»).
@@ -93,29 +112,33 @@ Uch xil suhbat bor (`kind`):
 `hints` — suhbat paytida ekranda turadigan **maslahat so'zlar** (har biri `{"text", "meaning_uz"}`), suhbat boshida
 bir marta belgilanadi:
 
-- `words`, `collocations` — mavzu bo'yicha mashqda shu mavzuning 10 ta so'zi va 5 ta collocation'i;
+- `words`, `collocations` — mavzu bo'yicha mashqda shu mavzuning 20 ta so'zi va 10 ta collocation'i (iborasi).
+  IELTS imtihonida — tushgan **har bir** mavzuning so'zlari, har birida `topic` (mashq mavzusi id'si): ilova
+  ulardan `ielts.topic`ga teng bo'lganlarini, ya'ni hozirgi savol mavzusinikini ko'rsatadi;
 - `mine` — o'quvchi lug'at bo'limida **hozir yodlayotgan** so'zlardan 8 tagacha (o'zlashtirilmaganlari; yetmasa
   saqlab qo'ygan so'zlaridan). Erkin suhbatda Claude shu so'zlarni vaqti-vaqti bilan o'zi ishlatadi
-  (`prompts.LEARNER_WORDS_BLOCK`). IELTS imtihonida maslahat so'zlar berilmaydi (hammasi bo'sh).
+  (`prompts.LEARNER_WORDS_BLOCK`).
 
 Har bir gapdagi (`turns[]`, `user_turn`, `ai_turn`) `vocab` — shu gapda ishlatilgan maslahat so'zlar:
 `[{"text": "hectic", "meaning_uz": "tig'iz, band", "match": "hectic"}]`. `match` — so'zning gapdagi aynan ko'rinishi
 ("commuting", "had a really hectic schedule"): ilova AI gapida shu bo'lakni ajratib, tarjimasini ko'rsatadi, o'quvchi
 gapida esa so'zni «ishlatildi» deb belgilaydi. So'z shakllari (-s, -ed, -ing, noto'g'ri fe'llar) va ibora ichidagi
-qo'shimcha so'zlar hisobga olinadi (`speaking/services/hints.py`).
+qo'shimcha so'zlar hisobga olinadi (`speaking/services/hints.py`). Ilova ekrandagi so'zni o'quvchi aytgan zahoti
+yashil qiladi va keyingi savol kelguncha shunday qoldiradi; yangi savolda hammasi yana oddiy ko'rinishga qaytadi.
 
 `ielts` — imtihon yoki mashq holati (erkin suhbatda `null`). U har bir javobda ham qaytadi:
 
 | `stage` | ma'nosi | ilova nima qiladi |
 |---|---|---|
-| `answer` | oddiy savolga javob kutilmoqda | tinglaydi, ~2 s jimlikdan keyin yuboradi |
+| `answer` | oddiy savolga javob kutilmoqda | tinglaydi, 4 s jimlikdan keyin yuboradi |
 | `long` | Part 2 uzun javobi | `cue_card`ni ko'rsatadi, `prep_seconds` (60) tayyorgarlik, so'ng `speak_seconds` (120) gacha tinglaydi; jimlikda yubormaydi |
 | `part_done` | `part` tugadi, navbatda `next_part` | «Keyingi qism» yoki «Tugatib, baho olish» |
 | `finished` | imtihon tugadi, baholash boshlandi | natija ekraniga o'tadi |
 
 `question` / `questions` — shu qism ichidagi savol tartibi. Part 1: 11 ta savol (3 ta mavzu), Part 2: kartochka +
 1 ta qisqa savol, Part 3: 5 ta savol. Juda qisqa javobdan keyin imtihonchi bir marta «yana ayting» deydi.
-Oxirgi 6 ta imtihonda tushgan mavzular qayta tushmaydi.
+Oxirgi 6 ta imtihonda tushgan mavzular qayta tushmaydi. `topic` — hozirgi savol qaysi mashq mavzusidan
+(imtihonda; mavzu bo'yicha mashqda `null`).
 
 **Savolni qaytarish (`ielts` va `topic`).** O'quvchi javob bermay «savolni qaytaring», «tushunmadim», «bu so'z nima
 degani?» desa, keyingi savolga o'tilmaydi: `ai_turn.text` — o'sha savolning qaytarilgani yoki sodda so'zlar bilan
@@ -154,6 +177,24 @@ Javob ikkalasida bir xil:
 409 `ielts_not_expected`. Imtihonning oxirgi savoliga javob berilganda `status` darhol `report_pending` bo'ladi —
 `finish` chaqirish shart emas.
 
+`POST /speaking/conversations/{id}/retry/` — **«Qayta javob berish»** (har qanday suhbat turida, faqat `active`
+suhbatda; tugagan bo'lsa 409 `conversation_closed`). O'quvchining **oxirgi javobi** va undan keyingi AI gaplari
+suhbatdan o'chiriladi, suhbat o'sha savolga qaytadi: AI ham, baho ham faqat yangi javobni ko'radi. Imtihonda holat
+ham tiklanadi (savol raqami, «yana ayting» belgisi; javob qismni tugatgan bo'lsa — o'sha qismning oxirgi savoliga,
+Part 2 kartochkasiga qaytilsa tayyorgarlik vaqti qayta berilmaydi). → 200
+
+```json
+{"removed": true,
+ "conversation": {"id": 12, "status": "active", "turns": [...], "ielts": {...}, "hints": {...}},
+ "usage": {"used_seconds_today": 340, "daily_limit_seconds": 1800}}
+```
+
+`conversation` — suhbatning yangi holati (`GET /speaking/conversations/{id}/` bilan bir xil); ilova oxirgi AI gapini
+(savolni) qayta o'qib, mikrofonni ochadi. Faqat **eng oxirgi** javob qayta beriladi va bir marta: qaytaradigan javob
+bo'lmasa `removed: false` keladi va hech narsa o'zgarmaydi (ilova savolni shunchaki qayta o'qiydi). O'chirilgan gap
+vaqti kunlik limitda qoladi (`UsageCarry`). Hali yuborilmagan gapni (o'quvchi gapirayotgan payt) ilova o'zi tashlab
+yuboradi — bu so'rovsiz.
+
 `POST /speaking/conversations/{id}/next-part/` (IELTS, `stage = part_done` bo'lganda) → 201
 
 ```json
@@ -177,6 +218,10 @@ server o'zi yakunlaydi (beat: `close_stale_conversations`, har 5 daqiqada).
 (`band` — umumiy IELTS ball; `scores` — eski 0–100 baholar, eski ilovalar uchun.)
 
 `GET /speaking/conversations/{id}/` → suhbat to'liq (turns va `ielts` holati bilan).
+
+`DELETE /speaking/conversations/{id}/` → 204. O'quvchi o'z suhbatini (gaplari va hisoboti bilan) butunlay o'chiradi;
+istalgan holatdagi suhbat o'chiriladi, boshqa odamniki — 404. Bugungi gaplar vaqti kunlik limitda qoladi
+(o'chirish limitni qaytarmaydi).
 
 ## Hisobot (IELTS formatida)
 
@@ -220,8 +265,25 @@ server o'zi yakunlaydi (beat: `close_stale_conversations`, har 5 daqiqada).
 - `parts` — faqat IELTS'da: har bir topshirilgan qism alohida baholanadi (`band` — shu qismning o'rtachasi).
   Mezon bali — qismlar bo'yicha o'rtacha, `overall_band` — mezonlar o'rtachasi; hammasi IELTS qoidasi bo'yicha
   yarim ballga yaxlitlanadi (6.25 → 6.5, 6.75 → 7.0). Erkin suhbatda `parts` bo'sh.
+- **Ballga qo'shimcha (`band_allowance`, standart 0.25).** Telefon ba'zi so'zlarni noto'g'ri yozadi, shuning uchun
+  matn o'quvchi aytganidan biroz yomonroq ko'rinadi. Buni qoplash uchun `overall_band` va qism bali (`parts[].band`)
+  o'rtachaga shu son qo'shilib yaxlitlanadi (o'rtacha 6.0 yoki 6.17 → 6.5; 6.33 → 6.5; 6.5 → 7.0). Mezon ballari
+  (`criteria`) qo'shimchasiz — baholovchi qanday qo'ygan bo'lsa shunday. Miqdor admin panelda o'zgartiriladi
+  (AI sozlamalari → «Ballga qo'shimcha», 0–1; 0 — qo'shimchasiz), hisobotda `band_allowance` da turadi va
+  `disclaimer_uz` da aytiladi («…umumiy ball biroz foydangizga yaxlitlanadi»).
+- **Ball dalildan chiqadi.** Baholovchi har bir bo'lim uchun avval nima ko'rganini yozadi, keyin shunga mos ballni
+  qo'yadi (sxemada `evidence` ballardan oldin turadi — `report.EVIDENCE_SCHEMA`). Bu kuzatuvlar hisobotda
+  `evidence` da saqlanadi: `[{"part": 1, "less_common_items": ["got my foot in the door"], "complex_structures":
+  ["relative clauses"], "error_sentences": "none or almost none"}]` (`error_sentences`: `none or almost none`,
+  `a few`, `about a third`, `about half`, `most`). Ilova buni ko'rsatmaydi — ball nega shunday chiqqanini tekshirish
+  uchun. Prompt butun shkalani (1–9) ishlatadi: kuchli javob 8 va undan yuqori oladi, sodda-to'g'ri til 6–7.
+  (Eski promptda «o'quvchilar odatda 4.5–7 oralig'ida» degan gap bor edi va 8+ javoblar ham 7 dan oshmas edi;
+  `0010_fairer_report_bands` saqlangan promptni yangilaydi.)
 - Nutqni telefon matnga aylantiradi va ~10% so'z o'xshash so'z bilan almashib qolishi mumkin. Claude'ga bu
-  aytilgan (`prompts.ASR_NOTE_CHAT`, `ASR_NOTE_REPORT`): bunday so'zlar xato hisoblanmaydi va ballni tushirmaydi.
+  aytilgan (`prompts.ASR_NOTE_CHAT`, `ASR_NOTE_REPORT`): bunday so'zlar, tushib qolgan qo'shimchalar (-s, -ed, -ing)
+  va qisqa so'zlar xato hisoblanmaydi va ballni tushirmaydi.
+- Javob pauzada yuborilgani uchun bitta javob ikki-uch bo'lak bo'lib kelishi mumkin (orasida imtihonchining keyingi
+  savoli bilan). Baholovchi bunday bo'laklarni bitta javob deb o'qiydi va buning uchun ball tushirmaydi.
 - `used_phrases` — suhbat paytida ko'rsatilgan maslahat so'zlardan (`hints`) o'quvchi o'zi ishlatganlari;
   `shown_phrases` — jami nechta so'z ko'rsatilgan. Matndan topiladi (AI baholamaydi). Mavzu bo'yicha mashqda
   `kind` = `"topic"`, `parts` bo'sh (bitta qism), baholovchiga mavzu so'zlari ham aytiladi.

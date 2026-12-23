@@ -27,4 +27,34 @@ def used_seconds_today(user) -> float:
         .aggregate(s=Sum("live_seconds"))["s"]
         or 0.0
     )
-    return float(spoken) + float(live)
+    from speaking.models import UsageCarry
+
+    carried = UsageCarry.objects.filter(user=user, day=timezone.localdate()).aggregate(s=Sum("seconds"))["s"] or 0.0
+    return float(spoken) + float(live) + float(carried)
+
+
+def carry(user, turns=(), conversation=None):
+    """O'chirilayotgan gaplarning (yoki butun suhbatning) BUGUNGI vaqtini kunlik limitda qoldiradi.
+
+    O'chirishdan OLDIN chaqiriladi. Faqat `used_seconds_today` sanaydigan vaqt olinadi.
+    """
+    from speaking.models import Conversation, Turn, UsageCarry
+
+    start = today_start()
+    seconds = 0.0
+    if conversation is not None:
+        turns = conversation.turns.all()
+        if conversation.mode == Conversation.Mode.B and conversation.started_at >= start:
+            seconds += float(conversation.live_seconds or 0)
+    for turn in turns:
+        if turn.role != Turn.Role.USER or turn.created_at is None or turn.created_at < start:
+            continue
+        if turn.conversation.mode == Conversation.Mode.B and turn.stt_provider != "device":
+            continue
+        seconds += float(turn.audio_seconds or 0)
+    if seconds <= 0:
+        return 0.0
+    row, _ = UsageCarry.objects.get_or_create(user=user, day=timezone.localdate())
+    row.seconds = round(row.seconds + seconds, 2)
+    row.save(update_fields=["seconds"])
+    return seconds

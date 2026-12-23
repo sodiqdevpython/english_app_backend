@@ -8,6 +8,8 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from speaking.lang import tr
+
 from . import errors
 from .models import LEVEL_ORDER, ProgressStatus, ShadowingSession, ShadowingVideo
 from .serializers import CompleteSerializer, EventsSerializer, ProgressSerializer, SessionCreateSerializer
@@ -147,7 +149,8 @@ class SessionEventsView(APIView):
             events = sorted(data.validated_data["events"], key=lambda e: e.get("at") or timezone.now())
             bad = [e["segment_index"] for e in events if e["segment_index"] > total]
             if bad:
-                raise ValidationError({"events": [f"segment_index 1..{total} oralig'ida bo'lishi kerak."]})
+                raise ValidationError({"events": [tr(f"segment_index 1..{total} oralig'ida bo'lishi kerak.",
+                                                     f"segment_index must be within 1..{total}.")]})
 
             progress = catalog.get_or_create_progress(request.user, video, lock=True)
             completed = progress.completed_segments

@@ -14,6 +14,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
+from speaking.lang import tr
+
 from speaking import errors as speaking_errors
 from speaking.services.stt import router as stt_router
 
@@ -139,7 +141,7 @@ class MyWordsView(APIView):
         cursor = request.query_params.get("cursor")
         if cursor:
             if not cursor.isdigit():
-                raise ValidationError({"cursor": ["Noto‘g‘ri cursor."]})
+                raise ValidationError({"cursor": [tr("Noto‘g‘ri cursor.", "Invalid cursor.")]})
             qs = qs.filter(id__lt=int(cursor))
         try:
             limit = min(max(int(request.query_params.get("limit", 20)), 1), 100)
@@ -162,11 +164,11 @@ class MyWordsView(APIView):
         try:
             sense_id = int(request.data.get("sense_id"))
         except (TypeError, ValueError):
-            raise ValidationError({"sense_id": ["Ma’no tanlanmagan."]})
+            raise ValidationError({"sense_id": [tr("Ma’no tanlanmagan.", "No meaning was chosen.")]})
         sense = _visible_sense(user, sense_id)
         source = request.data.get("source") or UserWord.WordSource.DICTIONARY
         if source not in UserWord.WordSource.values:
-            raise ValidationError({"source": ["Noma’lum manba."]})
+            raise ValidationError({"source": [tr("Noma’lum manba.", "Unknown source.")]})
         ref = request.data.get("context_ref")
         if ref is not None and (not isinstance(ref, dict) or ref.get("type") not in CONTEXT_REF_TYPES):
             raise ValidationError({"context_ref": ["type: " + " | ".join(sorted(CONTEXT_REF_TYPES))]})
@@ -226,7 +228,8 @@ class SessionCreateView(APIView):
             try:
                 uw_id = int(uw_id)
             except (TypeError, ValueError):
-                raise ValidationError({"user_word_id": ["single_word uchun majburiy."]})
+                raise ValidationError({"user_word_id": [tr("single_word uchun majburiy.",
+                                                           "Required for single_word.")]})
         session, created = sessions.create_session(request.user, mode, uw_id)
         session = ReviewSession.objects.get(pk=session.pk)
         return Response(sessions.session_json(session, request),
@@ -260,7 +263,7 @@ class StepCheckView(APIView):
                                  session__user=request.user)
         text = str(request.data.get("text") or "")[:200]
         if not text.strip():
-            raise ValidationError({"text": ["Javob bo‘sh."]})
+            raise ValidationError({"text": [tr("Javob bo‘sh.", "The answer is empty.")]})
         return Response(sessions.check_answer(step, text))
 
 

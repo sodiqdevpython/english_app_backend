@@ -6,6 +6,7 @@ from django.db import models
 from django.utils import timezone
 
 from . import prompts
+from .lang import tr
 
 
 class Level(models.TextChoices):
@@ -74,6 +75,12 @@ class AISettings(models.Model):
     report_effort = models.CharField(
         "Hisobot effort", max_length=8, choices=EFFORT_CHOICES, default="low",
         help_text="low — hisobot ~15 s; medium — ~30 s, sifati deyarli bir xil.",
+    )
+    report_band_allowance = models.FloatField(
+        "Ballga qo'shimcha", default=0.25,
+        help_text="Umumiy ball (va qism bali) yaxlitlanishidan oldin o'rtachaga qo'shiladi: telefon ba'zi so'zlarni "
+                  "noto'g'ri yozib, matn o'quvchi aytganidan yomonroq ko'rinishi mumkin. 0.25 — biroz o'quvchi "
+                  "foydasiga (6.0 -> 6.5, 6.33 -> 6.5); 0 — qo'shimchasiz. 0 dan 1 gacha.",
     )
     chat_system_prompt = models.TextField("Suhbat system prompt", default=prompts.DEFAULT_CHAT_SYSTEM_PROMPT)
     report_system_prompt = models.TextField("Hisobot system prompt", default=prompts.DEFAULT_REPORT_SYSTEM_PROMPT)
@@ -322,11 +329,36 @@ class Conversation(models.Model):
             return self.title_en if self.practice_topic_id else "Mavzu bo'yicha mashq"
         return "IELTS Speaking" if self.kind == self.Kind.IELTS else "Erkin suhbat"
 
+    @property
+    def title_local(self):
+        """Ilovada ko'rsatiladigan nom — so'rov tilida (speaking.lang): «Erkin suhbat» / «Free talk»."""
+        return tr(self.title_uz, self.title_en or self.title_uz)
+
 
 def turn_audio_path(instance, filename):
     ext = (filename.rsplit(".", 1)[-1] if "." in filename else "m4a").lower()[:5]
     now = timezone.now()
     return f"turns/{now:%Y/%m/%d}/{uuid.uuid4().hex}.{ext}"
+
+
+class UsageCarry(models.Model):
+    """O'chirilgan gaplarning kunlik limitdagi ulushi.
+
+    Kunlik limit bugungi gaplar vaqtidan hisoblanadi. O'quvchi javobini qayta bersa yoki suhbatni o'chirsa, o'sha
+    gaplar bazadan ketadi — vaqti shu yerda qoladi, aks holda o'chirish limitni qaytarib berardi.
+    """
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="usage_carry")
+    day = models.DateField("Sana (mahalliy)")
+    seconds = models.FloatField("Vaqt (s)", default=0)
+
+    class Meta:
+        unique_together = [("user", "day")]
+        verbose_name = "O'chirilgan gaplar vaqti"
+        verbose_name_plural = "O'chirilgan gaplar vaqti"
+
+    def __str__(self):
+        return f"{self.user} {self.day}: {self.seconds:.0f}s"
 
 
 class Turn(models.Model):

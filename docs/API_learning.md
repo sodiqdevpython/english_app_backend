@@ -73,7 +73,9 @@ A profile (level A2, timezone Asia/Tashkent, goal 20 min) is created automatical
   "initial": "A",
   "avatar_url": null,
   "level": "A2",
+  "level_locked_until": null,
   "timezone": "Asia/Tashkent",
+  "telegram_linked": false,
   "settings": {
     "daily_goal_minutes": 20,
     "interests": [],
@@ -89,7 +91,7 @@ Any subset of:
 | field | type | rule |
 |---|---|---|
 | `first_name` | string | 1–150 chars |
-| `level` | string | `A1` `A2` `B1` `B2` `C1` `C2` |
+| `level` | string | `A1` `A2` `B1` `B2` `C1` `C2`; once every 24 h, otherwise `409 level_locked` (see `level_locked_until`) |
 | `timezone` | string | IANA name, e.g. `Asia/Tashkent` |
 
 Response `200`: same body as `GET /me`.

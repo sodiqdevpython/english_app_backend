@@ -109,7 +109,7 @@ class AISettingsAdmin(admin.ModelAdmin):
                                     "laptop_chat_timeout", "laptop_verbatim_timeout", "laptop_offline_seconds"]}),
         ("Groq STT (zaxira)", {"fields": ["groq_chat_model", "groq_verbatim_model", "verbatim_prompt"]}),
         ("AI modellari", {"fields": ["chat_model", "chat_effort", "chat_stt_cloud_first", "report_model", "report_effort",
-                                     "report_stt_cloud_first",
+                                     "report_stt_cloud_first", "report_band_allowance",
                                      "max_reply_tokens", "history_turns"]}),
         ("Promptlar", {"fields": ["chat_system_prompt", "report_system_prompt"]}),
         ("Limitlar", {"fields": ["max_utterance_seconds", "daily_limit_minutes", "audio_retention_days",

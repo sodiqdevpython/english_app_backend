@@ -1,9 +1,12 @@
 """Kirish validatsiyasi (DRF serializers) va javob JSON'larini quruvchi funksiyalar."""
+from django.utils import timezone
 from rest_framework import serializers
 
+from accounts.models import TelegramAccount
 from learning import validators
+from speaking.lang import tr
 from learning.models import CEFR, INTERESTS, PLAYBACK_SPEEDS, Task
-from learning.services.profile import get_profile, is_valid_timezone
+from learning.services.profile import get_profile, is_valid_timezone, level_locked_until
 
 
 def abs_url(request, field):
@@ -40,6 +43,7 @@ def settings_data(profile):
 def me_data(user):
     profile = get_profile(user)
     name = display_name(user)
+    locked_until = level_locked_until(profile)
     return {
         "id": user.id,
         "username": user.username,
@@ -47,7 +51,9 @@ def me_data(user):
         "initial": initial_of(name),
         "avatar_url": None,
         "level": profile.level,
+        "level_locked_until": timezone.localtime(locked_until).isoformat() if locked_until else None,
         "timezone": profile.timezone,
+        "telegram_linked": TelegramAccount.objects.filter(user=user).exists(),
         "settings": settings_data(profile),
     }
 
@@ -59,7 +65,9 @@ class MeUpdateSerializer(serializers.Serializer):
 
     def validate_timezone(self, value):
         if not is_valid_timezone(value):
-            raise serializers.ValidationError("Noma'lum vaqt mintaqasi (IANA nomi kerak, masalan Asia/Tashkent).")
+            raise serializers.ValidationError(tr(
+                "Noma'lum vaqt mintaqasi (IANA nomi kerak, masalan Asia/Tashkent).",
+                "Unknown time zone (an IANA name is needed, for example Asia/Tashkent)."))
         return value
 
 
@@ -79,7 +87,7 @@ class SettingsUpdateSerializer(serializers.Serializer):
 
     def validate_playback_speed_default(self, value):
         if value not in PLAYBACK_SPEEDS:
-            raise serializers.ValidationError("Faqat 0.75 yoki 1 bo'lishi mumkin.")
+            raise serializers.ValidationError(tr("Faqat 0.75 yoki 1 bo'lishi mumkin.", "Only 0.75 or 1 is allowed."))
         return value
 
 

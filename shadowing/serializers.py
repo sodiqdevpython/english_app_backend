@@ -1,6 +1,8 @@
 """Kiruvchi ma'lumotlarni tekshirish. Javoblar services/catalog.py dagi lug'atlar bilan quriladi."""
 from rest_framework import serializers
 
+from speaking.lang import tr
+
 EVENT_TYPES = ("segment_listened", "segment_repeated", "replay", "recorded")
 MAX_EVENTS = 200
 MAX_CLIENT_SECONDS = 2 * 60 * 60
@@ -27,7 +29,8 @@ class EventsSerializer(serializers.Serializer):
 
     def validate_events(self, value):
         if len(value) > MAX_EVENTS:
-            raise serializers.ValidationError(f"Bir so'rovda ko'pi bilan {MAX_EVENTS} ta hodisa yuboriladi.")
+            raise serializers.ValidationError(tr(f"Bir so'rovda ko'pi bilan {MAX_EVENTS} ta hodisa yuboriladi.",
+                                                 f"At most {MAX_EVENTS} events can be sent in one request."))
         return value
 
 

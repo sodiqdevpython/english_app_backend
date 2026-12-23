@@ -1,7 +1,9 @@
 """Suhbat paytidagi maslahat so'zlar.
 
 - Mavzu bo'yicha mashqda: shu mavzuning so'zlari va collocation'lari (PracticePhrase);
-- imtihondan tashqari har qanday suhbatda: o'quvchi lug'at bo'limida yodlayotgan so'zlardan bir nechtasi (`mine`).
+- imtihonda: tushgan har bir mavzuning so'zlari, `topic` (mashq mavzusi id'si) belgisi bilan — ilova hozirgi
+  savol mavzusinikini ko'rsatadi (`ielts.state()["topic"]`);
+- har qanday suhbatda: o'quvchi lug'at bo'limida yodlayotgan so'zlardan bir nechtasi (`mine`).
   Erkin suhbatda AI shu so'zlarni vaqti-vaqti bilan o'zi ishlatadi (prompts.LEARNER_WORDS_BLOCK).
 
 Ro'yxat suhbat boshida bir marta tanlanadi va `Conversation.hints`da saqlanadi — suhbat davomida o'zgarmaydi:
@@ -28,7 +30,8 @@ _SKIP = {
 }
 _IRREGULAR = {
     "had": "have", "has": "have", "was": "be", "were": "be", "is": "be", "am": "be", "are": "be", "been": "be",
-    "did": "do", "done": "do", "does": "do", "went": "go", "gone": "go", "goes": "go", "got": "get",
+    "being": "be", "did": "do", "done": "do", "does": "do", "doing": "do", "went": "go", "gone": "go",
+    "goes": "go", "going": "go", "got": "get",
     "gotten": "get", "made": "make", "took": "take", "taken": "take", "gave": "give", "given": "give",
     "came": "come", "kept": "keep", "felt": "feel", "spent": "spend", "caught": "catch", "brought": "bring",
     "bought": "buy", "thought": "think", "ran": "run", "met": "meet", "left": "leave", "lost": "lose",
@@ -174,6 +177,25 @@ def topic_phrases(practice_topic) -> dict:
         item = {"text": phrase.text, "meaning_uz": phrase.meaning_uz}
         (collocations if phrase.kind == phrase.Kind.COLLOCATION else words).append(item)
     return {"words": words, "collocations": collocations}
+
+
+def build_exam(user, practice_topic_ids) -> dict:
+    """Imtihon uchun: tushgan mavzularning so'zlari (har birida `topic` — mashq mavzusi id'si) + o'quvchining o'z
+    so'zlari."""
+    from speaking.models import PracticeTopic
+
+    found = {t.id: t for t in PracticeTopic.objects.filter(pk__in=list(practice_topic_ids)).prefetch_related("phrases")}
+    hints = {"words": [], "collocations": []}
+    for topic_id in practice_topic_ids:  # imtihondagi tartibda
+        topic = found.get(topic_id)
+        if topic is None:
+            continue
+        phrases = topic_phrases(topic)
+        for group in ("words", "collocations"):
+            hints[group] += [{**item, "topic": topic.id} for item in phrases[group]]
+    taken = {item["text"].lower() for item in hints["words"] + hints["collocations"]}
+    hints["mine"] = [word for word in learner_words(user) if word["text"].lower() not in taken]
+    return hints
 
 
 def build(user, practice_topic=None) -> dict:

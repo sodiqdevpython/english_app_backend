@@ -20,6 +20,7 @@ from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
 from . import errors, prompts
+from .lang import tr
 from .models import AISettings, Conversation, Device, PracticeTopic, Report, Topic, Turn
 from .serializers import (
     ConversationCreateSerializer,
@@ -32,8 +33,10 @@ from .serializers import (
     UserTurnSerializer,
 )
 from .services import hints, ielts, live
+from .services.analysis import report as report_service
 from .services.llm.claude import get_llm
 from .services.stt import router as stt_router
+from .services import usage
 from .services.usage import used_seconds_today
 
 logger = logging.getLogger(__name__)
@@ -44,6 +47,7 @@ MAX_HISTORY_DAYS = 365
 MAX_TURN_WORDS = 600
 MAX_DEVICE_SECONDS = 300.0
 NOT_HEARD = "Ovozingiz eshitilmadi. Mikrofonga yaqinroq gapirib, qayta urinib ko'ring."
+NOT_HEARD_EN = "We couldn’t hear you. Speak closer to the microphone and try again."
 mimetypes.add_type("audio/mp4", ".m4a")
 
 
@@ -153,9 +157,10 @@ class ConversationListCreateView(APIView):
             fields.update(kind=Conversation.Kind.TOPIC, practice_topic=practice, plan=plan,
                           hints=hints.build(request.user, practice))
             first_line, part = ielts.opening(plan), plan["steps"][0]["part"]
-        elif data.get("kind") == Conversation.Kind.IELTS:  # imtihon: maslahat so'zlar ko'rsatilmaydi
+        elif data.get("kind") == Conversation.Kind.IELTS:  # savollar ham, so'zlar ham «Mavzular»dagi mavzulardan
             plan = ielts.build_plan(request.user)
-            fields.update(kind=Conversation.Kind.IELTS, plan=plan)
+            fields.update(kind=Conversation.Kind.IELTS, plan=plan,
+                          hints=hints.build_exam(request.user, plan.get("practice") or []))
             first_line, part = ielts.opening(plan), plan["steps"][0]["part"]
         elif data.get("topic_id"):
             topic = Topic.objects.get(pk=data["topic_id"])
@@ -179,6 +184,17 @@ class ConversationDetailView(APIView):
             pk=pk, user=request.user,
         )
         return Response(ConversationDetailSerializer(conversation, context={"request": request}).data)
+
+    def delete(self, request, pk):
+        """O'quvchi o'z suhbatini (hisoboti bilan) butunlay o'chiradi. Bugungi gaplar vaqti kunlik limitda qoladi."""
+        with transaction.atomic():
+            conversation = get_object_or_404(Conversation.objects.select_for_update(), pk=pk, user=request.user)
+            usage.carry(request.user, conversation=conversation)
+            for turn in conversation.turns.all():
+                if turn.audio:
+                    turn.audio.delete(save=False)
+            conversation.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class TurnThrottle(UserRateThrottle):
@@ -217,7 +233,7 @@ class TurnCreateView(APIView):
     def _text_turn(self, request, conversation, cfg):
         text = " ".join(str(request.data.get("text") or "").split())[:MAX_TURN_TEXT]
         if not text:
-            raise errors.AudioTooShort(NOT_HEARD)
+            raise errors.AudioTooShort(tr(NOT_HEARD, NOT_HEARD_EN))
         used, limit_seconds = self._usage(request.user, cfg)
         words = device_words(request.data.get("words"))
         duration = device_seconds(request.data.get("audio_seconds"), text, words)
@@ -255,7 +271,7 @@ class TurnCreateView(APIView):
             if duration > cfg.max_utterance_seconds + 1:
                 raise errors.AudioTooLong(cfg.max_utterance_seconds)
             if not result.text.strip():
-                raise errors.AudioTooShort(NOT_HEARD)
+                raise errors.AudioTooShort(tr(NOT_HEARD, NOT_HEARD_EN))
 
             fields = dict(text=result.text, audio_seconds=round(duration, 2), stt_provider=result.provider,
                           stt_ms=result.elapsed_ms)
@@ -291,10 +307,11 @@ class TurnCreateView(APIView):
             if locked.status != Conversation.Status.ACTIVE:
                 raise errors.ConversationClosed()
             part = ai_part = 0
-            update = ["total_audio_seconds"]
+            update = ["total_audio_seconds", "plan"]
+            before = ielts.before_answer(locked)  # «qayta javob berish» shu holatga qaytaradi
             if is_ielts:
                 part, reply, ai_part, finished = ielts.answer(locked, fields["text"], decision=decision)
-                update += ["plan", "step"]
+                update += ["step"]
                 if finished:  # oxirgi savolga javob berildi: baholash darhol boshlanadi
                     from .tasks import generate_report
 
@@ -303,6 +320,7 @@ class TurnCreateView(APIView):
                     update += ["status", "ended_at"]
                     transaction.on_commit(lambda: generate_report.delay(locked.pk))
             next_order = (locked.turns.aggregate(m=Max("order"))["m"] or 0) + 1
+            ielts.remember_answer(locked, before, next_order)
             user_turn = Turn(conversation=locked, order=next_order, role=Turn.Role.USER, part=part, **fields)
             if audio_path:
                 with open(audio_path, "rb") as fh:
@@ -336,6 +354,50 @@ class TurnCreateView(APIView):
         )
 
 
+class ConversationRetryView(APIView):
+    """«Qayta javob berish»: oxirgi javob (va undan keyingi AI gaplari) o'chiriladi, suhbat o'sha savolga qaytadi.
+
+    O'quvchi adashgan yoki gapi yarmida yuborilib ketgan bo'lsa shu savolga qaytadan javob beradi — AI va baho faqat
+    yangi javobni ko'radi. Faqat eng oxirgi javob qayta beriladi; qayta beradigan javob bo'lmasa hech narsa
+    o'zgarmaydi (`removed: false`) — ilova hozirgi savolni qayta o'qib beradi. O'chirilgan gap vaqti kunlik limitda
+    qoladi.
+    """
+
+    throttle_classes = [TurnThrottle]
+
+    def post(self, request, pk):
+        with transaction.atomic():
+            conversation = get_object_or_404(Conversation.objects.select_for_update(), pk=pk, user=request.user)
+            if conversation.status != Conversation.Status.ACTIVE:
+                raise errors.ConversationClosed()
+            order = ielts.undo_answer(conversation)
+            turns = list(conversation.turns.filter(order__gte=order).order_by("order")) if order else []
+            removed = bool(turns) and turns[0].role == Turn.Role.USER
+            if removed:
+                usage.carry(request.user, turns)
+                spoken = sum(t.audio_seconds for t in turns if t.role == Turn.Role.USER)
+                for turn in turns:
+                    if turn.audio:
+                        turn.audio.delete(save=False)
+                Turn.objects.filter(pk__in=[t.pk for t in turns]).delete()
+                conversation.total_audio_seconds = max(0.0, round(conversation.total_audio_seconds - spoken, 2))
+                conversation.save(update_fields=["plan", "step", "total_audio_seconds"])
+            else:  # eslab qolingan javob yo'q (yoki mos kelmadi): holatga tegilmaydi
+                conversation.refresh_from_db(fields=["plan", "step"])
+                plan = dict(conversation.plan or {})
+                if plan.pop("undo", None) is not None:
+                    conversation.plan = plan
+                    conversation.save(update_fields=["plan"])
+        conversation = (Conversation.objects.select_related("topic", "practice_topic").prefetch_related("turns")
+                        .get(pk=pk))
+        return Response({
+            "removed": removed,
+            "conversation": ConversationDetailSerializer(conversation, context={"request": request}).data,
+            "usage": {"used_seconds_today": round(used_seconds_today(request.user)),
+                      "daily_limit_seconds": AISettings.load().daily_limit_minutes * 60},
+        })
+
+
 class ConversationNextPartView(APIView):
     """IELTS: qism tugagach o'quvchi "keyingi qism"ni bosadi — imtihonchi navbatdagi qismni boshlaydi."""
 
@@ -345,7 +407,8 @@ class ConversationNextPartView(APIView):
             if conversation.status != Conversation.Status.ACTIVE:
                 raise errors.ConversationClosed()
             if conversation.kind != Conversation.Kind.IELTS:
-                raise ielts.IeltsNotExpected("Bu suhbat IELTS imtihoni emas.")
+                raise ielts.IeltsNotExpected(tr("Bu suhbat IELTS imtihoni emas.",
+                                                "This conversation is not an IELTS test."))
             text, part = ielts.next_part(conversation)
             next_order = (conversation.turns.aggregate(m=Max("order"))["m"] or 0) + 1
             ai_turn = Turn.objects.create(conversation=conversation, order=next_order, role=Turn.Role.AI,
@@ -382,10 +445,13 @@ class ReportView(APIView):
         if conversation.status != Conversation.Status.READY or report is None:
             body = {"status": conversation.status}
             if conversation.status == Conversation.Status.FAILED:
-                body["detail"] = "Hisobotni tayyorlashda xatolik yuz berdi. Birozdan so'ng qayta urinib ko'ramiz."
+                body["detail"] = tr(
+                    "Hisobotni tayyorlashda xatolik yuz berdi. Birozdan so'ng qayta urinib ko'ramiz.",
+                    "Something went wrong while preparing the report. We’ll try again in a moment.")
             return Response(body, status=status.HTTP_202_ACCEPTED)
         return Response(
-            {"status": "ready", "report": report.content, "model": report.model, "created_at": report.created_at}
+            {"status": "ready", "report": report_service.localized(report.content), "model": report.model,
+             "created_at": report.created_at}
         )
 
 

@@ -9,6 +9,7 @@ This document is for the mobile developers. It covers the dictionary, "Mening lu
 - Requests and responses are JSON, except `speech/transcribe`, which takes multipart.
 - Times are ISO-8601 in UTC with a `Z` suffix, for example `"2026-12-08T04:00:00Z"`.
 - Labels such as `next_review_label` are already computed in the user's local timezone.
+- Labels the server makes itself (`next_review_label`, `label_uz`, rating labels, `error.message_uz`) and error messages come in the request's language — `Accept-Language: en` or `uz`; no header means Uzbek. The examples below show the Uzbek texts; in English they read `"today"`, `"tomorrow"`, `"in 3 days"`, `"in 2 weeks"`, `"again soon"`. Field names did not change. Word meanings and explanations stay Uzbek. See `API.md` → «Xabarlar tili».
 - `image_url` is always an absolute URL and points to an SVG (800×600, `viewBox="0 0 800 600"`). The SVGs are sanitised.
   - On Flutter, use `flutter_svg`, for example `SvgPicture.network`.
   - The images contain no text.

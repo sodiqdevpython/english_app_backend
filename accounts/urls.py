@@ -8,6 +8,8 @@ from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
+from accounts import views
+
 User = get_user_model()
 
 
@@ -44,4 +46,10 @@ urlpatterns = [
     path("register/", RegisterView.as_view(), name="register"),
     path("token/", TokenObtainPairView.as_view(), name="token"),
     path("token/refresh/", TokenRefreshView.as_view(), name="token-refresh"),
+    # Telegram bot kodi orqali kirish (docs/API_auth.md)
+    path("telegram/webhook/", views.TelegramWebhookView.as_view(), name="telegram-webhook"),
+    path("telegram/verify/", views.TelegramVerifyView.as_view(), name="telegram-verify"),
+    path("telegram/check/", views.TelegramCheckView.as_view(), name="telegram-check"),
+    path("telegram/register/", views.TelegramRegisterView.as_view(), name="telegram-register"),
+    path("telegram/link/", views.TelegramLinkView.as_view(), name="telegram-link"),
 ]

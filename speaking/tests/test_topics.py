@@ -41,7 +41,9 @@ class PracticeBankTests(TestCase):
             self.assertEqual(topics.count(), 20, part)
             for topic in topics.prefetch_related("phrases", "bank__questions"):
                 kinds = [p.kind for p in topic.phrases.all()]
-                self.assertEqual((kinds.count("word"), kinds.count("collocation")), (10, 5), topic)
+                self.assertEqual((kinds.count("word"), kinds.count("collocation")), (20, 10), topic)
+                texts = [p.text for p in topic.phrases.all()]
+                self.assertEqual(len(set(texts)), len(texts), topic)
                 self.assertTrue(topic.title and topic.title_uz, topic)
                 self.assertTrue(all(p.text and p.meaning_uz for p in topic.phrases.all()), topic)
                 self.assertEqual(topic.bank.part, 1 if part == 1 else 2, topic)
@@ -53,6 +55,51 @@ class PracticeBankTests(TestCase):
 
     def test_loading_twice_adds_nothing(self):
         self.assertEqual(loader.load_topics(IeltsTopic, PracticeTopic, PracticePhrase), (0, 0))
+        self.assertEqual(loader.load_topics(IeltsTopic, PracticeTopic, PracticePhrase, additions_only=True), (0, 0))
+
+    def test_a_running_site_gets_only_the_new_phrases(self):
+        """0008: ishlab turgan bazada (har mavzuda 10 + 5) faqat keyin qo'shilgan 10 so'z va 5 ibora qo'shiladi."""
+        def old_rows(kind, base):
+            return list(PracticePhrase.objects.filter(kind=kind, order__lt=base).values_list("id", flat=True))
+
+        keep = old_rows("word", loader.BASE_WORDS) + old_rows("collocation", loader.BASE_COLLOCATIONS)
+        PracticePhrase.objects.exclude(id__in=keep).delete()
+        self.assertEqual(PracticePhrase.objects.count(), 60 * 15)
+        # admin bitta eski so'zni tuzatgan, bittasini o'chirgan, bitta mavzuni butunlay olib tashlagan
+        topic = PracticeTopic.objects.filter(part=1).order_by("order", "id").first()
+        fixed = topic.phrases.filter(kind="word").order_by("order").first()
+        original = fixed.text
+        fixed.text = "tuzatilgan so'z"
+        fixed.save(update_fields=["text"])
+        removed = topic.phrases.filter(kind="collocation").order_by("order").first()
+        removed_text = removed.text
+        removed.delete()
+        gone = PracticeTopic.objects.filter(part=3).order_by("order", "id").last()
+        gone_bank = gone.bank_id
+        gone.delete()
+
+        made = loader.load_topics(IeltsTopic, PracticeTopic, PracticePhrase, additions_only=True)
+        self.assertEqual(made, (0, 59 * 15))
+        texts = set(topic.phrases.values_list("text", flat=True))
+        self.assertEqual(topic.phrases.count(), 15 - 1 + 15)
+        self.assertIn("tuzatilgan so'z", texts)
+        self.assertNotIn(original, texts)
+        self.assertNotIn(removed_text, texts)
+        self.assertFalse(PracticeTopic.objects.filter(part=3, bank_id=gone_bank).exists())
+        # yangi qatorlar eski qatorlardan keyin turadi
+        new_words = topic.phrases.filter(kind="word", order__gte=loader.BASE_WORDS)
+        self.assertEqual(new_words.count(), 10)
+        self.assertEqual(loader.load_topics(IeltsTopic, PracticeTopic, PracticePhrase, additions_only=True), (0, 0))
+
+    def test_no_phrase_is_a_trap_for_the_matcher(self):
+        """Bitta so'zli maslahatlar boshqa mavzu so'zining o'zagi bilan ustma-ust tushmaydi (bir mavzu ichida)."""
+        for topic in PracticeTopic.objects.prefetch_related("phrases"):
+            stems = {}
+            for phrase in topic.phrases.all():
+                needed = tuple(hints._needed(phrase.text))
+                self.assertTrue(needed, phrase.text)
+                self.assertNotIn(needed, stems, f"{topic}: {phrase.text!r} va {stems.get(needed)!r} bir xil o'zak")
+                stems[needed] = phrase.text
 
     def test_plans_use_the_topics_own_questions(self):
         part1 = PracticeTopic.objects.filter(part=1).select_related("bank").first()
@@ -95,6 +142,15 @@ class FindUsedTests(TestCase):
         self.assertEqual(self.used("She commutes and he commuted."), [("commute", "commutes")])
         self.assertEqual(self.used("It is a Bustling city."), [("bustling", "Bustling")])
         self.assertEqual(self.used("We are a close knit family."), [("close-knit", "close knit")])
+
+    def test_short_verbs_in_the_ing_form(self):
+        hints_ = {"collocations": [{"text": "go viral", "meaning_uz": "tarqalib ketmoq"},
+                                   {"text": "do most of the cooking", "meaning_uz": "ovqatni o'zi pishirmoq"},
+                                   {"text": "be set in their ways", "meaning_uz": "odatidan qaytmaydigan bo'lmoq"}]}
+        found = lambda text: [item["text"] for item in hints.find_used(text, hints_)]  # noqa: E731
+        self.assertEqual(found("The video is going viral."), ["go viral"])
+        self.assertEqual(found("I enjoy doing most of the cooking."), ["do most of the cooking"])
+        self.assertEqual(found("They keep being set in their ways."), ["be set in their ways"])
 
     def test_collocations_allow_other_words_in_between(self):
         self.assertEqual(self.used("Last year I had a really hectic schedule at work."),
@@ -154,7 +210,7 @@ class TopicPracticeTests(TestCase):
         self.assertEqual((first["id"], first["part"], first["title"], first["title_uz"]),
                          (topic.id, 1, topic.title, topic.title_uz))
         self.assertEqual((first["questions"], first["cue_card"], first["times"], first["band"]), (6, "", 0, None))
-        self.assertEqual((len(first["words"]), len(first["collocations"])), (10, 5))
+        self.assertEqual((len(first["words"]), len(first["collocations"])), (20, 10))
         self.assertEqual(set(first["words"][0]), {"text", "meaning_uz"})
         card = next(t for t in data if t["part"] == 2)
         self.assertTrue(card["cue_card"].startswith("Describe"))
@@ -181,11 +237,11 @@ class TopicPracticeTests(TestCase):
                                                   "title_uz": topic.title_uz})
         self.assertEqual(body["ielts"], {
             "part": 1, "stage": "answer", "next_part": None, "question": 1, "questions": 6,
-            "cue_card": None, "prep_seconds": 0, "speak_seconds": 0,
+            "cue_card": None, "prep_seconds": 0, "speak_seconds": 0, "topic": None,
         })
         self.assertTrue(body["turns"][0]["text"].startswith(f"Let's talk about {topic.bank.title}. "))
         # ekranda turadigan so'zlar: mavzuniki va o'quvchining o'ziniki
-        self.assertEqual((len(body["hints"]["words"]), len(body["hints"]["collocations"])), (10, 5))
+        self.assertEqual((len(body["hints"]["words"]), len(body["hints"]["collocations"])), (20, 10))
         self.assertEqual(body["hints"]["mine"], [{"text": "reluctant", "meaning_uz": "istamaydigan"}])
         plan = Conversation.objects.get(pk=cid).plan
 
@@ -210,19 +266,19 @@ class TopicPracticeTests(TestCase):
         self.assertNotIn("reluctant;", prompt)  # o'quvchining o'z so'zlari mavzu so'zi emas
         report = self.client.get(f"{URL}{cid}/report/").json()["report"]
         self.assertEqual((report["format"], report["kind"], report["parts"]), ("ielts", "topic", []))
-        self.assertEqual(report["overall_band"], 6.0)
+        self.assertEqual(report["overall_band"], 6.5)  # o'rtacha 6.0, +0.25 qo'shimcha -> 6.5
         self.assertEqual(report["used_phrases"], [{"text": word.text, "meaning_uz": word.meaning_uz},
                                                   {"text": "reluctant", "meaning_uz": "istamaydigan"}])
-        self.assertEqual(report["shown_phrases"], 16)
+        self.assertEqual(report["shown_phrases"], 31)
 
         item = self.client.get(URL + "?days=30").json()[0]
         self.assertEqual((item["kind"], item["title"], item["band"], item["practice_topic"]["id"]),
-                         ("topic", f"{topic.title} · Part 1", 6.0, topic.id))
+                         ("topic", f"{topic.title} · Part 1", 6.5, topic.id))
         listed = next(t for t in self.client.get(TOPICS_URL).json() if t["id"] == topic.id)
-        self.assertEqual((listed["times"], listed["band"]), (1, 6.0))
+        self.assertEqual((listed["times"], listed["band"]), (1, 6.5))
         detail = self.client.get(f"{URL}{cid}/").json()
         self.assertEqual(detail["turns"][1]["vocab"][0]["text"], word.text)
-        self.assertEqual(len(detail["hints"]["words"]), 10)
+        self.assertEqual(len(detail["hints"]["words"]), 20)
 
     def test_part_two_topic_is_a_long_turn(self):
         topic = self.topic(2)
@@ -232,7 +288,7 @@ class TopicPracticeTests(TestCase):
         self.assertEqual(body["ielts"], {
             "part": 2, "stage": "long", "next_part": None, "question": 1, "questions": 3,
             "cue_card": {"prompt": topic.bank.cue_card, "points": topic.bank.cue_points},
-            "prep_seconds": 60, "speak_seconds": 120,
+            "prep_seconds": 60, "speak_seconds": 120, "topic": None,
         })
         self.assertIn(topic.bank.cue_card, body["turns"][0]["text"])
         body = self.say(cid, " ".join([LONG_ANSWER] * 3))
@@ -261,7 +317,7 @@ class TopicPracticeTests(TestCase):
                                               "comment_uz": "x"}])
             with self.captureOnCommitCallbacks(execute=True):
                 self.assertEqual(self.client.post(f"{URL}{cid}/finish/").status_code, 202)
-        self.assertEqual(Report.objects.get(conversation_id=cid).overall_band, 5.0)
+        self.assertEqual(Report.objects.get(conversation_id=cid).overall_band, 5.5)  # 5.0 + 0.25 -> 5.5
 
     def test_topic_is_required_and_must_be_active(self):
         resp = self.client.post(URL, {"kind": "topic"}, format="json")
@@ -332,11 +388,15 @@ class LearnerWordsTests(TestCase):
         self.assertNotIn("The learner is studying these words", block)
         self.assertIn(prompts.FREE_TALK_BLOCK, block)
 
-    def test_the_exam_shows_no_hints(self):
-        learn(self.user, "hectic", "tig'iz")
+    def test_the_exam_shows_the_words_of_its_topics(self):
+        learn(self.user, "serendipity", "baxtli tasodif")  # mavzu so'zlari orasida yo'q so'z
         body = self.client.post(URL, {"kind": "ielts"}, format="json").json()
-        self.assertEqual(body["hints"], {"words": [], "collocations": [], "mine": []})
-        self.assertEqual(body["turns"][0]["vocab"], [])
+        plan = Conversation.objects.get(pk=body["id"]).plan
+        self.assertEqual(body["hints"]["mine"], [{"text": "serendipity", "meaning_uz": "baxtli tasodif"}])
+        self.assertEqual(body["ielts"]["topic"], plan["practice"][0])
+        for group in ("words", "collocations"):
+            self.assertEqual({item["topic"] for item in body["hints"][group]}, set(plan["practice"]))
+            self.assertTrue(all(item["text"] and item["meaning_uz"] for item in body["hints"][group]))
 
 
 class LearnerNameTests(TestCase):

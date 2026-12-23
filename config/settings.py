@@ -63,6 +63,7 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "speaking.lang.LanguageMiddleware",  # xabarlar tili: Accept-Language (en / uz)
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -151,7 +152,8 @@ REST_FRAMEWORK = {
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(hours=int(env("JWT_ACCESS_HOURS", "12"))),
-    "REFRESH_TOKEN_LIFETIME": timedelta(days=int(env("JWT_REFRESH_DAYS", "30"))),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=int(env("JWT_REFRESH_DAYS", "90"))),
+    "ROTATE_REFRESH_TOKENS": True,  # har yangilashda yangi refresh: ishlatib turilgan telefon tizimdan chiqmaydi
 }
 
 # --- Tashqi servislar (kalitlar faqat serverda) ---
@@ -160,6 +162,10 @@ GROQ_API_KEY = env("GROQ_API_KEY", "")
 LAPTOP_STT_SECRET = env("LAPTOP_STT_SECRET", "")
 TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = env("TELEGRAM_CHAT_ID", "")
+# Kirish kodi beradigan bot (accounts): ogohlantirish botidan (TELEGRAM_BOT_TOKEN) alohida
+TELEGRAM_LOGIN_BOT_TOKEN = env("TELEGRAM_LOGIN_BOT_TOKEN", "")
+TELEGRAM_BOT_USERNAME = env("TELEGRAM_BOT_USERNAME", "espeaktest_bot")
+TELEGRAM_WEBHOOK_SECRET = env("TELEGRAM_WEBHOOK_SECRET", "")
 FCM_CREDENTIALS_FILE = env("FCM_CREDENTIALS_FILE", "")
 LIVEKIT_URL = env("LIVEKIT_URL", "")
 LIVEKIT_API_KEY = env("LIVEKIT_API_KEY", "")
@@ -167,6 +173,13 @@ LIVEKIT_API_SECRET = env("LIVEKIT_API_SECRET", "")
 # B rejim agenti (live_agent konteyneri) LiveKit'ga ichki tarmoq orqali ulanadi (masalan, ws://livekit:7880)
 LIVEKIT_INTERNAL_URL = env("LIVEKIT_INTERNAL_URL", "")
 LIVE_MAX_CONCURRENT_CALLS = int(env("LIVE_MAX_CONCURRENT_CALLS", "3"))
+
+# --- Telegram bot kodi orqali kirish (docs/API_auth.md) ---
+TEST_LOGIN_CODE = env("TEST_LOGIN_CODE", "")  # 6 raqam: doimiy sinov akkaunti; bo'sh — o'chirilgan
+LOGIN_CODE_TTL_SECONDS = 60
+LOGIN_CODE_REQUESTS_PER_MINUTE = 5   # botdan kod olish: bitta Telegram foydalanuvchisi
+LOGIN_CODE_ATTEMPTS_PER_MINUTE = 5   # kod kiritish: bitta mijoz
+LOGIN_FAILURES_PER_MINUTE = 60       # noto'g'ri kodlar: hamma birgalikda (IP soxtalashtirilsa ham)
 
 # --- Celery ---
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", REDIS_URL or "memory://")

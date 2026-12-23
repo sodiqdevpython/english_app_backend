@@ -3,7 +3,10 @@ from datetime import timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.conf import settings
+from django.db.models import Q
 from django.utils import timezone
+
+LEVEL_LOCK = timedelta(hours=24)
 
 
 def get_profile(user):
@@ -14,6 +17,31 @@ def get_profile(user):
         profile, _ = UserProfile.objects.get_or_create(user=user)
         user._learning_profile = profile
     return profile
+
+
+def level_locked_until(profile):
+    """Daraja qachongacha qulflangan; hozir o'zgartirish mumkin bo'lsa — None."""
+    if profile.level_changed_at is None:
+        return None
+    until = profile.level_changed_at + LEVEL_LOCK
+    return until if until > timezone.now() else None
+
+
+def change_level(profile, level):
+    """Darajani o'zgartiradi (24 soatda bir marta). O'sha darajaning o'zi yuborilsa — hech narsa qilmaydi."""
+    from learning.errors import LevelLocked
+    from learning.models import UserProfile
+
+    if level == profile.level:
+        return
+    now = timezone.now()
+    # Shart bazada tekshiriladi: bir vaqtda kelgan ikki so'rovdan faqat bittasi o'tadi
+    changed = UserProfile.objects.filter(
+        Q(level_changed_at__isnull=True) | Q(level_changed_at__lte=now - LEVEL_LOCK), pk=profile.pk
+    ).update(level=level, level_changed_at=now, updated_at=now)
+    if not changed:
+        raise LevelLocked
+    profile.level, profile.level_changed_at = level, now
 
 
 def is_valid_timezone(name):

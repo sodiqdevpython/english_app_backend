@@ -147,6 +147,12 @@ class ResultTests(VocabTestCase):
         # tavsiya bilan bir xil muddat (2 kun) ro'yxatda takrorlanmaydi
         self.assertEqual([(o["days"], o["label_uz"]) for o in opts[1:]],
                          [(1, "ertaga"), (7, "1 haftadan so‘ng"), (30, "1 oydan so‘ng")])
+        # ilova inglizcha bo'lsa — yorliqlar ham inglizcha (maydon nomi o'zgarmaydi)
+        resp = self.api.post(URL, {"mode": "single_word", "user_word_id": self.uw.id}, format="json",
+                             HTTP_ACCEPT_LANGUAGE="en")
+        opts = {s["type"]: s for s in resp.json()["steps"]}["active_recall"]["payload"]["schedule_options"]
+        self.assertEqual([(o["days"], o["label_uz"]) for o in opts],
+                         [(None, "in 2 days"), (1, "tomorrow"), (7, "in 1 week"), (30, "in 1 month")])
         self.assertEqual(ar["progress"], {"remembered": 0, "level": 0})
         self.assertIn("schedule_options", self.steps["reverse_recall"]["payload"])
         self.assertIn("schedule_options", self.steps["context_transfer"]["payload"])

@@ -204,7 +204,10 @@ class ApiFlowTests(TestCase):
         self.assertEqual(resp.status_code, 200, resp.content)
         report = resp.json()["report"]
         self.assertEqual(report["format"], "ielts")
-        self.assertEqual(report["overall_band"], 5.5)
+        # mezonlar baholovchi qo'yganidek; umumiy ball: (6 + 5.5 + 5) / 3 = 5.5, +0.25 qo'shimcha -> 5.75 -> 6.0
+        self.assertEqual(report["overall_band"], 6.0)
+        self.assertEqual(report["band_allowance"], 0.25)
+        self.assertIn("foydangizga yaxlitlanadi", report["disclaimer_uz"])
         self.assertEqual([(c["key"], c["band"]) for c in report["criteria"]],
                          [("coherence", 6.0), ("lexical", 5.5), ("grammar", 5.0)])
         self.assertEqual(report["parts"], [])  # erkin suhbatda qismlar yo'q
@@ -271,7 +274,7 @@ class ApiFlowTests(TestCase):
         report = resp.json()["report"]
         bands = {c["key"]: c["band"] for c in report["criteria"]}
         self.assertEqual(bands, {"coherence": 9.0, "lexical": 6.0, "grammar": 1.0})  # 1-9 oralig'ida, yarim ballar
-        self.assertEqual(report["overall_band"], 5.5)  # (9 + 6 + 1) / 3 = 5.33 -> 5.5
+        self.assertEqual(report["overall_band"], 5.5)  # (9 + 6 + 1) / 3 = 5.33, +0.25 -> 5.58 -> 5.5
         self.assertEqual(report["estimated_level"], "B2")
         self.assertNotIn("pronunciation", report)  # talaffuz baholanmaydi
         self.assertEqual(len(report["errors"]), 1)

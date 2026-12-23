@@ -1,7 +1,8 @@
 """IELTS Speaking imtihon ketma-ketligi.
 
-Savollar bazadan (IeltsTopic / IeltsQuestion) tasodifiy tanlanadi, imtihonchi gaplari esa tayyor skript: haqiqiy
-imtihonda ham imtihonchi savollarni o'qib beradi. Savol matnlarini AI yozmaydi, lekin o'quvchi gapidan keyin
+Savollar «Mavzular» bo'limidagi mavzulardan (PracticeTopic va uning IeltsTopic / IeltsQuestion bazasi) tasodifiy
+tanlanadi — imtihonda ham o'sha mavzularning savollari tushadi va o'sha mavzuning so'zlari ko'rsatiladi. Imtihonchi
+gaplari esa tayyor skript: haqiqiy imtihonda ham imtihonchi savollarni o'qib beradi. Savol matnlarini AI yozmaydi, lekin o'quvchi gapidan keyin
 imtihonchi nima qilishini AI hal qiladi (`decide`): gap javob bo'lsa — keyingi savol; o'quvchi savolni qaytarishni
 yoki tushuntirishni so'rasa — o'sha savolda qolinadi (AI qaytaradi yoki sodda so'zlar bilan aytib beradi); "bilmayman,
 keyingisi" desa — keyingi savolga o'tiladi. Uzun gap aniq javob, unda AI'dan so'ralmaydi. Bahoni oxirida AI qo'yadi.
@@ -11,11 +12,13 @@ Suhbat boshida reja tuziladi va `Conversation.plan`da saqlanadi:
     {"steps": [{"part": 1, "type": "answer", "text": "..."}, ...],
      "cue": {"prompt": "...", "points": [...]},   # Part 2 kartochkasi
      "topics": [12, 30, 7, 41],                   # tanlangan IeltsTopic id'lari (keyingi safar takrorlanmasin)
+     "practice": [3, 9, 14, 25, 47],              # tanlangan mashq mavzulari (PracticeTopic) — so'zlari ko'rsatiladi
      "wait": False,                               # qism tugadi, o'quvchi "keyingi qism"ni bosishi kutilmoqda
      "probed": [3],                               # qisqa javobdan keyin "yana ayting" deyilgan qadamlar
      "holds": {"3": 1}}                           # qadam -> necha marta qaytarildi/tushuntirildi
 
-Qadamdagi `q` — savolning o'zi (kirish gapisiz): qaytarib aytish va AI uchun.
+Qadamdagi `q` — savolning o'zi (kirish gapisiz): qaytarib aytish va AI uchun; `t` — savol qaysi mashq mavzusidan
+(imtihonda): ilova shu mavzuning so'zlarini ko'rsatadi.
 
 `Conversation.step` — hozir javob kutilayotgan qadam. Tartib: Part 1 (to'liq) -> Part 2 -> Part 3.
 
@@ -27,7 +30,8 @@ import random
 import re
 
 from speaking import errors
-from speaking.models import Conversation, IeltsQuestion, IeltsTopic, Turn
+from speaking.lang import tr
+from speaking.models import Conversation, IeltsQuestion, IeltsTopic, PracticeTopic, Turn
 
 logger = logging.getLogger(__name__)
 
@@ -57,6 +61,9 @@ PART2_INTRO = ("Now I'm going to give you a topic, and I'd like you to talk abou
                "Here is your topic. {cue}")
 PART3_INTRO = ("We've been talking about {title}, and I'd like to discuss with you some more general questions "
                "related to this. Let's consider {theme}. {question}")
+# Part 3 mavzusi kartochkaga bog'lanmagan bo'lsa (kartochkaning muhokamasi «Mavzular»da yo'q)
+PART3_INTRO_OTHER = ("Now I'd like to discuss with you some more general questions. Let's consider {theme}. "
+                     "{question}")
 PART_END = "Thank you. That is the end of Part {part}."
 TEST_END = "Thank you very much. That is the end of the speaking test."
 
@@ -93,12 +100,14 @@ class IeltsBankEmpty(errors.AppError):
     code = "ielts_unavailable"
     status_code = 503
     message = "IELTS savollari hali yuklanmagan. Birozdan so'ng qayta urinib ko'ring."
+    message_en = "The IELTS questions haven’t been loaded yet. Please try again in a moment."
 
 
 class IeltsNotExpected(errors.AppError):
     code = "ielts_not_expected"
     status_code = 409
     message = "Hozir javob kutilmayapti. Avval keyingi qismni boshlang."
+    message_en = "No answer is expected right now. Start the next part first."
 
 
 def _recent_topic_ids(user) -> set:
@@ -110,8 +119,8 @@ def _recent_topic_ids(user) -> set:
 
 
 def _pick(topics, count, recent, rng):
-    """Tasodifiy `count` ta mavzu; yaqinda tushganlari iloji bo'lsa chetlab o'tiladi."""
-    fresh = [t for t in topics if t.id not in recent]
+    """Tasodifiy `count` ta mashq mavzusi; bazasi (`bank`) yaqinda tushganlari iloji bo'lsa chetlab o'tiladi."""
+    fresh = [t for t in topics if t.bank_id not in recent]
     pool = fresh if len(fresh) >= count else topics
     return rng.sample(pool, min(count, len(pool)))
 
@@ -133,51 +142,78 @@ def _lower_first(text):
 
 
 def build_plan(user, rng=None) -> dict:
-    """Bazadan tasodifiy imtihon: 1 ta ochilish mavzusi + 2 ta mavzu (Part 1), 1 ta kartochka (Part 2 va 3)."""
+    """«Mavzular» bo'limidagi mavzulardan tasodifiy imtihon.
+
+    Part 1 — 1 ta ochilish mavzusi + 2 ta mavzu; Part 2 — 1 ta kartochka; Part 3 — shu kartochkaning muhokamasi
+    (u «Mavzular»da bo'lmasa — boshqa Part 3 mavzusi). Har qadamdagi `t` — mashq mavzusining id'si.
+    """
     rng = rng or random.Random()
-    topics = list(IeltsTopic.objects.filter(is_active=True).prefetch_related("questions"))
-    has = lambda t, part: any(q.part == part and q.is_active for q in t.questions.all())  # noqa: E731
-    openings = [t for t in topics if t.part == 1 and t.is_opening and has(t, 1)]
-    others = [t for t in topics if t.part == 1 and not t.is_opening and has(t, 1)]
-    cards = [t for t in topics if t.part == 2 and t.cue_card and has(t, 3)]
-    if not (openings or others) or not cards:
+    topics = list(
+        PracticeTopic.objects.filter(is_active=True, bank__is_active=True)
+        .select_related("bank").prefetch_related("bank__questions").order_by("part", "order", "id")
+    )
+    has = lambda t, part: any(q.part == part and q.is_active for q in t.bank.questions.all())  # noqa: E731
+    part1 = [t for t in topics if t.part == 1 and has(t, 1)]
+    openings = [t for t in part1 if t.bank.is_opening]
+    others = [t for t in part1 if not t.bank.is_opening]
+    cards = [t for t in topics if t.part == 2 and t.bank.cue_card]
+    discussions = [t for t in topics if t.part == 3 and has(t, 3)]
+    if not part1 or not cards:
         raise IeltsBankEmpty()
 
     recent = _recent_topic_ids(user)
-    used, steps = [], []
+    used, practice, steps = [], [], []
 
     # Part 1
     first = _pick(openings or others, 1, recent, rng)[0]
     rest = _pick([t for t in others if t.id != first.id], PART1_TOPICS, recent, rng)
     for index, topic in enumerate([first] + rest):
+        bank = topic.bank
         count = PART1_OPENING_QUESTIONS if index == 0 else PART1_QUESTIONS
-        for n, question in enumerate(_questions(topic, 1, count, rng, keep_first=True)):
+        for n, question in enumerate(_questions(bank, 1, count, rng, keep_first=True)):
             if n:
                 text = question
             elif index == 0:
-                text = PART1_INTRO.format(title=topic.title, question=question)
+                text = PART1_INTRO.format(title=bank.title, question=question)
             else:
-                text = PART1_SWITCH[(index - 1) % len(PART1_SWITCH)].format(title=topic.title, question=question)
-            steps.append({"part": 1, "type": ANSWER, "text": text, "q": question})
-        used.append(topic.id)
+                text = PART1_SWITCH[(index - 1) % len(PART1_SWITCH)].format(title=bank.title, question=question)
+            steps.append({"part": 1, "type": ANSWER, "text": text, "q": question, "t": topic.id})
+        used.append(bank.id)
+        practice.append(topic.id)
 
     # Part 2: kartochka + qisqa savol
-    card = _pick(cards, 1, recent, rng)[0]
+    card_topic = _pick(cards, 1, recent, rng)[0]
+    card = card_topic.bank
     used.append(card.id)
-    steps.append({"part": 2, "type": LONG, "text": PART2_INTRO.format(cue=card.cue_card), "q": card.cue_card})
+    practice.append(card_topic.id)
+    steps.append({"part": 2, "type": LONG, "text": PART2_INTRO.format(cue=card.cue_card), "q": card.cue_card,
+                  "t": card_topic.id})
     for question in _questions(card, 2, PART2_FOLLOW_UPS, rng):
-        steps.append({"part": 2, "type": ANSWER, "text": question, "q": question})
+        steps.append({"part": 2, "type": ANSWER, "text": question, "q": question, "t": card_topic.id})
 
-    # Part 3: shu kartochka mavzusidagi muhokama
-    for n, question in enumerate(_questions(card, 3, PART3_QUESTIONS, rng)):
-        text = question if n else PART3_INTRO.format(
-            title=_lower_first(card.title), theme=card.theme or _lower_first(card.title), question=question)
-        steps.append({"part": 3, "type": ANSWER, "text": text, "q": question})
+    # Part 3: shu kartochkaning muhokamasi; «Mavzular»da u bo'lmasa — boshqa Part 3 mavzusi
+    same = next((t for t in discussions if t.bank_id == card.id), None)
+    talk = same or (_pick(discussions, 1, recent | {card.id}, rng)[0] if discussions else None)
+    if talk is not None:
+        bank = talk.bank
+        theme = bank.theme or _lower_first(bank.title)
+        for n, question in enumerate(_questions(bank, 3, PART3_QUESTIONS, rng)):
+            if n:
+                text = question
+            elif same is not None:
+                text = PART3_INTRO.format(title=_lower_first(card.title), theme=theme, question=question)
+            else:
+                text = PART3_INTRO_OTHER.format(theme=theme, question=question)
+            steps.append({"part": 3, "type": ANSWER, "text": text, "q": question, "t": talk.id})
+        practice.append(talk.id)
+        if bank.id not in used:
+            used.append(bank.id)
 
     return {
         "steps": steps,
         "cue": {"prompt": card.cue_card, "points": list(card.cue_points or [])},
         "topics": used,
+        "practice": practice,
         "wait": False,
         "probed": [],
     }
@@ -222,7 +258,8 @@ def build_topic_plan(practice_topic, rng=None) -> dict:
     """Bitta mavzu bo'yicha mashq rejasi: shu mavzuning savollari, bitta qism."""
     steps = _topic_steps(practice_topic, rng or random.Random())
     if not steps:
-        raise IeltsBankEmpty("Bu mavzuda hali savollar yo'q. Boshqa mavzuni tanlang.")
+        raise IeltsBankEmpty(tr("Bu mavzuda hali savollar yo'q. Boshqa mavzuni tanlang.",
+                                "There are no questions for this topic yet. Choose another topic."))
     bank = practice_topic.bank
     cue = {"prompt": bank.cue_card, "points": list(bank.cue_points or [])} if practice_topic.part == 2 else None
     return {"steps": steps, "cue": cue, "topics": [bank.id], "wait": False, "probed": [], "end": TOPIC_END}
@@ -263,6 +300,8 @@ def state(conversation):
         "part": part,
         "stage": stage,
         "next_part": next_part,
+        # imtihonda: hozirgi savol qaysi mashq mavzusidan (ilova shu mavzuning so'zlarini ko'rsatadi)
+        "topic": steps[current].get("t") if 0 <= current < len(steps) else None,
         "question": in_part.index(current) + 1 if current in in_part else len(in_part),
         "questions": len(in_part),
         "cue_card": plan.get("cue") if stage == LONG else None,
@@ -365,11 +404,45 @@ def answer(conversation, text: str, rng=None, decision=None):
     return part, line, part, False
 
 
+# ---------------------------------------------------------------- oxirgi javobni qayta berish
+
+def before_answer(conversation) -> dict:
+    """Javobdan oldingi holat: `undo_answer` shunga qaytaradi."""
+    plan = conversation.plan or {}
+    return {"step": conversation.step, "wait": bool(plan.get("wait")), "probed": list(plan.get("probed", [])),
+            "holds": dict(plan.get("holds") or {})}
+
+
+def remember_answer(conversation, before: dict, order: int):
+    """Oxirgi javobni eslab qoladi (`plan["undo"]`): `order` — o'quvchi gapining tartib raqami. Faqat bitta — eng
+    oxirgi javob qayta beriladi."""
+    plan = dict(conversation.plan or {})
+    plan["undo"] = {**before, "order": order}
+    conversation.plan = plan
+
+
+def undo_answer(conversation):
+    """Oxirgi javobdan oldingi holatni tiklaydi va o'chirilishi kerak bo'lgan birinchi gapning tartib raqamini
+    qaytaradi (qayta beradigan javob bo'lmasa None). Saqlash va gaplarni o'chirish chaqiruvchida."""
+    plan = dict(conversation.plan or {})
+    saved = plan.pop("undo", None)
+    conversation.plan = plan
+    if not saved or not saved.get("order"):
+        return None
+    if conversation.is_scripted:
+        conversation.step = saved.get("step", conversation.step)
+        plan["wait"] = bool(saved.get("wait"))
+        plan["probed"] = list(saved.get("probed") or [])
+        plan["holds"] = dict(saved.get("holds") or {})
+    return saved["order"]
+
+
 def next_part(conversation):
     """"Keyingi qism" bosildi: navbatdagi qismning birinchi gapi. (gap, qism) qaytaradi."""
     steps, plan = _steps(conversation), dict(conversation.plan or {})
     if not plan.get("wait") or conversation.step >= len(steps):
-        raise IeltsNotExpected("Keyingi qismga o'tib bo'lmaydi: hozirgi qism hali tugamagan.")
+        raise IeltsNotExpected(tr("Keyingi qismga o'tib bo'lmaydi: hozirgi qism hali tugamagan.",
+                                  "You can’t move to the next part: the current part isn’t finished yet."))
     plan["wait"] = False
     conversation.plan = plan
     step = steps[conversation.step]

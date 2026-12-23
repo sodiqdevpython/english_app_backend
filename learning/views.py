@@ -11,12 +11,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from learning import errors
+from speaking.lang import tr
 from learning import serializers as s
 from learning.models import Category, Course, DailyActivity, Lesson, LessonProgress, Task, TaskAttempt
 from learning.services import attempts as attempt_service
 from learning.services import progress, stats
 from learning.services.activity import record_activity
-from learning.services.profile import get_profile, is_valid_timezone, local_date
+from learning.services.profile import change_level, get_profile, is_valid_timezone, local_date
 
 logger = logging.getLogger(__name__)
 
@@ -39,14 +40,14 @@ class MeView(APIView):
         data = serializer.validated_data
         user = request.user
         profile = get_profile(user)
+        if "level" in data:  # birinchi: qulflangan bo'lsa (409) boshqa maydonlar ham o'zgarmaydi
+            change_level(profile, data["level"])
         if "first_name" in data:
             user.first_name = data["first_name"][:150]
             user.save(update_fields=["first_name"])
-        changed = [f for f in ("level", "timezone") if f in data]
-        for f in changed:
-            setattr(profile, f, data[f])
-        if changed:
-            profile.save(update_fields=changed + ["updated_at"])
+        if "timezone" in data:
+            profile.timezone = data["timezone"]
+            profile.save(update_fields=["timezone", "updated_at"])
         return Response(s.me_data(user))
 
 
@@ -150,7 +151,8 @@ class ActivityWeekView(APIView):
             try:
                 week_start = date.fromisoformat(raw)
             except ValueError:
-                raise drf_serializers.ValidationError({"week_start": ["Sana YYYY-MM-DD formatida bo'lishi kerak."]})
+                raise drf_serializers.ValidationError({"week_start": [tr(
+                    "Sana YYYY-MM-DD formatida bo'lishi kerak.", "The date must be in YYYY-MM-DD format.")]})
         return Response(stats.week(request.user, week_start))
 
 

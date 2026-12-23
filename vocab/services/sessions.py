@@ -7,6 +7,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
+from speaking.lang import tr
 from vocab import errors
 from vocab.models import MemoryTrack, ReviewSession, ReviewStep, Story, UserWord, VocabSettings
 
@@ -290,9 +291,9 @@ def rating_preview(step, cfg=None):
     labels, seconds = {}, {}
     for rating, delta in intervals.items():
         if can_requeue and rating == 1:
-            labels[str(rating)] = "tez orada yana"
+            labels[str(rating)] = tr(*memory.SOON_AGAIN)
         elif can_requeue and rating == 2:
-            labels[str(rating)] = "bugun yana"
+            labels[str(rating)] = tr(*memory.TODAY_AGAIN)
         else:
             labels[str(rating)] = memory.interval_label(delta)
         seconds[str(rating)] = int(delta.total_seconds())
@@ -329,7 +330,7 @@ def _validate(step, data) -> dict:
         except (TypeError, ValueError):
             rating = None
         if rating not in (1, 2, 3, 4):
-            raise errors.InvalidResult("rating 1..4 bo‘lishi kerak.")
+            raise errors.InvalidResult(tr("rating 1..4 bo‘lishi kerak.", "rating must be 1..4."))
         clean = {"rating": rating}
         if rating >= 3 and _review_days(data):
             clean["next_review_days"] = _review_days(data)
@@ -337,7 +338,7 @@ def _validate(step, data) -> dict:
         outcome = data.get("outcome")
         allowed = REVERSE_OUTCOMES if t == T.REVERSE_RECALL else TRANSFER_OUTCOMES
         if outcome not in allowed:
-            raise errors.InvalidResult("outcome noto‘g‘ri: " + ", ".join(sorted(allowed)))
+            raise errors.InvalidResult(tr("outcome noto‘g‘ri: ", "invalid outcome: ") + ", ".join(sorted(allowed)))
         try:
             hints = max(int(data.get("hints_used") or 0), 0)
         except (TypeError, ValueError):
@@ -552,7 +553,7 @@ def build_summary(session: ReviewSession, request=None) -> dict:
         label = memory.due_label(upcoming.next_due_at, user, now)
         next_review = {
             "at": memory.utc_iso(upcoming.next_due_at), "date": day.isoformat(),
-            "label_uz": "ertaga ertalab" if label == "ertaga" else label,
+            "label_uz": tr(*memory.TOMORROW_MORNING) if label == tr(*memory.TOMORROW) else label,
             "approx_count": UserWord.objects.filter(user=user, next_due_at__lte=end_day).count(),
         }
     seconds = _active_seconds(session, steps)

@@ -35,6 +35,8 @@ class UserProfile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile",
                                 verbose_name="Foydalanuvchi")
     level = models.CharField("Daraja (CEFR)", max_length=2, choices=CEFR.choices, default=CEFR.A2)
+    level_changed_at = models.DateTimeField("Daraja o'zgartirilgan vaqt", null=True, blank=True,
+                                            help_text="Foydalanuvchi keyingi marta 24 soatdan so'ng o'zgartira oladi.")
     timezone = models.CharField("Vaqt mintaqasi", max_length=64, default="Asia/Tashkent")
     daily_goal_minutes = models.PositiveSmallIntegerField("Kunlik maqsad (daqiqa)", default=20)
     interests = models.JSONField("Qiziqishlar", default=_empty_list, blank=True,

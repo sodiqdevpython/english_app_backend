@@ -37,8 +37,23 @@ stt_worker/              noutbukdagi Whisper servisi (FastAPI) + start.ps1 (jprq
 
 Seed buyruqlari (`web` ishga tushganda avtomatik, idempotent, tarmoqsiz): `seed_topics`, `seed_learning`, `seed_shadowing`, `seed_vocab`.
 IELTS Speaking savollar bazasi (36 ta Part 1 mavzusi, 32 ta kartochka + Part 3 savollari) `speaking` `0006` migratsiyasida bir marta yuklanadi va admin'da («IELTS mavzulari») tahrirlanadi; `seed_ielts` — yetishmayotganlarini qo'lda qayta yuklash.
-Mavzu bo'yicha mashq (ilovadagi «Mavzular»): har bir qism uchun 20 tadan mavzu, har biriga 10 ta so'z va 5 ta collocation (`speaking/seed/topic_bank.py`) `0007` migratsiyasida yuklanadi, admin'da «Mashq mavzulari»da tahrirlanadi; savollar IELTS bazasidagi mavzudan olinadi. Suhbat paytida ko'rsatiladigan maslahat so'zlar (mavzu so'zlari + o'quvchi lug'at bo'limida yodlayotgan so'zlar) va ularni gapdan topish — `speaking/services/hints.py`. Erkin suhbatda AI o'quvchi yodlayotgan so'zlarni vaqti-vaqti bilan o'zi ishlatadi va unga profildagi ismi bilan murojaat qiladi (`prompts.LEARNER_WORDS_BLOCK`, `LEARNER_NAME_BLOCK`).
+Mavzu bo'yicha mashq (ilovadagi «Mavzular»): har bir qism uchun 20 tadan mavzu, har biriga 20 ta so'z va 10 ta collocation/ibora (`speaking/seed/topic_bank.py`) `0007` migratsiyasida yuklanadi (ikkinchi yarmini ishlab turgan bazaga `0008` qo'shadi), admin'da «Mashq mavzulari»da tahrirlanadi; savollar IELTS bazasidagi mavzudan olinadi. Suhbat paytida ko'rsatiladigan maslahat so'zlar (mavzu so'zlari + o'quvchi lug'at bo'limida yodlayotgan so'zlar) va ularni gapdan topish — `speaking/services/hints.py`. Erkin suhbatda AI o'quvchi yodlayotgan so'zlarni vaqti-vaqti bilan o'zi ishlatadi va unga profildagi ismi bilan murojaat qiladi (`prompts.LEARNER_WORDS_BLOCK`, `LEARNER_NAME_BLOCK`).
 Kontent yaratish (lokal, Claude bilan): `generate_lesson_content --course <slug>`, `import_segments <video_id>`; natijani `export_lesson_content` / `export_shadowing_seed` bilan seed fayliga yozing.
+
+## Xabarlar tili (o'zbekcha / inglizcha)
+
+Ilova interfeysi ikki tilda (asosiysi — inglizcha). Ilova `Accept-Language: en|uz` yuboradi, server xato xabarlari va
+o'zi yasaydigan yorliqlarni shu tilda qaytaradi (`speaking/lang.py`: `LanguageMiddleware`, `tr(uz, en)`). Sarlavhasiz
+so'rov — o'zbekcha. Yangi xato qo'shganda `message` bilan birga `message_en` ham yoziladi (test:
+`speaking/tests/test_lang.py`). O'quv kontenti (ma'nolar, tarjimalar, AI izohlari) va admin panel o'zbekcha qoladi.
+Batafsil: `docs/API.md` → «Xabarlar tili».
+
+## Kirish: Telegram bot kodi
+
+Foydalanuvchi botga `/start` yuboradi, 60 soniyalik 6 xonali kodni ilovaga kiritadi (`accounts/`). Deploy'dan keyin bir
+marta: `.env` da `TELEGRAM_LOGIN_BOT_TOKEN` va `TELEGRAM_WEBHOOK_SECRET`, so'ng
+`python manage.py telegram_bot setup --url https://oydinov.uz`. Endpointlar, cheklovlar, sinov kodi:
+[docs/API_auth.md](docs/API_auth.md).
 
 ## STT qanday tanlanadi
 

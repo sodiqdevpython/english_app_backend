@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 
 def seed_practice_topics(apps, schema_editor):
-    """Mavzu bo'yicha mashq: har bir qism uchun 20 ta mavzu, har biriga 10 ta so'z va 5 ta collocation."""
+    """Mavzu bo'yicha mashq: har bir qism uchun 20 ta mavzu va ularning so'z va collocation'lari."""
     from speaking.seed import loader
 
     loader.load_topics(

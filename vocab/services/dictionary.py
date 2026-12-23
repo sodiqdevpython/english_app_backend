@@ -260,5 +260,7 @@ def job_json(job: GenerationJob, user, request) -> dict:
     return {
         "job_id": job.id, "status": job.status, "query": job.query, "context_sentence": job.context_sentence,
         "steps": job.steps, "entry": entry, "context_sense_id": job.context_sense_id,
-        "error": {"code": job.error_code, "message_uz": job.error_message} if job.status == "failed" else None,
+        # matn so'rov tilida (maydon nomi tarixiy); saqlangan `error_message` — admin uchun, o'zbekcha
+        "error": ({"code": job.error_code, "message_uz": errors.generation_error(job.error_code)}
+                  if job.status == "failed" else None),
     }
