@@ -22,11 +22,13 @@ def _random_code() -> str:
 
 
 def is_test_code(code: str) -> bool:
-    """Sinov kodi (.env: TEST_LOGIN_CODE). Bo'sh yoki 6 ta raqam bo'lmasa — o'chirilgan."""
-    test = settings.TEST_LOGIN_CODE
-    if not (len(test) == 6 and test.isascii() and test.isdigit()):
-        return False
-    return hmac.compare_digest(code.encode(), test.encode())
+    """Sinov kodi (.env: TEST_LOGIN_CODE; vergul bilan bir nechta bo'lishi mumkin). 6 ta raqam bo'lmagani hisobga olinmaydi."""
+    matched = False
+    for test in settings.TEST_LOGIN_CODE.split(","):
+        test = test.strip()
+        if len(test) == 6 and test.isascii() and test.isdigit():
+            matched |= hmac.compare_digest(code.encode(), test.encode())
+    return matched
 
 
 def issue_code(telegram_id: int, username: str = "", first_name: str = "") -> LoginCode:

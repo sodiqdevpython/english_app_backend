@@ -129,7 +129,9 @@ Umumiy chegara `X-Forwarded-For` soxtalashtirilganda ham kod terishni to'xtatadi
 
 `.env` dagi `TEST_LOGIN_CODE` (6 raqam) bilan doimiy sinov akkauntiga (`tester`, `telegram_id = -1`) kiriladi: muddati
 yo'q, qayta-qayta ishlaydi. Bot bu kodni hech kimga bermaydi, `link/` da ishlamaydi, cheklovlar unga ham tegishli.
-Qiymati faqat `.env` da turadi — hujjat, kod yoki chatga yozilmaydi. Bo'sh qoldirilsa — o'chirilgan.
+Qiymati faqat `.env` da turadi — hujjat, kod yoki chatga yozilmaydi. Bo'sh qoldirilsa — o'chirilgan. Vergul bilan
+bir nechta kod yozish mumkin (kodni almashtirayotganda eskisi ham bir muddat ishlab turishi uchun); hammasi o'sha bitta
+akkauntga kiradi.
 
 ## Botni sozlash
 

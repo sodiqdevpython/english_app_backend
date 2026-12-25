@@ -239,6 +239,13 @@ class TestCodeTests(TelegramCase):
         User.objects.create_user("tester")
         self.assertTokensWork(self.verify(TEST_CODE).json(), "tester2")
 
+    def test_several_codes(self):
+        with override_settings(TEST_LOGIN_CODE=f"4242, 135790,{TEST_CODE}"):
+            self.assertTokensWork(self.verify("135790").json(), "tester")
+            self.assertTokensWork(self.verify(TEST_CODE).json(), "tester")
+            self.assertInvalidCode(self.verify("4242"))
+        self.assertEqual(User.objects.count(), 1)
+
     def test_switched_off(self):
         for value in ("", "4242"):
             with override_settings(TEST_LOGIN_CODE=value):

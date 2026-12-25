@@ -178,7 +178,7 @@ LIVEKIT_INTERNAL_URL = env("LIVEKIT_INTERNAL_URL", "")
 LIVE_MAX_CONCURRENT_CALLS = int(env("LIVE_MAX_CONCURRENT_CALLS", "3"))
 
 # --- Telegram bot kodi orqali kirish (docs/API_auth.md) ---
-TEST_LOGIN_CODE = env("TEST_LOGIN_CODE", "")  # 6 raqam: doimiy sinov akkaunti; bo'sh — o'chirilgan
+TEST_LOGIN_CODE = env("TEST_LOGIN_CODE", "")  # 6 raqamli kod(lar), vergul bilan: doimiy sinov akkaunti; bo'sh — o'chirilgan
 LOGIN_CODE_TTL_SECONDS = 60
 LOGIN_CODE_REQUESTS_PER_MINUTE = 5   # botdan kod olish: bitta Telegram foydalanuvchisi
 LOGIN_CODE_ATTEMPTS_PER_MINUTE = 5   # kod kiritish: bitta mijoz
