@@ -5,7 +5,7 @@ bo'yicha ajratiladi. Xato ko'rinishi va tillar (`Accept-Language: en|uz`) — [A
 
 ## Qanday ishlaydi
 
-1. Foydalanuvchi botga (`https://t.me/espeaktest_bot`) `/start` yuboradi, bot 6 xonali kod beradi (60 soniya, bir martalik).
+1. Foydalanuvchi botga (`https://t.me/shokhacademy_bot`) `/start` yuboradi, bot 6 xonali kod beradi (60 soniya, bir martalik).
 2. Ilova kodni `verify/` ga yuboradi:
    - Telegram tanish → `status: "ok"` va tokenlar, tamom;
    - yangi odam → `status: "register"`, `register_token` (30 daqiqa) va taklif qilingan ism / username.

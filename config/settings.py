@@ -164,7 +164,7 @@ TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = env("TELEGRAM_CHAT_ID", "")
 # Kirish kodi beradigan bot (accounts): ogohlantirish botidan (TELEGRAM_BOT_TOKEN) alohida
 TELEGRAM_LOGIN_BOT_TOKEN = env("TELEGRAM_LOGIN_BOT_TOKEN", "")
-TELEGRAM_BOT_USERNAME = env("TELEGRAM_BOT_USERNAME", "espeaktest_bot")
+TELEGRAM_BOT_USERNAME = env("TELEGRAM_BOT_USERNAME", "shokhacademy_bot")
 TELEGRAM_WEBHOOK_SECRET = env("TELEGRAM_WEBHOOK_SECRET", "")
 # Ochiq sahifalar (/privacy/, /delete-account/): ilova nomi va foydalanuvchilar yozadigan aloqa manzili
 APP_NAME = env("APP_NAME", "ShokhAcademy")
