@@ -4,7 +4,7 @@ from django.conf import settings
 from accounts.services import codes
 
 CODE_TEXT = (
-    "🔑 SpeakingApp — kirish kodi / login code\n\n"
+    "🔑 ShokhAcademy — kirish kodi / login code\n\n"
     "<code>{code}</code>\n\n"
     "{seconds} soniya amal qiladi. Ilovadagi kirish oynasiga kiriting. Kodni hech kimga bermang.\n"
     "Valid for {seconds} seconds. Type it into the app. Don't share it with anyone."

@@ -52,4 +52,5 @@ urlpatterns = [
     path("telegram/check/", views.TelegramCheckView.as_view(), name="telegram-check"),
     path("telegram/register/", views.TelegramRegisterView.as_view(), name="telegram-register"),
     path("telegram/link/", views.TelegramLinkView.as_view(), name="telegram-link"),
+    path("account/", views.AccountView.as_view(), name="account"),
 ]

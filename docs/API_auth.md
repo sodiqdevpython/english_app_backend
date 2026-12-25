@@ -95,6 +95,24 @@ Admin ham qo'lda ulashi mumkin: admin → «Telegram akkauntlar».
 `PATCH /me` `{"level": "B2"}` 24 soatda bir marta ishlaydi; undan oldin — `409 level_locked` (boshqa maydonlar ham
 saqlanmaydi, vaqtni `level_locked_until` dan oling). O'sha darajaning o'zi yuborilsa — hech narsa o'zgarmaydi.
 
+### `DELETE /auth/account/` (Bearer token bilan)
+
+Kirgan foydalanuvchi o'z hisobini butunlay o'chiradi (ilova: Profil → «Hisobni o'chirish»). Javob — `204`, tanasiz.
+Hisob bilan birga uning suhbatlari, ovoz yozuvlari (fayllari ham), lug'ati, dars natijalari va Telegram ulanishi
+o'chadi; qaytarib bo'lmaydi. Faqat xarajat yozuvlari (`CostLog`) egasiz holda qoladi.
+
+| Xato | HTTP | Qachon |
+| --- | --- | --- |
+| `staff_account` | 403 | admin yoki xodim hisobi — faqat admin panelidan o'chiriladi |
+
+### Ochiq sahifalar (tokensiz, API dan tashqarida)
+
+- `GET /privacy/` — maxfiylik siyosati;
+- `GET /delete-account/` — hisobni qanday o'chirish yo'riqnomasi.
+
+Ikkalasi ham inglizcha, keyin o'zbekcha; Google Play shu manzillarni so'raydi. Ilova nomi `APP_NAME` dan, aloqa
+emaili `SUPPORT_EMAIL` dan olinadi (`.env`; email bo'sh bo'lsa faqat bot ko'rsatiladi).
+
 ## Cheklovlar
 
 | Nima | Chegara | Kim bo'yicha |

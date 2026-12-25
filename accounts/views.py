@@ -14,7 +14,7 @@ from rest_framework.views import APIView
 
 from accounts import errors
 from accounts.serializers import NameSerializer, TelegramRegisterSerializer, username_taken_text
-from accounts.services import bot, codes, limits, names, signup
+from accounts.services import bot, codes, limits, names, removal, signup
 from learning.serializers import me_data
 
 logger = logging.getLogger(__name__)
@@ -142,3 +142,13 @@ class TelegramLinkView(APIView):
             raise errors.InvalidCode
         signup.link(request.user, _redeem_or_fail(code))
         return Response(me_data(request.user))
+
+
+class AccountView(APIView):
+    """Kirgan foydalanuvchi o'z hisobini butunlay o'chiradi (ilova: Profil → Hisobni o'chirish)."""
+
+    def delete(self, request):
+        if request.user.is_staff or request.user.is_superuser:
+            raise errors.StaffAccount
+        removal.delete_account(request.user)
+        return Response(status=status.HTTP_204_NO_CONTENT)

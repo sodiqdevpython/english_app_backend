@@ -28,3 +28,10 @@ class AlreadyLinked(AppError):
     status_code = status.HTTP_409_CONFLICT
     message = "Akkauntingizga Telegram allaqachon ulangan."
     message_en = "Your account already has a Telegram connected."
+
+
+class StaffAccount(AppError):
+    code = "staff_account"
+    status_code = status.HTTP_403_FORBIDDEN
+    message = "Boshqaruvchi hisobi ilovadan o'chirilmaydi."
+    message_en = "An administrator account cannot be deleted from the app."

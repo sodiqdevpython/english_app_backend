@@ -1,0 +1,120 @@
+{% extends "accounts/base_page.html" %}
+{% block title %}Privacy Policy{% endblock %}
+{% block body %}
+<h1>{{ app_name }} — Privacy Policy</h1>
+<p class="meta">Last updated: 25 December 2026 · <a href="#uz">O‘zbekcha</a></p>
+
+<p>{{ app_name }} is an app for learning English: video lessons, vocabulary, and speaking practice with an AI
+partner. This page explains what information the app uses, why, and how you can delete it.</p>
+
+<h2>What we collect</h2>
+<ul>
+  <li><b>Account.</b> You sign in with a code from our Telegram bot (@{{ bot }}). We receive your Telegram ID, your
+    Telegram username and first name, and store the name and username you choose in the app. We do not get your
+    phone number, your contacts, or your Telegram messages.</li>
+  <li><b>Learning settings.</b> Your level, daily goal, interests, interface language and the AI voice you chose.</li>
+  <li><b>Speaking practice.</b> When you talk with the AI, your speech is turned into text on your phone; the
+    recording is not uploaded. The text of what you said, the AI’s replies and your results are stored on our
+    server so that you can see your past conversations.</li>
+  <li><b>Vocabulary practice.</b> In some vocabulary exercises a short recording of your answer (a few seconds) is
+    sent to our server to be turned into text. The recording is deleted as soon as that is done.</li>
+  <li><b>Progress.</b> Lessons you watched, words you are learning, and how many minutes you practised each day.</li>
+  <li><b>Notifications.</b> If you allow notifications, a device token is stored to send them.</li>
+</ul>
+<p>The app does not collect your location, contacts, photos or advertising ID, and shows no ads.</p>
+
+<h2>How we use it</h2>
+<p>Only to run the app: to sign you in, to give you AI replies and an assessment of your speaking, to keep your
+progress, and to fix problems. We do not sell your data and do not use it for advertising.</p>
+
+<h2>Who else processes it</h2>
+<ul>
+  <li><b>Anthropic</b> (the Claude AI model): the text of your conversation and your first name are sent to produce
+    the AI’s replies and your result.</li>
+  <li><b>Groq</b> (speech recognition): short vocabulary recordings may be sent there to be turned into text when
+    our own recognition server is unavailable.</li>
+  <li><b>Telegram</b>: sends you the sign-in code.</li>
+  <li>Our hosting provider, which runs the server the data is stored on.</li>
+</ul>
+<p>They process the data only to provide these services to us.</p>
+
+<h2>Security</h2>
+<p>All data travels over an encrypted connection (HTTPS). Access to the server is limited to the people who
+maintain the app.</p>
+
+<h2>Keeping and deleting your data</h2>
+<p>We keep your data while you have an account. You can delete a past conversation in the app at any time. You can
+delete your whole account in the app: <b>Profile → Delete account</b>. Your account, conversations, results,
+vocabulary and progress are then removed from our server at once and cannot be restored. Records of what AI usage
+cost us are kept without any link to you and contain none of your text. See also
+<a href="/delete-account/">how to delete your account</a>.</p>
+
+<h2>Children</h2>
+<p>The app is not directed at children under 13, and we do not knowingly collect their data.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, the new version is published on this page with a new date.</p>
+
+<h2>Contact</h2>
+<p>{% if support_email %}Email: <a href="mailto:{{ support_email }}">{{ support_email }}</a>. {% endif %}Telegram
+bot: <a href="https://t.me/{{ bot }}">@{{ bot }}</a>.</p>
+
+<div class="lang" id="uz" lang="uz">
+<h1>{{ app_name }} — Maxfiylik siyosati</h1>
+<p class="meta">Oxirgi yangilanish: 2026-yil 25-dekabr</p>
+
+<p>{{ app_name }} — ingliz tilini o‘rganish ilovasi: video darslar, lug‘at va AI bilan gapirish mashqi. Bu sahifada
+ilova qanday ma’lumotdan foydalanishi, nima uchun va uni qanday o‘chirish mumkinligi yozilgan.</p>
+
+<h2>Qanday ma’lumot olinadi</h2>
+<ul>
+  <li><b>Hisob.</b> Ilovaga Telegram botimiz (@{{ bot }}) bergan kod bilan kirasiz. Bizga Telegram ID, Telegram
+    username va ismingiz keladi; ilovada o‘zingiz tanlagan ism va username saqlanadi. Telefon raqamingiz,
+    kontaktlaringiz va Telegram xabarlaringiz bizga kelmaydi.</li>
+  <li><b>O‘qish sozlamalari.</b> Daraja, kunlik maqsad, qiziqishlar, ilova tili va tanlangan AI ovozi.</li>
+  <li><b>Gapirish mashqi.</b> AI bilan gaplashganingizda nutqingiz telefonning o‘zida matnga aylanadi; ovoz yozuvi
+    serverga yuborilmaydi. Aytgan gaplaringiz matni, AI javoblari va natijalaringiz oldingi suhbatlarni ko‘ra
+    olishingiz uchun serverimizda saqlanadi.</li>
+  <li><b>Lug‘at mashqi.</b> Ayrim lug‘at mashqlarida javobingizning qisqa (bir necha soniyalik) yozuvi matnga
+    aylantirish uchun serverimizga yuboriladi. Bu bajarilishi bilan yozuv o‘chiriladi.</li>
+  <li><b>O‘sish.</b> Ko‘rilgan darslar, yodlayotgan so‘zlaringiz va har kuni necha daqiqa mashq qilganingiz.</li>
+  <li><b>Bildirishnomalar.</b> Ruxsat bersangiz, ularni yuborish uchun qurilma tokeni saqlanadi.</li>
+</ul>
+<p>Ilova joylashuv, kontaktlar, rasmlar yoki reklama identifikatorini olmaydi va reklama ko‘rsatmaydi.</p>
+
+<h2>Nima uchun ishlatiladi</h2>
+<p>Faqat ilova ishlashi uchun: sizni tizimga kiritish, AI javoblari va gapirishingiz bahosini berish, o‘sishingizni
+saqlash va nosozliklarni tuzatish. Ma’lumotingiz sotilmaydi va reklama uchun ishlatilmaydi.</p>
+
+<h2>Yana kim qayta ishlaydi</h2>
+<ul>
+  <li><b>Anthropic</b> (Claude AI modeli): AI javobi va natijangizni tayyorlash uchun suhbat matni va ismingiz
+    yuboriladi.</li>
+  <li><b>Groq</b> (nutqni tanish): o‘z tanish serverimiz ishlamay qolsa, lug‘at mashqidagi qisqa yozuvlar matnga
+    aylantirish uchun u yerga yuborilishi mumkin.</li>
+  <li><b>Telegram</b>: kirish kodini sizga yuboradi.</li>
+  <li>Ma’lumot saqlanadigan serverni ishlatib turadigan xosting kompaniyasi.</li>
+</ul>
+<p>Ular ma’lumotni faqat shu xizmatlarni bizga ko‘rsatish uchun qayta ishlaydi.</p>
+
+<h2>Xavfsizlik</h2>
+<p>Barcha ma’lumot shifrlangan aloqa (HTTPS) orqali uzatiladi. Serverga faqat ilovani yurituvchi odamlar kira oladi.</p>
+
+<h2>Saqlash va o‘chirish</h2>
+<p>Ma’lumotingiz hisobingiz bor ekan saqlanadi. Oldingi suhbatni ilovada istalgan payt o‘chirishingiz mumkin.
+Butun hisobni ham ilovada o‘chirasiz: <b>Profil → Hisobni o‘chirish</b>. Shunda hisobingiz, suhbatlar, natijalar,
+lug‘at va o‘sishingiz serverimizdan darhol o‘chadi va qayta tiklab bo‘lmaydi. AI xarajati haqidagi yozuvlar sizga
+bog‘lanmagan holda qoladi, ularda matningiz yo‘q. Batafsil: <a href="/delete-account/">hisobni qanday
+o‘chirish</a>.</p>
+
+<h2>Bolalar</h2>
+<p>Ilova 13 yoshdan kichik bolalar uchun mo‘ljallanmagan, ularning ma’lumotini bila turib yig‘maymiz.</p>
+
+<h2>O‘zgarishlar</h2>
+<p>Siyosat o‘zgarsa, yangi matn shu sahifada yangi sana bilan e’lon qilinadi.</p>
+
+<h2>Aloqa</h2>
+<p>{% if support_email %}Email: <a href="mailto:{{ support_email }}">{{ support_email }}</a>. {% endif %}Telegram
+bot: <a href="https://t.me/{{ bot }}">@{{ bot }}</a>.</p>
+</div>
+{% endblock %}

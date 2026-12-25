@@ -1,0 +1,66 @@
+{% extends "accounts/base_page.html" %}
+{% block title %}Delete your account{% endblock %}
+{% block body %}
+<h1>Delete your {{ app_name }} account</h1>
+<p class="meta"><a href="#uz">O‘zbekcha</a></p>
+
+<h2>In the app</h2>
+<ol>
+  <li>Open {{ app_name }} and go to <b>Profile</b>.</li>
+  <li>Scroll to the bottom and tap <b>Delete account</b>.</li>
+  <li>Confirm. Your account is deleted at once.</li>
+</ol>
+
+<h2>If you cannot open the app</h2>
+<p>{% if support_email %}Write to <a href="mailto:{{ support_email }}">{{ support_email }}</a> from any address and
+tell us the username of your account and the Telegram username you sign in with. {% else %}Contact us and tell us
+the username of your account and the Telegram username you sign in with. {% endif %}We may ask you to confirm with
+a code from our bot (@{{ bot }}) that the account is yours. We delete it within 30 days.</p>
+
+<h2>What is deleted</h2>
+<ul>
+  <li>Your account: name, username, Telegram ID and Telegram username.</li>
+  <li>Your conversations with the AI and their results.</li>
+  <li>Your vocabulary, lesson progress, daily statistics and settings.</li>
+  <li>Your notification token.</li>
+</ul>
+<p>Nothing of this can be restored afterwards.</p>
+
+<h2>What is kept</h2>
+<p>Records of what AI usage cost us, without any link to you and without any of your text. Backups of the database
+are overwritten within 30 days.</p>
+
+<p>See also our <a href="/privacy/">Privacy Policy</a>.</p>
+
+<div class="lang" id="uz" lang="uz">
+<h1>{{ app_name }} hisobini o‘chirish</h1>
+
+<h2>Ilovada</h2>
+<ol>
+  <li>{{ app_name }} ilovasini ochib, <b>Profil</b> bo‘limiga o‘ting.</li>
+  <li>Eng pastga tushib, <b>Hisobni o‘chirish</b> tugmasini bosing.</li>
+  <li>Tasdiqlang. Hisobingiz darhol o‘chadi.</li>
+</ol>
+
+<h2>Ilovani ocha olmasangiz</h2>
+<p>{% if support_email %}<a href="mailto:{{ support_email }}">{{ support_email }}</a> manziliga yozing va
+hisobingiz username’i hamda kirishda ishlatadigan Telegram username’ingizni ayting. {% else %}Biz bilan bog‘lanib,
+hisobingiz username’i va kirishda ishlatadigan Telegram username’ingizni ayting. {% endif %}Hisob sizniki ekanini
+botimiz (@{{ bot }}) bergan kod bilan tasdiqlashni so‘rashimiz mumkin. 30 kun ichida o‘chiramiz.</p>
+
+<h2>Nima o‘chadi</h2>
+<ul>
+  <li>Hisobingiz: ism, username, Telegram ID va Telegram username.</li>
+  <li>AI bilan suhbatlaringiz va ularning natijalari.</li>
+  <li>Lug‘atingiz, darslardagi o‘sish, kunlik statistika va sozlamalar.</li>
+  <li>Bildirishnoma tokeni.</li>
+</ul>
+<p>Bularni keyin tiklab bo‘lmaydi.</p>
+
+<h2>Nima qoladi</h2>
+<p>AI xarajati haqidagi yozuvlar — sizga bog‘lanmagan holda, matningizsiz. Baza zaxira nusxalari 30 kun ichida
+ustidan yoziladi.</p>
+
+<p>Shuningdek: <a href="/privacy/">Maxfiylik siyosati</a>.</p>
+</div>
+{% endblock %}
