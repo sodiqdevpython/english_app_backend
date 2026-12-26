@@ -20,6 +20,10 @@ db.sqlite3
 media/
 staticfiles/
 
+# boshqaruv paneli (React)
+frontend/node_modules/
+frontend/dist/
+
 # stt worker
 stt_worker/.venv/
 stt_worker/.env

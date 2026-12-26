@@ -10,3 +10,5 @@ stt_worker
 .claude
 docs
 *.log
+frontend/node_modules
+frontend/dist

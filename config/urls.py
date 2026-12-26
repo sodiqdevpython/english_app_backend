@@ -3,6 +3,7 @@ from django.http import JsonResponse
 from django.urls import include, path, re_path
 
 from accounts import pages
+from dashboard.views import spa
 from speaking.views import protected_media
 
 admin.site.site_header = "ShoxAcademy boshqaruvi"
@@ -21,9 +22,13 @@ urlpatterns = [
     path("privacy/", pages.privacy, name="privacy"),
     path("delete-account/", pages.delete_account, name="delete-account"),
     path("api/v1/auth/", include("accounts.urls")),
+    path("api/v1/dashboard/", include("dashboard.urls")),
     path("api/v1/speaking/", include("speaking.urls")),
     path("api/v1/", include("learning.urls")),
     path("api/v1/", include("vocab.urls")),
     path("api/v1/", include("shadowing.urls")),
+    # Boshqaruv paneli (frontend/)
+    path("dashboard/", spa, name="dashboard"),
+    path("dashboard/<path:path>", spa),
     re_path(r"^media/(?P<path>.+)$", protected_media, name="protected-media"),
 ]

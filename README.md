@@ -9,6 +9,7 @@ Ingliz tilini o'rganuvchilar uchun ilova (ShoxAcademy) backendi: AI bilan ovozli
 | Qism | Texnologiya | Qayerda |
 | --- | --- | --- |
 | API + admin panel | Django 5 + DRF + SimpleJWT | VPS, `web` konteyneri |
+| Boshqaruv paneli (`/dashboard/`) | React 19 + TypeScript + Tailwind 4 (Vite) | `web` konteyneri, `frontend/` |
 | Fon vazifalari | Celery + Redis (`worker`, `analysis`, `beat`) | VPS |
 | Baza | PostgreSQL 17 (+ har kecha zaxira nusxa) | VPS |
 | STT (birinchi tanlov) | faster-whisper large-v3-turbo, GPU | noutbuk, `stt_worker/` + jprq tunneli |
@@ -32,6 +33,8 @@ speaking/
 learning/                profil, kunlik faollik/streak, /home, kurslar, darslar (YouTube), topshiriqlar, natijalar (docs/API_learning.md)
 vocab/                   lug'at: qidiruv, AI bilan so'z yaratish (Claude + SVG rasm), FSRS (2 trek), takrorlash sessiyalari, hikoya (docs/API_vocab.md)
 shadowing/               shadowing videolari va segmentlari (YouTube subtitrlari / STT importi), sessiyalar (docs/API_shadowing.md)
+dashboard/               boshqaruv paneli API'si: statistika, faollik lentasi, foydalanuvchilar, reyestrga asoslangan CRUD (resources.py)
+frontend/                boshqaruv paneli (React): yig'ilgani /dashboard/ dan beriladi
 stt_worker/              noutbukdagi Whisper servisi (FastAPI) + start.ps1 (jprq tunneli bilan)
 ```
 
@@ -94,12 +97,31 @@ docker compose up -d --build
 docker compose exec web python manage.py createsuperuser
 ```
 
-* API: `https://oydinov.uz/api/v1/`, admin: `https://oydinov.uz/admin/` (zaxira: `http://<server>:8100/...`)
+* API: `https://oydinov.uz/api/v1/`, boshqaruv paneli: `https://oydinov.uz/dashboard/`, Django admin: `https://oydinov.uz/admin/` (zaxira: `http://<server>:8100/...`)
 * HTTPS: akm loyihasining Caddy'si (80/443) `/opt/akm/deploy/Caddyfile` oxiridagi alohida `oydinov.uz` bloki orqali `172.18.0.1:8100` ga proksi qiladi (zaxira nusxa `/root/Caddyfile.akm.bak-*`). O'zgartirgandan keyin: `docker exec akm-caddy-1 caddy reload --config /etc/caddy/Caddyfile`.
 * Yangilash: `git pull && nohup sh -c "docker compose build web && docker compose up -d web worker analysis beat" > /tmp/english_deploy.log 2>&1 &`
   ("exporting layers" 10–15 daqiqa davom etadi — image'da torch bor; `nohup` SSH uzilsa ham to'xtatmaydi)
 * Loglar: `docker compose logs -f web analysis`
 * Zaxira nusxalar: `backups` volume (`docker compose exec backup ls /backups`)
+
+## Boshqaruv paneli (dashboard)
+
+`https://oydinov.uz/dashboard/` — faqat xodimlar (`is_staff`) kiradi, login va parol Django admin'niki bilan bir xil. API bilan bitta domenda, shuning uchun alohida port, CORS yoki Caddy sozlamasi kerak emas.
+
+* **Kuzatuv**: bosh sahifa (faol foydalanuvchilar, mashq vaqti, suhbatlar, xarajat, e'tibor kerak bo'lgan ishlar), faollik lentasi, har bir foydalanuvchining to'liq sahifasi, suhbat matni, audiosi va hisoboti, AI xarajatlari.
+* **Boshqaruv**: foydalanuvchilar va hamma kontent uchun qo'shish / tahrirlash / o'chirish, qidiruv, filtr, CSV, ommaviy amallar, AI va lug'at sozlamalari.
+* **Huquqlar**: har bir bo'lim Django ruxsatlariga bo'ysunadi (superadmin — hammasi; oddiy xodimga kerakli ruxsatlar `/admin/` da beriladi). Xodim akkauntlarini faqat superadmin o'zgartiradi. Har bir o'zgarish «Amallar tarixi»ga yoziladi.
+* **Onlayn holat**: `dashboard.auth.PresenceJWTAuthentication` har bir foydalanuvchi uchun ko'pi bilan daqiqada bir marta `UserPresence` ga vaqt yozadi.
+* Seed'dan kelgan kurs, dars va so'zlar o'chirilsa, `web` qayta ishga tushganda yana paydo bo'ladi — ularni o'chirish o'rniga yashiring (`E'lon qilingan` / `Faol`).
+
+Yangi model qo'shish: `dashboard/resources.py` ga bitta `register(Resource(...))` yozing — API, jadval, filtr va forma o'zi paydo bo'ladi (menyudagi guruhlar: `frontend/src/layout/nav.ts`).
+
+```bash
+cd frontend && npm ci
+npm run dev      # http://localhost:5173/dashboard/ — /api so'rovlari lokal Django'ga (8000) uzatiladi
+npm run build    # frontend/dist (serverda Dockerfile o'zi yig'adi)
+python manage.py test dashboard
+```
 
 ## Lokal ishlab chiqish
 

@@ -1,5 +1,6 @@
 """Django sozlamalari. Barcha maxfiy qiymatlar faqat muhit o'zgaruvchilaridan (.env) olinadi."""
 import os
+import re
 from datetime import timedelta
 from pathlib import Path
 
@@ -56,6 +57,7 @@ INSTALLED_APPS = [
     "learning",
     "vocab",
     "shadowing",
+    "dashboard",
 ]
 
 MIDDLEWARE = [
@@ -127,10 +129,21 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# Boshqaruv paneli (React): `npm run build` natijasi /static/dashboard/ dan, index.html esa /dashboard/ dan beriladi
+DASHBOARD_DIST = BASE_DIR / "frontend" / "dist"
+STATICFILES_DIRS = [("dashboard", DASHBOARD_DIST)] if DASHBOARD_DIST.is_dir() else []
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+
+
+def _immutable_static(path, url):
+    """Nomida hash bor fayllar o'zgarmaydi: brauzer ularni qayta so'ramasin (Django'niki va Vite yig'gani)."""
+    return "/static/dashboard/assets/" in url or bool(re.search(r"\.[0-9a-f]{12}\.\w+$", url))
+
+
+WHITENOISE_IMMUTABLE_FILE_TEST = _immutable_static
 MEDIA_URL = "/media/"
 MEDIA_ROOT = Path(env("MEDIA_ROOT", str(BASE_DIR / "media")))
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
@@ -144,7 +157,7 @@ if env_bool("SECURE_PROXY_SSL", False):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework_simplejwt.authentication.JWTAuthentication"],
+    "DEFAULT_AUTHENTICATION_CLASSES": ["dashboard.auth.PresenceJWTAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "EXCEPTION_HANDLER": "speaking.errors.api_exception_handler",
     "DEFAULT_THROTTLE_RATES": {"anon": "30/min", "user": "120/min"},

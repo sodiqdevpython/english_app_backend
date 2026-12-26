@@ -499,4 +499,7 @@ def protected_media(request, path):
     if not os.path.isfile(full):
         raise Http404
     content_type = mimetypes.guess_type(full)[0] or "application/octet-stream"
-    return FileResponse(open(full, "rb"), content_type=content_type)
+    response = FileResponse(open(full, "rb"), content_type=content_type)
+    if content_type == "image/svg+xml":  # alohida oynada ochilsa ham ichidagi skript ishlamasin
+        response["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox"
+    return response

@@ -1,3 +1,11 @@
+# Boshqaruv paneli (React) alohida bosqichda yig'iladi: yakuniy image'ga faqat tayyor fayllar o'tadi
+FROM node:22-alpine AS frontend
+WORKDIR /frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/ ./
+RUN npm run build
+
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -22,6 +30,7 @@ RUN pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.4,<3"
     && python -c "import torch; assert not torch.version.cuda, torch.version.cuda"
 
 COPY . .
+COPY --from=frontend /frontend/dist frontend/dist
 
 RUN DJANGO_SECRET_KEY=build python manage.py collectstatic --noinput \
     && useradd --create-home --uid 1000 app \
