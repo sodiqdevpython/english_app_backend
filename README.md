@@ -99,19 +99,10 @@ docker compose exec web python manage.py createsuperuser
 
 * API: `https://oydinov.uz/api/v1/`, boshqaruv paneli: `https://oydinov.uz/dashboard/`, Django admin: `https://oydinov.uz/admin/` (zaxira: `http://<server>:8100/...`)
 * HTTPS: akm loyihasining Caddy'si (80/443) `/opt/akm/deploy/Caddyfile` oxiridagi alohida `oydinov.uz` bloki orqali `172.18.0.1:8100` ga proksi qiladi (zaxira nusxa `/root/Caddyfile.akm.bak-*`). O'zgartirgandan keyin: `docker exec akm-caddy-1 caddy reload --config /etc/caddy/Caddyfile`.
-* Avtomatik yangilash: quyidagi bo'lim. Qo'lda: `git pull && nohup sh -c "docker compose build web && docker compose up -d web worker analysis beat" > /tmp/english_deploy.log 2>&1 &`
+* Yangilash: `git pull && nohup sh -c "docker compose build web && docker compose up -d web worker analysis beat" > /tmp/english_deploy.log 2>&1 &`
   ("exporting layers" 10–15 daqiqa davom etadi — image'da torch bor; `nohup` SSH uzilsa ham to'xtatmaydi)
 * Loglar: `docker compose logs -f web analysis`
 * Zaxira nusxalar: `backups` volume (`docker compose exec backup ls /backups`)
-
-### Avtomatik yangilash (GitHub Actions)
-
-`main` ga har push'da `.github/workflows/deploy.yml` testlarni o'tkazadi, o'tsa serverda `deploy/autodeploy.sh` ni ishga tushiradi: `git pull` → `docker compose build web` → faqat `web worker analysis beat` qayta ishga tushadi. Test yoki yig'ish xato bersa eski versiya ishlayveradi. Oxirgi yangilash jurnali serverda: `/tmp/english_deploy.log`.
-
-Bir marta sozlash:
-
-1. Serverda: `cd /opt/english_app && git pull origin main && sh deploy/setup_autodeploy.sh` — alohida SSH kalit chiqaradi. Kalit faqat shu yangilash skriptini ishga tushira oladi.
-2. Chiqqan matnni GitHub'da **Settings → Secrets and variables → Actions → New repository secret** ga `DEPLOY_KEY` nomi bilan saqlang. Kalitni boshqa joyga yozmang; sizib chiqsa 1-qadamni takrorlang, eskisi bekor bo'ladi.
 
 ## Boshqaruv paneli (dashboard)
 
