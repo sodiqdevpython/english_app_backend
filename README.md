@@ -110,7 +110,7 @@ docker compose exec web python manage.py createsuperuser
 
 * **Kuzatuv**: bosh sahifa (faol foydalanuvchilar, mashq vaqti, suhbatlar, xarajat, e'tibor kerak bo'lgan ishlar), faollik lentasi, har bir foydalanuvchining to'liq sahifasi, suhbat matni, audiosi va hisoboti, AI xarajatlari.
 * **Boshqaruv**: foydalanuvchilar va hamma kontent uchun qo'shish / tahrirlash / o'chirish, qidiruv, filtr, CSV, ommaviy amallar, AI va lug'at sozlamalari.
-* **Huquqlar**: har bir bo'lim Django ruxsatlariga bo'ysunadi (superadmin — hammasi; oddiy xodimga kerakli ruxsatlar `/admin/` da beriladi). Xodim akkauntlarini faqat superadmin o'zgartiradi. Har bir o'zgarish «Amallar tarixi»ga yoziladi.
+* **Huquqlar**: har bir bo'lim Django ruxsatlariga bo'ysunadi (superadmin — hammasi; oddiy xodimga kerakli ruxsatlar `/admin/` da beriladi). Xodim akkauntlarini faqat superadmin o'zgartiradi. Har bir o'zgarish «O'zgarishlar tarixi»ga yoziladi.
 * **Onlayn holat**: `dashboard.auth.PresenceJWTAuthentication` har bir foydalanuvchi uchun ko'pi bilan daqiqada bir marta `UserPresence` ga vaqt yozadi.
 * Seed'dan kelgan kurs, dars va so'zlar o'chirilsa, `web` qayta ishga tushganda yana paydo bo'ladi — ularni o'chirish o'rniga yashiring (`E'lon qilingan` / `Faol`).
 
