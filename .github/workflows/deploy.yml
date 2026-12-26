@@ -35,8 +35,8 @@ jobs:
       - name: Paketlar
         run: |
           # Og'ir ovoz modellari (torch, kokoro, wav2vec2) testlarga kerak emas
-          grep -vE '^(kokoro|misaki|en_core_web_sm|transformers|phonemizer-fork)' requirements-ml.txt > /tmp/ml.txt
-          pip install -r requirements.txt -r /tmp/ml.txt
+          cat requirements.txt requirements-ml.txt | grep -vE '^(kokoro|misaki|en_core_web_sm|transformers|phonemizer-fork)' > /tmp/requirements.txt
+          pip install -r /tmp/requirements.txt
       - name: Backend testlari
         run: python manage.py test --noinput
       - name: Boshqaruv paneli (Dockerfile bosqichi)
