@@ -205,7 +205,7 @@ class TurnCreateView(APIView):
     """Bitta gap -> Claude javobi. A (bosib gapirish) va B (qo'llarsiz) rejimlar uchun. Ikki xil kirish:
 
     - `text` (JSON): nutq telefonning o'zida matnga aylantirilgan (TinyASR) — serverga ovoz kelmaydi, STT ishlamaydi;
-    - `audio` (multipart): eski ilovalar uchun — STT serverda (Groq/noutbuk).
+    - `audio` (multipart): eski ilovalar uchun — STT serverda (noutbuk).
     """
 
     parser_classes = [MultiPartParser, FormParser, JSONParser]
@@ -265,8 +265,7 @@ class TurnCreateView(APIView):
                 if duration < MIN_AUDIO_SECONDS:
                     raise errors.AudioTooShort()
 
-            result = stt_router.transcribe(tmp_path, "chat", conversation=conversation, user=request.user,
-                                           prefer_cloud=cfg.chat_stt_cloud_first)
+            result = stt_router.transcribe(tmp_path, "chat", conversation=conversation, user=request.user)
             duration = duration or result.duration
             if duration > cfg.max_utterance_seconds + 1:
                 raise errors.AudioTooLong(cfg.max_utterance_seconds)

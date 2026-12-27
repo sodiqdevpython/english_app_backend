@@ -122,9 +122,6 @@ def costs(days):
     talks = Conversation.objects.filter(started_at__gte=start, total_audio_seconds__gt=0).aggregate(
         s=Sum("total_audio_seconds"), n=Count("id"), users=Count("user", distinct=True))
     spent = float(logs.filter(conversation__isnull=False).aggregate(s=Sum("cost_usd"))["s"] or 0)
-    # Nutq telefonda taniladi; eski ilova yoki lug'at mashqi serverga ovoz yuborsagina pullik xizmat ishlaydi
-    other = CostLog.objects.filter(created_at__gte=start_of(today - timedelta(days=6)), cost_usd__gt=0).exclude(
-        kind=CostLog.Kind.LLM).aggregate(usd=Sum("cost_usd"), calls=Count("id"))
 
     def split(field):
         rows = logs.order_by().values(field).annotate(usd=Sum("cost_usd"), calls=Count("id")).order_by("-usd")[:12]
@@ -140,7 +137,6 @@ def costs(days):
         "per_minute": spent / (talks["s"] / 60) if talks["s"] else None,
         "per_conversation": spent / talks["n"] if talks["n"] else None,
         "per_learner": spent / talks["users"] if talks["users"] else None,
-        "speech_api": {"usd": float(other["usd"]), "calls": other["calls"]} if other["calls"] else None,
         "series": [{"date": (day := first + timedelta(days=i)).isoformat(),
                     "usd": float(by_day.get(day, {}).get("usd") or 0),
                     "calls": by_day.get(day, {}).get("n", 0)} for i in range(days)],

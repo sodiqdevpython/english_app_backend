@@ -1,6 +1,6 @@
 """Bitta jonli qo'ng'iroq (bitta LiveKit xonasi = bitta Conversation) boshqaruvchisi.
 
-Quvur: o'quvchi audiosi -> Silero VAD (navbat va AI'ni bo'lish) -> RouterSTT (noutbuk/Groq) -> Claude (A rejimdagi
+Quvur: o'quvchi audiosi -> Silero VAD (navbat va AI'ni bo'lish) -> RouterSTT (noutbuk) -> Claude (A rejimdagi
 prompt va xulq) -> Kokoro TTS -> o'quvchiga. Har bir gap/javob Turn sifatida bazaga yoziladi (alohida oqimda,
 ketma-ket navbat orqali), shuning uchun hisobot A rejimdagidek ishlaydi.
 """
@@ -338,8 +338,7 @@ class LiveCall:
 
     # ---------- STT / LLM ----------
     async def _transcribe(self, pcm, sample_rate):
-        return await run_blocking(persistence.transcribe_pcm, pcm, sample_rate, self.info.conversation,
-                                  self.info.stt_cloud_first)
+        return await run_blocking(persistence.transcribe_pcm, pcm, sample_rate, self.info.conversation)
 
     async def _on_utterance(self, pcm, sample_rate, result) -> None:
         order = self._alloc_order()

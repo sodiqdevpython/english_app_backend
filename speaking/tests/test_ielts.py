@@ -473,5 +473,5 @@ class FreeTalkTests(TestCase):
             Turn.objects.create(conversation=conv, order=1, role="user", text="x", audio_seconds=10,
                                 stt_provider="device")
         live = Conversation.objects.create(user=self.user, kind="free", mode="B", live_seconds=30)
-        Turn.objects.create(conversation=live, order=1, role="user", text="x", audio_seconds=7, stt_provider="groq")
+        Turn.objects.create(conversation=live, order=1, role="user", text="x", audio_seconds=7, stt_provider="laptop")
         self.assertEqual(used_seconds_today(self.user), 50)

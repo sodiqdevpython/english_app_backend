@@ -31,7 +31,7 @@ def analysis(sections, **extra):
     }
 
 
-@override_settings(MEDIA_ROOT=MEDIA, CELERY_TASK_ALWAYS_EAGER=True, LAPTOP_STT_SECRET="x" * 30, GROQ_API_KEY="g")
+@override_settings(MEDIA_ROOT=MEDIA, CELERY_TASK_ALWAYS_EAGER=True, LAPTOP_STT_SECRET="x" * 30)
 class ApiFlowTests(TestCase):
     @classmethod
     def tearDownClass(cls):
@@ -45,10 +45,6 @@ class ApiFlowTests(TestCase):
         self.client.force_authenticate(self.user)
         self.topic = Topic.objects.create(title_en="Travel", title_uz="Sayohat", opening_line="Hi! Where did you go?")
         Topic.objects.create(title_en="Hidden", title_uz="Yashirin", opening_line="x", is_active=False)
-        # Quyidagi testlarning ko'pi noutbuk-birinchi tartibni tekshiradi; Groq-birinchi alohida test qilinadi
-        cfg = AISettings.load()
-        cfg.chat_stt_cloud_first = False
-        cfg.save()
 
     def start(self):
         resp = self.client.post("/api/v1/speaking/conversations/", {"topic_id": self.topic.id}, format="json")
@@ -80,55 +76,22 @@ class ApiFlowTests(TestCase):
         self.assertTrue(Turn.objects.get(order=1, conversation_id=cid).audio)
 
     @mock.patch("speaking.views.audio_duration", return_value=3.0)
-    @mock.patch("speaking.services.llm.claude.ClaudeLLM.chat_reply", return_value=("Nice!", 900))
-    @mock.patch("speaking.services.stt.groq.GroqWhisperProvider.transcribe")
-    @mock.patch("speaking.services.stt.router.LAPTOP.transcribe")
-    def test_default_cloud_first_for_both_modes(self, laptop, groq, _llm, _dur):
-        """Standart: suhbat gaplari avval Groq'ga (tez); B (qo'llarsiz) rejim ham shu endpoint'dan foydalanadi."""
-        cfg = AISettings.load()
-        cfg.chat_stt_cloud_first = True
-        cfg.save()
-        groq.return_value = STTResult(text="hello", duration=3.0, provider="groq", model="whisper-large-v3-turbo")
-        for mode in ("A", "B"):
-            cid = self.client.post("/api/v1/speaking/conversations/", {"topic_id": self.topic.id, "mode": mode},
-                                   format="json").json()["id"]
+    @mock.patch("speaking.services.stt.router.LAPTOP.transcribe", side_effect=STTError("timeout"))
+    def test_laptop_down_returns_error_without_paid_fallback(self, laptop, _d):
+        """Pullik zaxira yo'q: noutbuk ishlamasa ilova 503 oladi va keyingi so'rov noutbukni kutib o'tirmaydi."""
+        cid = self.start()
+        for _ in range(2):
             resp = self.client.post(f"/api/v1/speaking/conversations/{cid}/turns/", {"audio": fake_audio()},
                                     format="multipart")
-            self.assertEqual(resp.status_code, 201, resp.content)
-            self.assertEqual(resp.json()["user_turn"]["stt_provider"], "groq")
-            self.assertEqual(resp.json()["ai_turn"]["text"], "Nice!")
-        laptop.assert_not_called()
-
-    @mock.patch("speaking.views.audio_duration", return_value=3.0)
-    @mock.patch("speaking.services.llm.claude.ClaudeLLM.chat_reply", return_value=("Nice!", 900))
-    @mock.patch("speaking.services.stt.groq.GroqWhisperProvider.transcribe")
-    @mock.patch("speaking.services.stt.router.LAPTOP.transcribe", side_effect=STTError("timeout"))
-    def test_falls_back_to_groq_and_marks_laptop_offline(self, _laptop, groq, _llm, _dur):
-        groq.return_value = STTResult(text="hello", duration=3.0, provider="groq", model="whisper-large-v3-turbo")
-        cid = self.start()
-        resp = self.client.post(f"/api/v1/speaking/conversations/{cid}/turns/", {"audio": fake_audio()},
-                                format="multipart")
-        self.assertEqual(resp.status_code, 201, resp.content)
-        self.assertEqual(resp.json()["user_turn"]["stt_provider"], "groq")
+            self.assertEqual((resp.status_code, resp.json()["code"]), (503, "stt_unavailable"))
+        laptop.assert_called_once()
         self.assertFalse(router.laptop_available(AISettings.load()))
-        self.assertTrue(CostLog.objects.filter(provider="laptop", success=False).exists())
-        self.assertTrue(CostLog.objects.filter(provider="groq", success=True, cost_usd__gt=0).exists())
+        self.assertTrue(CostLog.objects.filter(provider="laptop", success=False, cost_usd=0).exists())
+        self.assertFalse(Turn.objects.filter(conversation_id=cid, role="user").exists())
 
-    @mock.patch("speaking.views.audio_duration", return_value=3.0)
-    @mock.patch("speaking.services.stt.groq.GroqWhisperProvider.transcribe", side_effect=STTError("down"))
-    @mock.patch("speaking.services.stt.router.LAPTOP.transcribe", side_effect=STTError("down"))
-    def test_all_stt_down_returns_uzbek_error(self, _l, groq, _d):
-        cid = self.start()
-        resp = self.client.post(f"/api/v1/speaking/conversations/{cid}/turns/", {"audio": fake_audio()},
-                                format="multipart")
-        self.assertEqual(resp.status_code, 503)
-        self.assertEqual(resp.json()["code"], "stt_unavailable")
-        self.assertEqual(groq.call_count, 2)  # bir marta qayta urinadi
-
-    @mock.patch("speaking.services.stt.groq.GroqWhisperProvider.transcribe")
     @mock.patch("speaking.services.stt.router.LAPTOP.transcribe")
     @mock.patch("speaking.services.llm.claude.ClaudeLLM.chat_reply", return_value=("Oh, you went to the park?", 700))
-    def test_text_turn_from_device_skips_stt(self, llm, laptop, groq):
+    def test_text_turn_from_device_skips_stt(self, llm, laptop):
         """Telefon nutqni o'zi matnga aylantirgan: server faqat Claude'ga boradi, audio saqlanmaydi."""
         cid = self.start()
         resp = self.client.post(
@@ -147,7 +110,6 @@ class ApiFlowTests(TestCase):
         self.assertEqual(body["ai_turn"]["text"], "Oh, you went to the park?")
         self.assertEqual(body["usage"]["used_seconds_today"], 2)
         laptop.assert_not_called()
-        groq.assert_not_called()
         self.assertEqual(llm.call_args.args[1][-1].text, "I goed to park.")  # Claude'ga shu matn boradi
         turn = Turn.objects.get(conversation_id=cid, order=1)
         self.assertFalse(turn.audio)
@@ -185,11 +147,10 @@ class ApiFlowTests(TestCase):
         resp = self.client.post(url, {"text": "hello there"}, format="json")
         self.assertEqual(resp.json()["code"], "conversation_closed")
 
-    @mock.patch("speaking.services.stt.groq.GroqWhisperProvider.transcribe")
     @mock.patch("speaking.services.stt.router.LAPTOP.transcribe")
     @mock.patch("speaking.services.llm.claude.ClaudeLLM.analyze_transcript")
     @mock.patch("speaking.services.llm.claude.ClaudeLLM.chat_reply", return_value=("Oh, you went?", 700))
-    def test_report_for_device_turns_needs_no_stt(self, _llm, analyze, laptop, groq):
+    def test_report_for_device_turns_needs_no_stt(self, _llm, analyze, laptop):
         analyze.return_value = analysis(
             [{"part": 0, "coherence": 6, "lexical": 5.5, "grammar": 5, "comment_uz": "Qisqa suhbat"}])
         cid = self.start()
@@ -215,7 +176,6 @@ class ApiFlowTests(TestCase):
         self.assertIn("LEARNER: Um, I goed home.", analyze.call_args.args[1])
         self.assertIn("part = 0", analyze.call_args.args[1])
         laptop.assert_not_called()
-        groq.assert_not_called()
 
     @mock.patch("speaking.views.audio_duration", return_value=75.0)
     def test_audio_too_long(self, _d):
@@ -248,7 +208,6 @@ class ApiFlowTests(TestCase):
     @mock.patch("speaking.services.llm.claude.ClaudeLLM.analyze_transcript")
     @mock.patch("speaking.services.stt.router.LAPTOP.transcribe")
     def test_finish_generates_report(self, laptop, analyze):
-        AISettings.objects.filter(pk=1).update(report_stt_cloud_first=False)
         laptop.return_value = STTResult(
             text="um I goed", duration=2.0, provider="laptop",
             words=[Word("um", 0, 0.3, 0.8), Word("I", 0.5, 0.6, 0.9), Word("goed", 0.6, 1.0, 0.2)],

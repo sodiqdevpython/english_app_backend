@@ -206,10 +206,9 @@ def band_to_percent(band: float) -> int:
 VERBATIM_WORKERS = 4
 
 
-def _transcribe_verbatim(conversation, turn, prefer_cloud, in_thread=False):
+def _transcribe_verbatim(conversation, turn, in_thread=False):
     try:
-        return stt_router.transcribe(turn.audio.path, "verbatim", conversation=conversation, user=conversation.user,
-                                     prefer_cloud=prefer_cloud)
+        return stt_router.transcribe(turn.audio.path, "verbatim", conversation=conversation, user=conversation.user)
     except Exception as exc:  # STT ishlamasa tez transkript bilan davom etamiz
         logger.warning("Navbat #%s verbatim transkripti olinmadi: %s", turn.order, exc)
         return None
@@ -224,12 +223,11 @@ def ensure_verbatim(conversation, turns):
     Yangi ilovada nutq telefonning o'zida matnga aylanadi (verbatim_text darhol to'ldiriladi), bu yerda ish qolmaydi.
     """
     todo = [t for t in turns if t.role == Turn.Role.USER and not t.verbatim_text and t.audio]
-    cloud = AISettings.load().report_stt_cloud_first
     if len(todo) > 1:
         with ThreadPoolExecutor(max_workers=min(VERBATIM_WORKERS, len(todo))) as pool:
-            results = list(pool.map(lambda t: _transcribe_verbatim(conversation, t, cloud, in_thread=True), todo))
+            results = list(pool.map(lambda t: _transcribe_verbatim(conversation, t, in_thread=True), todo))
     else:
-        results = [_transcribe_verbatim(conversation, t, cloud) for t in todo]
+        results = [_transcribe_verbatim(conversation, t) for t in todo]
     for turn, result in zip(todo, results):
         if result is None:
             continue

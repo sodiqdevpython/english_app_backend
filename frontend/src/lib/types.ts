@@ -263,7 +263,6 @@ export interface Costs {
   per_minute: number | null
   per_conversation: number | null
   per_learner: number | null
-  speech_api: { usd: number; calls: number } | null
   series: { date: string; usd: number; calls: number }[]
   purposes: Spending[]
   models: Spending[]

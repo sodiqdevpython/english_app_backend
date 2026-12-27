@@ -99,7 +99,7 @@ services:
     mem_limit: 512m
     networks: [internal]
 
-  # B rejim: jonli qo'ng'iroq agenti (LiveKit Agents worker: Silero VAD -> STT (noutbuk/Groq) -> Claude -> Kokoro TTS).
+  # B rejim: jonli qo'ng'iroq agenti (LiveKit Agents worker: Silero VAD -> STT (noutbuk) -> Claude -> Kokoro TTS).
   # LiveKit'ga ichki tarmoq orqali ulanadi (LIVEKIT_INTERNAL_URL=ws://livekit:7880). Tashqariga port ochmaydi.
   live_agent:
     profiles: ["live"]

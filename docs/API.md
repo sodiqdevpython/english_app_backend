@@ -160,7 +160,7 @@ Ilova uchun hech narsa o'zgarmaydi: u `ai_turn`ni ko'rsatib o'qiydi va `ielts` h
    - `text` — majburiy (bo'sh bo'lsa 400 `audio_too_short`), 4000 belgigacha;
    - `audio_seconds` — gapirilgan vaqt (kunlik limit hisobi uchun; yo'q bo'lsa so'zlardan taxmin qilinadi, 0.5–300 s);
    - `words` — ixtiyoriy, so'zlar vaqtlari bilan (gap boshidan soniyalarda); saqlab qo'yiladi.
-2. **Audio (eski ilovalar).** multipart: `audio` (m4a, 16 kHz, mono) — STT serverda (Groq, zaxira noutbuk).
+2. **Audio (eski ilovalar).** multipart: `audio` (m4a, 16 kHz, mono) — STT serverda (noutbuk); noutbuk o'chiq bo'lsa 503 `stt_unavailable`.
 
 Javob ikkalasida bir xil:
 
@@ -302,7 +302,7 @@ B rejim A rejim bilan bir xil HTTP endpoint'lardan foydalanadi: `POST /speaking/
 keyin har bir gap `POST /speaking/conversations/{id}/turns/`. Farqi ilovada: tugma bosib turilmaydi — ilova
 o'quvchi gapini o'zi aniqlaydi (jimlik ~1 s), yuboradi, AI javobini telefon ovozida o'qiydi va yana tinglaydi.
 Hammaga ochiq (premium shart emas). Amaldagi ilova gapni telefonning o'zida matnga aylantirib (`text`) yuboradi;
-audio yuborilsa, u standart bo'yicha avval Groq'da matnga aylanadi (`chat_stt_cloud_first`, ~0.5 s).
+audio yuborilsa, uni faqat noutbukdagi server STT'si matnga aylantiradi (o'chiq bo'lsa 503 `stt_unavailable`).
 Claude `chat_effort=low` (~0.7 s).
 
 ## (Eski, standart o'chiq) jonli qo'ng'iroq — LiveKit + Kokoro

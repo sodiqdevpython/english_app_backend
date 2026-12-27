@@ -39,7 +39,6 @@ class CallInfo:
     speed: float = 1.0
     idle_seconds: int = 90
     max_utterance_seconds: int = 60
-    stt_cloud_first: bool = False
     extra: dict = field(default_factory=dict)
 
 
@@ -92,14 +91,13 @@ def load_call(conversation_id: int) -> CallInfo:
     info.speed = float(cfg.live_tts_speed or 1.0)
     info.idle_seconds = int(cfg.live_idle_seconds or 90)
     info.max_utterance_seconds = int(cfg.max_utterance_seconds or 60)
-    info.stt_cloud_first = bool(cfg.live_stt_cloud_first)
     if info.remaining_seconds <= 0:
         info.error = "daily_limit"
     return info
 
 
-def transcribe_pcm(pcm, sample_rate: int, conversation, prefer_cloud: bool = False):
-    """Bitta gapni vaqtinchalik WAV faylga yozib, mavjud STT tanlovchiga (noutbuk -> Groq) beradi."""
+def transcribe_pcm(pcm, sample_rate: int, conversation):
+    """Bitta gapni vaqtinchalik WAV faylga yozib, server STT'siga (noutbuk) beradi."""
     from speaking.services.stt import router as stt_router
 
     tmp_dir = os.path.join(settings.MEDIA_ROOT, "tmp")
@@ -108,8 +106,7 @@ def transcribe_pcm(pcm, sample_rate: int, conversation, prefer_cloud: bool = Fal
     try:
         with os.fdopen(fd, "wb") as fh:
             fh.write(audio.wav_bytes(pcm, sample_rate))
-        return stt_router.transcribe(path, "chat", conversation=conversation, user=conversation.user,
-                                     prefer_cloud=prefer_cloud)
+        return stt_router.transcribe(path, "chat", conversation=conversation, user=conversation.user)
     finally:
         try:
             os.unlink(path)

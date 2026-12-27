@@ -190,7 +190,7 @@ class TranscribeTests(VocabTestCase):
 
     @mock.patch("vocab.views.stt_router.transcribe")
     def test_returns_text(self, transcribe, _dur):
-        transcribe.return_value = STTResult(text=" Obvious. ", duration=1.4, provider="groq", model="whisper")
+        transcribe.return_value = STTResult(text=" Obvious. ", duration=1.4, provider="laptop", model="whisper")
         resp = self.api.post(self.URL, {"audio": audio()}, format="multipart")
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json(), {"text": "Obvious.", "duration": 1.4})
@@ -199,7 +199,7 @@ class TranscribeTests(VocabTestCase):
 
     @mock.patch("vocab.views.stt_router.transcribe")
     def test_empty_text_is_no_speech(self, transcribe, _dur):
-        transcribe.return_value = STTResult(text="  ", duration=1.0, provider="groq")
+        transcribe.return_value = STTResult(text="  ", duration=1.0, provider="laptop")
         resp = self.api.post(self.URL, {"audio": audio()}, format="multipart")
         self.assertEqual((resp.status_code, resp.json()["code"]), (422, "no_speech"))
 

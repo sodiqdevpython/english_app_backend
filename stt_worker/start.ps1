@@ -1,6 +1,5 @@
 # Noutbuk STT ishchisini va jprq tunnelini ishga tushiradi, biri to'xtasa qayta ishga tushiradi.
-# To'xtatish: shu oynada Ctrl+C (yoki .\stop.ps1). GPU boshqa ishga kerak bo'lsa to'xtating —
-# server trafikni avtomatik Groq'ga o'tkazadi.
+# To'xtatish: shu oynada Ctrl+C (yoki .\stop.ps1). GPU boshqa ishga kerak bo'lsa to'xtating.
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 New-Item -ItemType Directory -Force logs | Out-Null

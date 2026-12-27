@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { CircleAlert, Clock, MessagesSquare, Phone, Timer, Users, Wallet, Zap } from 'lucide-react'
+import { Clock, MessagesSquare, Phone, Timer, Users, Wallet, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { BarList, DailyChart } from '../charts/charts'
@@ -36,11 +36,6 @@ export default function CostsPage() {
       />
       {error && !data ? <Card><ErrorBox error={error} retry={() => void refetch()} /></Card> : !data ? <Skeleton className="h-96" /> : (
         <div className="space-y-6">
-          {data.speech_api && (
-            <Card>
-              <p className="flex gap-3"><CircleAlert className="size-5 shrink-0 text-warning-500" aria-hidden /><span><b className="heading font-semibold">Pullik nutq xizmati hali ishlatilyapti:</b> oxirgi 7 kunda {num(data.speech_api.calls)} marta, {usd(data.speech_api.usd)}. Ilovaning eski versiyasi ovozni serverga yuborayotgan bo‘lishi mumkin. Bu pul pastdagi hisobga kirmagan.</span></p>
-            </Card>
-          )}
           <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <Stat icon={Wallet} label="Jami" value={usd(data.total)} metric={{ value: data.total, previous: data.previous }} goodUp={false} note={`O‘rtacha kuniga ${usd(data.total / data.days)}`} />
             <Stat icon={Clock} label="1 daqiqa speaking" value={usd(data.per_minute)} note="O‘quvchi gapirgan har bir daqiqa" />

@@ -2,7 +2,7 @@
 
 Ingliz tilini o'rganuvchilar uchun ilova (ShoxAcademy) backendi: AI bilan ovozli suhbat, kurslar, lug'at, shadowing. Asl texnik topshiriq: [docs/SPEC.md](docs/SPEC.md), mobil ilova uchun API: [docs/API.md](docs/API.md).
 
-> **Joriy holat (2026-12-20), topshiriqdan farqlar:** talaffuz baholanmaydi (wav2vec2 olib tashlangan); B rejim — LiveKit qo'ng'irog'i emas, A rejim bilan bir xil HTTP endpointdagi "qo'llarsiz" chat (telefonda VAD + telefon TTS); LiveKit/Kokoro `live` profili ortida o'chiq; suhbat va hisobot Claude `low` effort + avval Groq STT (javob ~2 s, hisobot ~15 s); tugagan/tashlab ketilgan suhbat davom ettirilmaydi (`close_stale_conversations`). Kutilayotgan: Telegram token va FCM fayllari.
+> **Joriy holat (2026-12-20), topshiriqdan farqlar:** talaffuz baholanmaydi (wav2vec2 olib tashlangan); B rejim — LiveKit qo'ng'irog'i emas, A rejim bilan bir xil HTTP endpointdagi "qo'llarsiz" chat (telefonda VAD + telefon TTS); LiveKit/Kokoro `live` profili ortida o'chiq; suhbat va hisobot Claude `low` effort (javob ~2 s, hisobot ~15 s); tugagan/tashlab ketilgan suhbat davom ettirilmaydi (`close_stale_conversations`). Kutilayotgan: Telegram token va FCM fayllari.
 
 ## Tarkib
 
@@ -12,8 +12,8 @@ Ingliz tilini o'rganuvchilar uchun ilova (ShoxAcademy) backendi: AI bilan ovozli
 | Boshqaruv paneli (`/dashboard/`) | React 19 + TypeScript + Tailwind 4 (Vite) | `web` konteyneri, `frontend/` |
 | Fon vazifalari | Celery + Redis (`worker`, `analysis`, `beat`) | VPS |
 | Baza | PostgreSQL 17 (+ har kecha zaxira nusxa) | VPS |
-| STT (birinchi tanlov) | faster-whisper large-v3-turbo, GPU | noutbuk, `stt_worker/` + jprq tunneli |
-| STT (zaxira) | Groq Whisper (`whisper-large-v3-turbo` / `whisper-large-v3`) | bulut |
+| Nutqni matnga aylantirish | telefonning o'zida (TinyASR), bepul | ilova |
+| STT (faqat eski ilovalar uchun) | faster-whisper large-v3-turbo, GPU | noutbuk, `stt_worker/` + jprq tunneli |
 | AI suhbatdosh va hisobot | Claude Haiku 5.5 (`claude-haiku-5-5`, effort `low`, prompt caching) | bulut |
 | B rejim (qo'llarsiz chat) | A rejim bilan bir xil `turns/` endpoint; VAD va TTS telefonda | — |
 | (o'chiq) eski B rejim | LiveKit server + LiveKit Agents (Silero VAD, Kokoro TTS), compose profili `live` | VPS, `livekit`, `live_agent` |
@@ -24,7 +24,7 @@ speaking/
   views.py               API (docs/API.md)
   admin.py               Django admin: mavzular, sozlamalar, suhbatlar (audio pleer), hisobotlar, xarajatlar
   tasks.py               Celery: hisobot, noutbuk tekshiruvi (15 s), tashlab ketilgan suhbatlarni yopish (5 daq), audio tozalash, xarajatlar, ogohlantirishlar
-  services/stt/          laptop.py, groq.py, router.py (standart: avval Groq, noutbuk zaxira — admin'da almashtiriladi)
+  services/stt/          laptop.py, router.py (faqat noutbuk; pullik bulut STT yo'q)
   services/llm/claude.py suhbat javobi va hisobot tahlili (structured output)
   services/analysis/     fluency.py, report.py (verbatim STT parallel -> ravonlik -> Claude)
   services/live.py       (eski) LiveKit token, premium tekshiruvi
@@ -58,18 +58,17 @@ marta: `.env` da `TELEGRAM_LOGIN_BOT_TOKEN` va `TELEGRAM_WEBHOOK_SECRET`, so'ng
 `python manage.py telegram_bot setup --url https://oydinov.uz`. Endpointlar, cheklovlar, sinov kodi:
 [docs/API_auth.md](docs/API_auth.md).
 
-## STT qanday tanlanadi
+## Server STT'si
 
-Standart (`chat_stt_cloud_first` va `report_stt_cloud_first` yoqilgan): avval Groq (~0.5 s), u ishlamasa noutbuk.
-Ikkala belgi o'chirilsa — quyidagi "noutbuk birinchi" tartib:
+Ilova nutqni telefonning o'zida matnga aylantirib yuboradi, server STT'si ishlamaydi. Ovozni serverga yuboradigan eski
+ilovalar (`turns/` ga `audio`), lug'atdagi `speech/transcribe` va shadowing importining zaxirasi uchun faqat noutbukdagi
+Whisper bor, pullik bulut xizmati yo'q:
 
 1. `beat` har 15 soniyada noutbukning `/health` manzilini tekshiradi.
 2. Noutbuk ishlayotgan bo'lsa audio unga yuboriladi (ulanish 2 s, suhbat rejimi 8 s, verbatim 60 s chegarasi).
-3. Xato yoki kechikishda o'sha so'rov darhol Groq'ga ketadi, noutbuk 30 soniyaga "o'chiq" deb belgilanadi.
-4. Groq ham xato qilsa bir marta qayta uriniladi, keyin ilovaga `stt_unavailable` qaytadi.
-5. Har bir chaqiruv `CostLog`'ga yoziladi: provayder, audio soniyalari, kechikish va narx.
+3. Noutbuk o'chiq bo'lsa, xato bersa yoki kechiksa ilovaga `stt_unavailable` (503) qaytadi.
 
-Hammasini admin paneldagi **AI sozlamalari** bo'limidan boshqarsa bo'ladi: noutbukni o'chirish, manzil, modellar, promptlar, limitlar.
+Noutbuk manzili, modellar, promptlar va limitlar Django admin'dagi **AI sozlamalari** bo'limida.
 
 ## Noutbuk STT ishchisi (Windows)
 
@@ -81,7 +80,7 @@ cd stt_worker
 
 * `.env` dagi `STT_API_KEY` serverdagi `LAPTOP_STT_SECRET` bilan bir xil bo'lishi shart. Kalitsiz so'rovlar 401 oladi.
 * Daqiqasiga 60 so'rov va 5 MB fayl cheklovi bor. Jarayon "BelowNormal" ustuvorlikda ishlaydi.
-* GPU boshqa ishga kerak bo'lsa `Ctrl+C` bilan to'xtating: server trafikni o'zi Groq'ga o'tkazadi.
+* GPU boshqa ishga kerak bo'lsa `Ctrl+C` bilan to'xtating: shu vaqtda serverga audio yuborgan so'rovlar `stt_unavailable` oladi, ilovaning o'zidagi STT'ga ta'siri yo'q.
 * Hozirgi NVIDIA drayveri (511, CUDA 11.6) uchun CTranslate2 3.24 + cuBLAS 11 + cuDNN 8 ishlatiladi.
   Drayver yangilansa (>= 525), `requirements.txt` dagi izohga qarab CUDA 12 to'plamiga o'tsa bo'ladi.
 
@@ -111,7 +110,7 @@ docker compose exec web python manage.py createsuperuser
 * **Speaking**: bosh sahifada bugun kim qancha gapirgani va natijasi, kim o'syapti / pasayapti / to'xtab qoldi; "Speaking tahlili" (mezonlar, ballar taqsimoti, soatlar, takroriy xatolar, qiyin mavzular). O'sish = davrdagi dastlabki va oxirgi (ko'pi bilan 5 tadan) baholangan suhbatlar o'rtachasi farqi, kamida 4 ta suhbat kerak (`dashboard/services/speaking.py`).
 * **Profil**: 1 oy – hamma vaqt bo'yicha ball tarixi, tezlik, javob uzunligi, xatolar, so'z boyligi, nimaga urg'u berayotgani, takrorlanayotgan va qutulgan xatolari.
 * **Xabarlar**: bitta, tanlangan yoki filtrga mos hamma o'quvchiga kirish boti (`TELEGRAM_LOGIN_BOT_TOKEN`) orqali yoziladi. O'quvchi botga yozgan javob panelga tushadi. "Ilova" kanali hozircha o'chiq (`dashboard/services/messaging.py`).
-* **Xarajat**: faqat Claude hisoblanadi, nutqni matnga telefonning o'zi bepul aylantiradi. Eski ilova server STT'sini ishlatib qo'ysa, xarajatlar sahifasida ogohlantirish chiqadi.
+* **Xarajat**: faqat Claude hisoblanadi, nutqni matnga telefonning o'zi bepul aylantiradi.
 * **Kuzatuv**: faollik lentasi, har bir foydalanuvchining to'liq sahifasi, suhbat matni, audiosi va hisoboti, AI xarajatlari.
 * **Boshqaruv**: foydalanuvchilar va hamma kontent uchun qo'shish / tahrirlash / o'chirish, qidiruv, filtr, CSV, ommaviy amallar, AI va lug'at sozlamalari.
 * **Huquqlar**: har bir bo'lim Django ruxsatlariga bo'ysunadi (superadmin — hammasi; oddiy xodimga kerakli ruxsatlar `/admin/` da beriladi). Xodim akkauntlarini faqat superadmin o'zgartiradi. Har bir o'zgarish «O'zgarishlar tarixi»ga yoziladi.
@@ -138,7 +137,7 @@ python manage.py test speaking
 
 ## Ixtiyoriy sozlamalar
 
-* **Telegram ogohlantirishlari** (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`): Groq ketma-ket 5 marta xato qaytarsa, kunlik xarajat chegaradan oshsa yoki hisobotlar tiqilib qolsa xabar yuboriladi.
+* **Telegram ogohlantirishlari** (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`): kunlik xarajat chegaradan oshsa yoki hisobotlar tiqilib qolsa xabar yuboriladi.
 * **Bildirishnomalar** (`FCM_CREDENTIALS_FILE`): Firebase service account JSON fayli. Hisobot tayyor bo'lganda yuboriladi.
 * **Eski LiveKit B rejimi** (`LIVEKIT_*`): ishlatilmaydi; sozlanmasa `live-token` `live_unavailable` qaytaradi. B (qo'llarsiz) suhbat yaratish bunga bog'liq emas.
 
@@ -146,7 +145,7 @@ python manage.py test speaking
 
 > Production'da o'chiq: Kokoro CPU'da juda sekin edi (javob 9–13 s). Yoqish kerak bo'lsa: `docker compose --profile live up -d`.
 
-Quvur: ilova mikrofoni → LiveKit → `live_agent` (Silero VAD: navbat va AI'ni bo'lish → STT: noutbuk/Groq →
+Quvur: ilova mikrofoni → LiveKit → `live_agent` (Silero VAD: navbat va AI'ni bo'lish → STT: noutbuk →
 Claude, A rejimdagi prompt → Kokoro TTS, CPU) → ilova. Har bir gap `Turn` bo'lib saqlanadi (o'quvchi audiosi
 OGG/Opus), hisobot A rejimdagidek. Xabarlar protokoli: [docs/API.md](docs/API.md#b-rejim--jonli-qongiroq-livekit).
 
@@ -155,7 +154,7 @@ OGG/Opus), hisobot A rejimdagidek. Xabarlar protokoli: [docs/API.md](docs/API.md
 * Ishga tushirish: `docker compose up -d --build web live_agent` → `docker compose logs -f live_agent`
   (`registered worker` chiqishi kerak). Birinchi ishga tushishda Kokoro modeli (~350 MB) `models` volume'ga yuklanadi.
 * Admin → AI sozlamalari → "Jonli rejim (B)": yoqish/o'chirish, faqat premium, Kokoro ovozi (`af_heart` — en-US,
-  `bf_emma` — en-GB), tezlik, bitta qo'ng'iroq chegarasi, jimlik chegarasi, "avval Groq STT" (kechikishni ~2 s kamaytiradi, pullik).
+  `bf_emma` — en-GB), tezlik, bitta qo'ng'iroq chegarasi, jimlik chegarasi.
 * Premium foydalanuvchi: admin → Users → foydalanuvchini `premium` guruhiga qo'shing (xodimlar avtomatik premium).
 * Kunlik limit A va B rejimlar uchun umumiy: B rejimda qo'ng'iroq davomiyligi hisoblanadi.
 * Resurslar: `live_agent` 2 GB. Kokoro alohida bola jarayonda (`speaking/live/kokoro_engine.py`), 2-3 yadrolarga bog'langan (`LIVE_TTS_CPUS`), agent jarayoni 0-1 da (`LIVE_AGENT_CPUS`), `analysis` ham 0-1 da (`cpuset`) — aks holda OpenMP oqimlari to'xtab sintez 2-4 barobar sekinlashadi. 4 vCPU VPS'da Kokoro ~realtime (RTF ~1.2): birinchi ovoz Claude'dan ~3 s keyin, uzun javobda gaplar orasida pauza bo'lishi mumkin; bir vaqtda 1-2 qo'ng'iroq. Loglarda har bo'lak uchun `TTS: ... RTF` qatori bor.

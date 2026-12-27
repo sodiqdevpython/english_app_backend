@@ -12,13 +12,6 @@ LLM_PRICES = {
     "claude-opus-5-5": (Decimal("4.00"), Decimal("20.00")),
 }
 
-# $ / soat audio. Groq har bir so'rovni kamida 10 soniya deb hisoblaydi.
-STT_PRICES_PER_HOUR = {
-    "whisper-large-v3": Decimal("0.111"),
-    "whisper-large-v3-turbo": Decimal("0.04"),
-}
-GROQ_MIN_BILLED_SECONDS = 10
-
 
 def llm_cost(model, input_tokens, output_tokens, cache_read=0, cache_write=0):
     price_in, price_out = LLM_PRICES.get(model, LLM_PRICES["claude-haiku-5-5"])
@@ -30,14 +23,6 @@ def llm_cost(model, input_tokens, output_tokens, cache_read=0, cache_write=0):
         + Decimal(output_tokens) * price_out
     ) / million
     return cost.quantize(Decimal("0.000001"))
-
-
-def stt_cost(provider, model, audio_seconds):
-    if provider != "groq":
-        return Decimal("0")
-    per_hour = STT_PRICES_PER_HOUR.get(model, STT_PRICES_PER_HOUR["whisper-large-v3"])
-    billed = max(float(audio_seconds or 0), GROQ_MIN_BILLED_SECONDS)
-    return (per_hour * Decimal(str(billed)) / Decimal(3600)).quantize(Decimal("0.000001"))
 
 
 def log_stt(result=None, *, provider=None, model="", purpose="", audio_seconds=0, latency_ms=None,
@@ -56,7 +41,6 @@ def log_stt(result=None, *, provider=None, model="", purpose="", audio_seconds=0
             model=model or "",
             purpose=purpose,
             audio_seconds=audio_seconds or 0,
-            cost_usd=stt_cost(provider, model, audio_seconds) if success else Decimal("0"),
             latency_ms=latency_ms,
             success=success,
             error=(error or "")[:255],

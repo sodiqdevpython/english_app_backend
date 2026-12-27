@@ -64,7 +64,7 @@ def _yt_dlp():
 
 
 def transcribe_with_stt(video_id: str, clip_start_ms=None, clip_end_ms=None) -> RawTranscript:
-    """Audioni yt-dlp bilan yuklab, speaking STT routeri (noutbuk Whisper → Groq) orqali so'zma-so'z matnga aylantiradi."""
+    """Audioni yt-dlp bilan yuklab, speaking STT routeri (noutbuk Whisper) orqali so'zma-so'z matnga aylantiradi."""
     yt_dlp = _yt_dlp()
     from speaking.services.stt import router as stt_router
 
@@ -72,7 +72,7 @@ def transcribe_with_stt(video_id: str, clip_start_ms=None, clip_end_ms=None) -> 
     offset = 0.0
     try:
         opts = {
-            # 139 = m4a 48 kbit/s: 30 daqiqalik video ham Groq'ning 25 MB chegarasiga sig'adi (ffmpeg shart emas)
+            # 139 = m4a 48 kbit/s: kichik fayl, tez yuklanadi (ffmpeg shart emas)
             "format": "139/bestaudio[abr<=80]/worstaudio/bestaudio",
             "outtmpl": os.path.join(tmpdir, "audio.%(ext)s"),
             "quiet": True,

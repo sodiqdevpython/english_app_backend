@@ -261,7 +261,7 @@ class LivePersistenceTests(LiveBase):
         self.assertTrue(cfg.chat_system_prompt.endswith(persistence.LIVE_STYLE_HINT))  # faqat jonli rejimda
         self.assertNotIn("live voice call", AISettings.load().chat_system_prompt)  # bazadagi prompt o'zgarmaydi
 
-    @override_settings(LAPTOP_STT_SECRET="x" * 30, GROQ_API_KEY="g")
+    @override_settings(LAPTOP_STT_SECRET="x" * 30)
     def test_transcribe_pcm_uses_stt_router_with_wav(self):
         seen = {}
 
@@ -276,23 +276,6 @@ class LivePersistenceTests(LiveBase):
         self.assertEqual(result.text, "hello there")
         self.assertEqual(seen, {"head": b"RIFF", "mode": "chat"})
         self.assertEqual(os.listdir(os.path.join(MEDIA, "tmp")), [])  # vaqtinchalik fayl o'chirildi
-
-
-@override_settings(MEDIA_ROOT=MEDIA, LAPTOP_STT_SECRET="x" * 30, GROQ_API_KEY="g")
-class LiveSttPreferenceTests(LiveBase):
-    def test_cloud_first_uses_groq_then_laptop(self):
-        from speaking.services.stt import router
-        from speaking.services.stt.base import STTError
-
-        path = os.path.join(MEDIA, "x.wav")
-        audio.write_wav(path, tone(1.0), 16000)
-        groq_ok = STTResult(text="groq", provider="groq", model="whisper-large-v3-turbo")
-        with mock.patch("speaking.services.stt.groq.GroqWhisperProvider.transcribe", return_value=groq_ok),                 mock.patch("speaking.services.stt.router.LAPTOP.transcribe") as laptop:
-            self.assertEqual(router.transcribe(path, "chat", prefer_cloud=True).provider, "groq")
-            laptop.assert_not_called()
-        with mock.patch("speaking.services.stt.groq.GroqWhisperProvider.transcribe", side_effect=STTError("down")),                 mock.patch("speaking.services.stt.router.LAPTOP.transcribe",
-                           return_value=STTResult(text="lap", provider="laptop")):
-            self.assertEqual(router.transcribe(path, "chat", prefer_cloud=True).provider, "laptop")
 
 
 class LiveAudioTests(SimpleTestCase):
@@ -423,7 +406,7 @@ class LiveAdapterTests(SimpleTestCase):
 
         async def transcribe(pcm, sr):
             calls.append(len(pcm) / sr)
-            return STTResult(text=f" part {len(calls)} ", provider="groq", elapsed_ms=100)
+            return STTResult(text=f" part {len(calls)} ", provider="laptop", elapsed_ms=100)
 
         async def on_utterance(pcm, sr, result):
             saved.append((round(len(pcm) / sr, 1), result.text))

@@ -1,4 +1,4 @@
-# STT ishchisi va jprq tunnelini to'xtatadi. Server trafikni avtomatik Groq'ga o'tkazadi.
+# STT ishchisi va jprq tunnelini to'xtatadi.
 Set-Location $PSScriptRoot
 foreach ($name in "worker", "jprq") {
     $pidFile = "logs\$name.pid"

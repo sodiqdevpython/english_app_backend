@@ -173,7 +173,6 @@ SIMPLE_JWT = {
 
 # --- Tashqi servislar (kalitlar faqat serverda) ---
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", "")
-GROQ_API_KEY = env("GROQ_API_KEY", "")
 LAPTOP_STT_SECRET = env("LAPTOP_STT_SECRET", "")
 TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = env("TELEGRAM_CHAT_ID", "")

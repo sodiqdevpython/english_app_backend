@@ -54,23 +54,11 @@ class AISettings(models.Model):
     laptop_verbatim_timeout = models.FloatField("Verbatim rejimi kutish chegarasi (s)", default=60.0)
     laptop_offline_seconds = models.PositiveIntegerField("Xatodan keyin 'o'chiq' muddati (s)", default=30)
 
-    groq_chat_model = models.CharField("Groq modeli (suhbat)", max_length=64, default="whisper-large-v3-turbo")
-    groq_verbatim_model = models.CharField("Groq modeli (verbatim)", max_length=64, default="whisper-large-v3")
     verbatim_prompt = models.TextField("Verbatim uchun namunaviy matn", default=prompts.DEFAULT_VERBATIM_PROMPT)
 
     chat_model = models.CharField("Suhbat modeli", max_length=64, default="claude-haiku-5-5")
     chat_effort = models.CharField("Suhbat effort", max_length=8, choices=EFFORT_CHOICES, default="low",
                                    help_text="low — eng tez javob (~0.7 s); suhbat uchun yetarli.")
-    chat_stt_cloud_first = models.BooleanField(
-        "Suhbatda avval Groq STT", default=True,
-        help_text="Yoqilsa, suhbat gaplari avval Groq'ga yuboriladi (~0.5 s), noutbuk zaxira bo'ladi. "
-                  "O'chiq bo'lsa avval noutbuk (~2-3 s, bepul), keyin Groq.",
-    )
-    report_stt_cloud_first = models.BooleanField(
-        "Hisobotda avval Groq STT", default=True,
-        help_text="Yoqilsa, hisobot uchun verbatim transkript avval Groq'dan olinadi (parallel, ~1 s). "
-                  "O'chiq bo'lsa avval noutbuk (bepul, lekin gaplar ko'p bo'lsa sekinroq).",
-    )
     report_model = models.CharField("Hisobot modeli", max_length=64, default="claude-haiku-5-5")
     report_effort = models.CharField(
         "Hisobot effort", max_length=8, choices=EFFORT_CHOICES, default="low",
@@ -109,11 +97,6 @@ class AISettings(models.Model):
     live_tts_speed = models.FloatField("Ovoz tezligi", default=0.95, help_text="1.0 — oddiy; 0.9 — sekinroq.")
     live_max_call_minutes = models.PositiveSmallIntegerField("Bitta qo'ng'iroq maksimal uzunligi (daqiqa)",
                                                              default=15)
-    live_stt_cloud_first = models.BooleanField(
-        "Jonli rejimda avval Groq STT", default=False,
-        help_text="Yoqilsa, jonli qo'ng'iroqda gaplar avval Groq'ga yuboriladi (~1 s, pullik), noutbuk zaxira bo'ladi. "
-                  "O'chiq bo'lsa A rejimdagidek: avval noutbuk (~3 s), keyin Groq.",
-    )
     live_idle_seconds = models.PositiveSmallIntegerField(
         "Jimlik chegarasi (s)", default=90, help_text="O'quvchi shuncha vaqt gapirmasa, qo'ng'iroq tugatiladi."
     )
@@ -450,6 +433,7 @@ class DailyCost(models.Model):
     stt_usd = models.DecimalField("STT ($)", max_digits=10, decimal_places=4, default=0)
     llm_usd = models.DecimalField("AI ($)", max_digits=10, decimal_places=4, default=0)
     laptop_requests = models.PositiveIntegerField("Noutbuk so'rovlari", default=0)
+    # Groq olib tashlangan: bu ustunlar faqat eski kunlar tarixi
     groq_requests = models.PositiveIntegerField("Groq so'rovlari", default=0)
     laptop_audio_seconds = models.FloatField("Noutbuk audio (s)", default=0)
     groq_audio_seconds = models.FloatField("Groq audio (s)", default=0)

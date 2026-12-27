@@ -1,6 +1,6 @@
-"""STT tanlovchi: avval noutbuk, ishlamasa darhol Groq (bir marta qayta urinish bilan).
+"""Serverdagi STT: faqat noutbukdagi Whisper (bepul). Pullik bulut zaxirasi yo'q.
 
-Provayderlar ro'yxati kengaytiriladigan: kelajakda uchinchi zaxira (masalan, OpenAI) FALLBACK_PROVIDERS'ga qo'shiladi.
+Yangi ilovada nutq telefonning o'zida matnga aylanadi; bu yo'l ovozni serverga yuboradigan eski ilovalar uchun.
 """
 import logging
 import time
@@ -11,18 +11,13 @@ from django.utils import timezone
 from speaking import errors
 from speaking.models import AISettings, ServiceStatus
 from speaking.services import costs
-from speaking.services.alerts import send_alert
 
 from .base import STTError, STTResult
-from .groq import GroqWhisperProvider
 from .laptop import LaptopWhisperProvider
 
 logger = logging.getLogger(__name__)
 
 LAPTOP = LaptopWhisperProvider()
-FALLBACK_PROVIDERS = [GroqWhisperProvider()]
-GROQ_RETRIES = 2  # 1 urinish + 1 qayta urinish
-GROQ_ALERT_AFTER = 5
 
 KEY_FAILED_UNTIL = "stt:laptop:failed_until"  # so'rov xatosidan keyin 30 soniya
 KEY_HEALTH_DOWN = "stt:laptop:health_down"  # 15 soniyalik tekshiruv natijasi
@@ -77,64 +72,20 @@ def check_laptop_health():
     return ok
 
 
-def _call(provider, audio_path, mode, cfg):
-    """Provayderdagi kutilmagan xato ham 500 emas, keyingi provayderga o'tishga olib kelsin."""
-    try:
-        return provider.transcribe(audio_path, mode, cfg)
-    except STTError:
-        raise
-    except Exception as exc:
-        logger.exception("%s provayderida kutilmagan xato", provider.name)
-        raise STTError(f"{provider.name}: {exc.__class__.__name__}: {exc}") from exc
-
-
-def transcribe(audio_path: str, mode: str = "chat", *, conversation=None, user=None,
-               prefer_cloud: bool = False) -> STTResult:
-    """prefer_cloud=True (jonli rejim sozlamasi): avval Groq, u ishlamasa noutbuk."""
+def transcribe(audio_path: str, mode: str = "chat", *, conversation=None, user=None) -> STTResult:
     cfg = AISettings.load()
-    purpose = mode
-    if prefer_cloud:
-        try:
-            return _transcribe_fallbacks(audio_path, mode, cfg, conversation, user)
-        except errors.STTUnavailable:
-            if not laptop_available(cfg):
-                raise
-            logger.warning("Groq ishlamadi, noutbukka o'tilmoqda")
-    if laptop_available(cfg):
-        try:
-            result = _call(LAPTOP, audio_path, mode, cfg)
-            costs.log_stt(result, purpose=purpose, conversation=conversation, user=user)
-            return result
-        except STTError as exc:
-            logger.warning("Noutbuk STT xatosi, Groq'ga o'tilmoqda: %s", exc)
-            mark_laptop_failed(cfg, str(exc))
-            costs.log_stt(provider="laptop", purpose=purpose, success=False, error=str(exc),
-                          conversation=conversation, user=user)
-            if prefer_cloud:
-                raise errors.STTUnavailable() from exc
-    if prefer_cloud:
+    if not laptop_available(cfg):
         raise errors.STTUnavailable()
-    return _transcribe_fallbacks(audio_path, mode, cfg, conversation, user)
-
-
-def _transcribe_fallbacks(audio_path, mode, cfg, conversation, user) -> STTResult:
-    purpose = mode
-    last_error = None
-    for provider in FALLBACK_PROVIDERS:
-        for attempt in range(GROQ_RETRIES):
-            try:
-                result = _call(provider, audio_path, mode, cfg)
-                _update_status(provider.name, ok=True)
-                costs.log_stt(result, purpose=purpose, conversation=conversation, user=user)
-                return result
-            except STTError as exc:
-                last_error = exc
-                logger.warning("%s STT xatosi (urinish %s): %s", provider.name, attempt + 1, exc)
-                status = _update_status(provider.name, ok=False, error=str(exc))
-                costs.log_stt(provider=provider.name, purpose=purpose, success=False, error=str(exc),
-                              conversation=conversation, user=user)
-                if status.consecutive_failures >= GROQ_ALERT_AFTER and not status.alert_sent:
-                    send_alert(f"{provider.name} ketma-ket {status.consecutive_failures} marta xato qaytardi: {exc}")
-                    ServiceStatus.objects.filter(pk=status.pk).update(alert_sent=True)
-    logger.error("Barcha STT provayderlari ishlamadi: %s", last_error)
-    raise errors.STTUnavailable()
+    try:
+        result = LAPTOP.transcribe(audio_path, mode, cfg)
+    except Exception as exc:  # kutilmagan xato ham 500 emas, tushunarli javob bo'lib qaytsin
+        if isinstance(exc, STTError):
+            logger.warning("Noutbuk STT xatosi: %s", exc)
+        else:
+            logger.exception("Noutbuk STT'da kutilmagan xato")
+        mark_laptop_failed(cfg, str(exc))
+        costs.log_stt(provider="laptop", purpose=mode, success=False, error=str(exc),
+                      conversation=conversation, user=user)
+        raise errors.STTUnavailable() from exc
+    costs.log_stt(result, purpose=mode, conversation=conversation, user=user)
+    return result

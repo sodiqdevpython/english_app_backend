@@ -259,13 +259,12 @@ class AnalyticsTests(Base):
         d = self.api.get(f"{API}/costs/?days=7").json()
         self.assertEqual((d["total"], d["series"][-1]["usd"], d["users"][0]["usd"]), (0.25, 0.25, 0.25))
         self.assertAlmostEqual(d["per_minute"], 0.25 / 1.5)
-        self.assertIsNone(d["speech_api"])
 
     def test_speech_recognition_never_counts_as_cost(self):
         CostLog.objects.create(kind="stt", provider="groq", purpose="chat", cost_usd="3", user=self.user,
                                conversation=self.conv)
         d = self.api.get(f"{API}/costs/?days=7").json()
-        self.assertEqual((d["total"], d["calls"], d["speech_api"]), (0.25, 1, {"usd": 3.0, "calls": 1}))
+        self.assertEqual((d["total"], d["calls"]), (0.25, 1))
         self.assertEqual(self.api.get(f"{API}/overview/?days=7").json()["kpi"]["cost"]["value"], 0.25)
         self.assertEqual(self.api.get(f"{API}/users/{self.user.pk}/").json()["totals"]["cost_usd"], 0.25)
         self.assertEqual(self.api.get(f"{API}/conversations/{self.conv.pk}/").json()["cost_usd"], 0.25)

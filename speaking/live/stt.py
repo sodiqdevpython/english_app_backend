@@ -1,5 +1,5 @@
 """Oqimsiz (non-streaming) STT adapteri: Silero VAD ajratgan har bir gap mavjud STT tanlovchiga beriladi
-(noutbukdagi Whisper -> Groq zaxira). Framework uni VAD bilan `stt.StreamAdapter` ichiga o'raydi.
+(noutbukdagi Whisper). Framework uni VAD bilan `stt.StreamAdapter` ichiga o'raydi.
 
 Har bir tanilgan gap `on_utterance(pcm, sample_rate, result)` orqali qo'ng'iroq boshqaruvchisiga beriladi
 (u tartib raqamini beradi, ilovaga transcript yuboradi va bazaga yozadi).
@@ -36,7 +36,7 @@ class RouterSTT(stt.STT):
 
     @property
     def provider(self) -> str:
-        return "laptop/groq"
+        return "laptop"
 
     @property
     def pending(self) -> set[asyncio.Task]:
