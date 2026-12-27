@@ -12,6 +12,8 @@ import { ErrorBox, FeedbackProvider } from './ui/kit'
 const Overview = lazy(() => import('./pages/Overview'))
 const Users = lazy(() => import('./pages/Users'))
 const User = lazy(() => import('./pages/User'))
+const SpeakingPage = lazy(() => import('./pages/Speaking'))
+const MessagesPage = lazy(() => import('./pages/Messages'))
 const ActivityPage = lazy(() => import('./pages/Activity'))
 const Conversation = lazy(() => import('./pages/Conversation'))
 const CostsPage = lazy(() => import('./pages/Costs'))
@@ -47,6 +49,8 @@ function App() {
         <Route index element={<Overview />} />
         <Route path="users" element={<Users />} />
         <Route path="users/:id" element={<User />} />
+        <Route path="speaking" element={<SpeakingPage />} />
+        <Route path="messages" element={<MessagesPage />} />
         <Route path="activity" element={<ActivityPage />} />
         <Route path="conversations/:id" element={<Conversation />} />
         <Route path="costs" element={<CostsPage />} />

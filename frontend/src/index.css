@@ -66,6 +66,7 @@
   --chart-grid: #eceff3;
   --chart-text: #667085;
   --chart-surface: #ffffff;
+  --chart-past: #98a2b3;
   --heat-0: #eef1f5;
   --heat-1: #c2d6ff;
   --heat-2: #9cb9ff;
@@ -82,6 +83,7 @@
   --chart-grid: #263143;
   --chart-text: #98a2b3;
   --chart-surface: #171f2e;
+  --chart-past: #667085;
   --heat-0: #232d3f;
   --heat-1: #262e89;
   --heat-2: #3641c8;

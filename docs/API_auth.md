@@ -146,7 +146,7 @@ python manage.py telegram_bot poll                             # faqat lokal; we
 ```
 
 Telegram `POST /auth/telegram/webhook/` ni `X-Telegram-Bot-Api-Secret-Token` sarlavhasi bilan chaqiradi (mos kelmasa 403).
-Bot faqat shaxsiy chatda ishlaydi: `/start` → kod, boshqa matn → bir qatorlik eslatma.
+Bot faqat shaxsiy chatda ishlaydi: `/start` → kod. Akkaunti bor odamning boshqa matni boshqaruv paneliga xabar bo'lib tushadi, begonaga bir qatorlik eslatma qaytadi.
 
 ## Eski endpointlar (eski ilovalar uchun qoladi)
 

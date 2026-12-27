@@ -23,8 +23,9 @@ from vocab.models import DictionaryEntry
 
 from . import errors
 from .crud import StaffView, label_of
+from .models import Message
 from .permissions import can, require
-from .services import feed, stats
+from .services import feed, speaking, stats
 
 User = get_user_model()
 SPA_INDEX = Path(settings.DASHBOARD_DIST) / "index.html"
@@ -54,7 +55,9 @@ def me(user):
     return {"id": user.pk, "username": user.username, "name": user.first_name or user.username,
             "is_superuser": user.is_superuser,
             "can": {"users": can(user, "view", User), "add_users": can(user, "add", User),
-                    "activity": can(user, "view", DailyActivity), "costs": can(user, "view", CostLog)},
+                    "activity": can(user, "view", DailyActivity), "costs": can(user, "view", CostLog),
+                    "speaking": can(user, "view", User) and can(user, "view", Conversation),
+                    "messages": can(user, "view", Message), "send": can(user, "add", Message)},
             "options": {"levels": CEFR.values, "interests": INTERESTS}}
 
 
@@ -96,6 +99,25 @@ class OverviewView(StaffView):
         if not can(request.user, "view", CostLog):
             data["kpi"].pop("cost")
         return Response(data)
+
+
+class SpeakingView(StaffView):
+    """Speaking tahlili: ball taqsimoti, vaqtlar, mavzular, xatolar, mashqning natijaga ta'siri."""
+
+    def get(self, request):
+        require(request.user, "view", User, Conversation)
+        return Response(speaking.analysis(_days(request)))
+
+
+class LeadersView(StaffView):
+    """Kim qancha gapirdi. ?range=today | yesterday | week | month"""
+
+    def get(self, request):
+        require(request.user, "view", User, Conversation)
+        name = request.query_params.get("range", "today")
+        if name not in speaking.RANGES:
+            raise ValidationError({"range": ["Noma'lum davr."]})
+        return Response(speaking.leaders(name))
 
 
 class CostsView(StaffView):
@@ -140,7 +162,9 @@ class ConversationView(StaffView):
         require(request.user, "view", Conversation)
         c = get_object_or_404(Conversation.objects.select_related("user", "topic", "practice_topic", "report"), pk=pk)
         report = c.report if hasattr(c, "report") else None
-        logs = CostLog.objects.filter(conversation=c)
+        logs = CostLog.objects.filter(conversation=c, kind=CostLog.Kind.LLM)
+        earlier = [(at, band) for at, band in speaking.bands_by_user(days=0, user_ids=[c.user_id])[c.user_id]
+                   if at < c.started_at]
         return Response({
             "id": c.pk, "user": {"id": c.user_id, "label": label_of(c.user)}, "title": c.title_uz, "kind": c.kind,
             "kind_label": c.get_kind_display(), "mode": c.mode, "status": c.status,
@@ -150,11 +174,13 @@ class ConversationView(StaffView):
             "cost_usd": float(logs.aggregate(s=Sum("cost_usd"))["s"] or 0),
             "turns": [{"id": t.pk, "order": t.order, "role": t.role, "part": t.part, "text": t.text,
                        "verbatim": t.verbatim_text, "has_audio": bool(t.audio), "audio_seconds": t.audio_seconds,
-                       "stt_provider": t.stt_provider, "stt_ms": t.stt_ms, "ai_ms": t.ai_ms, "at": t.created_at}
+                       "words": len(speaking.words_of(t.verbatim_text or t.text)), "ai_ms": t.ai_ms, "at": t.created_at}
                       for t in c.turns.order_by("order")],
             "report": {"overall_band": report.overall_band, "estimated_level": report.estimated_level,
                        "model": report.model, "created_at": report.created_at, "content": report.content}
             if report else None,
+            # O'quvchining shu suhbatgacha bo'lgan oxirgi natijalari bilan solishtirish uchun
+            "usual_band": speaking.current_band(earlier),
             "can": {a: can(request.user, a, Conversation) for a in ("change", "delete")},
         })
 

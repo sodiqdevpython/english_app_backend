@@ -1,4 +1,7 @@
+import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
+import { get } from './api'
+import { useAuth } from './auth'
 
 export function useDebounced<T>(value: T, ms = 300): T {
   const [debounced, setDebounced] = useState(value)
@@ -29,5 +32,16 @@ export function useDismiss(ref: React.RefObject<HTMLElement | null>, open: boole
       document.removeEventListener('pointerdown', onPointer)
       document.removeEventListener('keydown', onKey)
     }
+  })
+}
+
+/** O'qilmagan javoblar soni (menyu, sarlavha va bosh sahifada). */
+export function useUnread() {
+  const { me } = useAuth()
+  return useQuery({
+    queryKey: ['messages', 'unread'],
+    queryFn: () => get<{ unread: number }>('/messages/unread/').then((r) => r.unread),
+    enabled: !!me?.can.messages,
+    refetchInterval: 30_000,
   })
 }

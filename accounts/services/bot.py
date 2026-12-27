@@ -1,4 +1,5 @@
-"""Telegram bot: faqat bitta ish — /start ga kirish kodini berish. Webhook va `telegram_bot poll` shu yerga keladi."""
+"""Telegram bot: /start ga kirish kodini beradi, o'quvchining oddiy xabarlarini esa panelga (dashboard) yetkazadi.
+Webhook va `telegram_bot poll` shu yerga keladi."""
 from django.conf import settings
 
 from accounts.services import codes
@@ -16,6 +17,14 @@ LIMIT_TEXT = (
 HINT_TEXT = "Kirish kodini olish uchun /start yuboring. / Send /start to get a login code."
 
 
+def _forward(telegram_id, message) -> str:
+    """Ro'yxatdan o'tgan o'quvchi yozgan xabar xodimlarga boradi; notanish odamga faqat yo'riqnoma."""
+    from dashboard.services import messaging
+
+    reply = messaging.receive(telegram_id, message)
+    return HINT_TEXT if reply is None else reply
+
+
 def handle_update(update) -> dict | None:
     """Telegram update -> javob (`sendMessage` parametrlari) yoki None (javob kerak emas)."""
     message = update.get("message") if isinstance(update, dict) else None
@@ -26,7 +35,9 @@ def handle_update(update) -> dict | None:
         return None
     text = message.get("text") or ""
     if not text.startswith("/start"):
-        reply = HINT_TEXT
+        reply = _forward(sender["id"], message) if not text.startswith("/") else HINT_TEXT
+        if not reply:
+            return None
     else:
         try:
             row = codes.issue_code(sender["id"], sender.get("username") or "", sender.get("first_name") or "")

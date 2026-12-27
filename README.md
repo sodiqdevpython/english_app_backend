@@ -108,7 +108,11 @@ docker compose exec web python manage.py createsuperuser
 
 `https://oydinov.uz/dashboard/` — faqat xodimlar (`is_staff`) kiradi, login va parol Django admin'niki bilan bir xil. API bilan bitta domenda, shuning uchun alohida port, CORS yoki Caddy sozlamasi kerak emas.
 
-* **Kuzatuv**: bosh sahifa (faol foydalanuvchilar, mashq vaqti, suhbatlar, xarajat, e'tibor kerak bo'lgan ishlar), faollik lentasi, har bir foydalanuvchining to'liq sahifasi, suhbat matni, audiosi va hisoboti, AI xarajatlari.
+* **Speaking**: bosh sahifada bugun kim qancha gapirgani va natijasi, kim o'syapti / pasayapti / to'xtab qoldi; "Speaking tahlili" (mezonlar, ballar taqsimoti, soatlar, takroriy xatolar, qiyin mavzular). O'sish = davrdagi dastlabki va oxirgi (ko'pi bilan 5 tadan) baholangan suhbatlar o'rtachasi farqi, kamida 4 ta suhbat kerak (`dashboard/services/speaking.py`).
+* **Profil**: 1 oy – hamma vaqt bo'yicha ball tarixi, tezlik, javob uzunligi, xatolar, so'z boyligi, nimaga urg'u berayotgani, takrorlanayotgan va qutulgan xatolari.
+* **Xabarlar**: bitta, tanlangan yoki filtrga mos hamma o'quvchiga kirish boti (`TELEGRAM_LOGIN_BOT_TOKEN`) orqali yoziladi. O'quvchi botga yozgan javob panelga tushadi. "Ilova" kanali hozircha o'chiq (`dashboard/services/messaging.py`).
+* **Xarajat**: faqat Claude hisoblanadi, nutqni matnga telefonning o'zi bepul aylantiradi. Eski ilova server STT'sini ishlatib qo'ysa, xarajatlar sahifasida ogohlantirish chiqadi.
+* **Kuzatuv**: faollik lentasi, har bir foydalanuvchining to'liq sahifasi, suhbat matni, audiosi va hisoboti, AI xarajatlari.
 * **Boshqaruv**: foydalanuvchilar va hamma kontent uchun qo'shish / tahrirlash / o'chirish, qidiruv, filtr, CSV, ommaviy amallar, AI va lug'at sozlamalari.
 * **Huquqlar**: har bir bo'lim Django ruxsatlariga bo'ysunadi (superadmin — hammasi; oddiy xodimga kerakli ruxsatlar `/admin/` da beriladi). Xodim akkauntlarini faqat superadmin o'zgartiradi. Har bir o'zgarish «O'zgarishlar tarixi»ga yoziladi.
 * **Onlayn holat**: `dashboard.auth.PresenceJWTAuthentication` har bir foydalanuvchi uchun ko'pi bilan daqiqada bir marta `UserPresence` ga vaqt yozadi.
@@ -134,7 +138,7 @@ python manage.py test speaking
 
 ## Ixtiyoriy sozlamalar
 
-* **Telegram ogohlantirishlari** (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`): noutbuk 1 soatdan ko'p o'chiq bo'lsa, Groq ketma-ket 5 marta xato qaytarsa, kunlik xarajat chegaradan oshsa yoki hisobotlar tiqilib qolsa xabar yuboriladi.
+* **Telegram ogohlantirishlari** (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`): Groq ketma-ket 5 marta xato qaytarsa, kunlik xarajat chegaradan oshsa yoki hisobotlar tiqilib qolsa xabar yuboriladi.
 * **Bildirishnomalar** (`FCM_CREDENTIALS_FILE`): Firebase service account JSON fayli. Hisobot tayyor bo'lganda yuboriladi.
 * **Eski LiveKit B rejimi** (`LIVEKIT_*`): ishlatilmaydi; sozlanmasa `live-token` `live_unavailable` qaytaradi. B (qo'llarsiz) suhbat yaratish bunga bog'liq emas.
 

@@ -61,7 +61,9 @@ class AuthTests(Base):
         learner.force_authenticate(self.user)
         paths = ["me/", "overview/", "costs/", "activity/", "users/", f"users/{self.user.pk}/", "users/export/",
                  "users/options/", "search/?q=az", "resources/", "resources/courses/", "resources/courses/meta/",
-                 "resources/courses/export/", "resources/courses/options/", "conversations/1/", "turns/1/audio/"]
+                 "resources/courses/export/", "resources/courses/options/", "conversations/1/", "turns/1/audio/", "speaking/", "speaking/leaders/", "messages/", "messages/unread/",
+                 f"users/{self.user.pk}/speaking/", f"users/{self.user.pk}/messages/",
+                 "resources/conversations/chart/"]
         for path in paths:
             self.assertEqual(learner.get(f"{API}/{path}").status_code, 403, path)
             self.assertEqual(APIClient().get(f"{API}/{path}").status_code, 401, path)
@@ -250,11 +252,27 @@ class AnalyticsTests(Base):
         self.assertEqual(len(d["series"]), 7)
         self.assertEqual((d["series"][-1]["active"], d["series"][-1]["speaking"]), (1, 10))
         self.assertEqual((d["kpi"]["band"]["value"], d["kpi"]["cost"]["value"], d["audience"]["dau"]), (6.5, 0.25, 1))
-        self.assertEqual(d["top_users"][0]["minutes"], 10)
+        self.assertEqual((d["kpi"]["speaking_minutes"]["value"], d["kpi"]["speakers"]["value"]), (1.5, 1))
+        self.assertEqual((d["series"][-1]["talk"]["free"], d["series"][-1]["speakers"]), (1.5, 1))
 
     def test_costs(self):
         d = self.api.get(f"{API}/costs/?days=7").json()
-        self.assertEqual((d["total"], d["series"][-1]["llm"], d["users"][0]["usd"]), (0.25, 0.25, 0.25))
+        self.assertEqual((d["total"], d["series"][-1]["usd"], d["users"][0]["usd"]), (0.25, 0.25, 0.25))
+        self.assertAlmostEqual(d["per_minute"], 0.25 / 1.5)
+        self.assertIsNone(d["speech_api"])
+
+    def test_speech_recognition_never_counts_as_cost(self):
+        CostLog.objects.create(kind="stt", provider="groq", purpose="chat", cost_usd="3", user=self.user,
+                               conversation=self.conv)
+        d = self.api.get(f"{API}/costs/?days=7").json()
+        self.assertEqual((d["total"], d["calls"], d["speech_api"]), (0.25, 1, {"usd": 3.0, "calls": 1}))
+        self.assertEqual(self.api.get(f"{API}/overview/?days=7").json()["kpi"]["cost"]["value"], 0.25)
+        self.assertEqual(self.api.get(f"{API}/users/{self.user.pk}/").json()["totals"]["cost_usd"], 0.25)
+        self.assertEqual(self.api.get(f"{API}/conversations/{self.conv.pk}/").json()["cost_usd"], 0.25)
+        self.assertEqual(self.api.get(f"{API}/resources/costs/").json()["count"], 1)
+        self.assertEqual([k for k in REGISTRY if k == "services"], [])
+        form = [f["name"] for f in self.api.get(f"{API}/resources/ai-settings/meta/").json()["form"]]
+        self.assertFalse([n for n in form if "stt" in n or "groq" in n or "laptop" in n])
 
     def test_activity_feed_and_paging(self):
         course = make_course(lessons=1)
@@ -293,7 +311,7 @@ class AnalyticsTests(Base):
 
     def test_user_detail_and_search(self):
         d = self.api.get(f"{API}/users/{self.user.pk}/").json()
-        self.assertEqual((d["streak"], d["totals"]["band_avg"], d["totals"]["modules"]["speaking"]), (1, 6.5, 10))
+        self.assertEqual((d["streak"], d["speaking_today"], d["totals"]["modules"]["speaking"]), (1, 1.5, 10))
         groups = self.api.get(f"{API}/search/?q=azi").json()
         self.assertEqual(groups[0]["items"][0]["url"], f"/users/{self.user.pk}")
 

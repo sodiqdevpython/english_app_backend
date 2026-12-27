@@ -6,7 +6,7 @@ from django.db.models import Max
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
-from speaking.models import AISettings, Conversation, ServiceStatus, Turn
+from speaking.models import AISettings, Conversation, Turn
 from speaking.services import costs
 from speaking.services.alerts import send_alert
 
@@ -110,15 +110,7 @@ def check_alerts():
     cfg = AISettings.load()
     now = timezone.now()
 
-    # 1) noutbuk 1 soatdan ko'p o'chiq
-    laptop = ServiceStatus.objects.filter(name="laptop").first()
-    if cfg.laptop_enabled and laptop and not laptop.is_up and laptop.down_since:
-        if now - laptop.down_since > timedelta(hours=1) and not laptop.alert_sent:
-            hours = (now - laptop.down_since).total_seconds() / 3600
-            send_alert(f"Noutbuk STT {hours:.1f} soatdan beri o'chiq. Hamma so'rovlar Groq'ga ketmoqda.")
-            ServiceStatus.objects.filter(pk=laptop.pk).update(alert_sent=True)
-
-    # 2) kunlik xarajat chegarasi
+    # 1) kunlik xarajat chegarasi
     today = costs.compute_daily_cost(timezone.localdate())
     if today.total_usd > cfg.daily_cost_alert_usd:
         from django.core.cache import cache
@@ -127,7 +119,7 @@ def check_alerts():
         if cache.add(key, 1, timeout=60 * 60 * 24):
             send_alert(f"Bugungi xarajat ${today.total_usd:.2f} — chegara ${cfg.daily_cost_alert_usd} dan oshdi.")
 
-    # 3) hisobot navbati tiqilib qolgan bo'lsa
+    # 2) hisobot navbati tiqilib qolgan bo'lsa
     stuck = Conversation.objects.filter(
         status=Conversation.Status.REPORT_PENDING, ended_at__lt=now - timedelta(minutes=20)
     ).count()

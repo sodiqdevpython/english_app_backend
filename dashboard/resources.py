@@ -19,7 +19,7 @@ from learning.validators import KIND_FOR_TASK
 from shadowing.models import Segment, ShadowingSession, ShadowingVideo, UserShadowingProgress
 from speaking.models import (
     AISettings, Conversation, CostLog, DailyCost, Device, IeltsQuestion, IeltsTopic, PracticePhrase, PracticeTopic,
-    Report, ServiceStatus, Topic,
+    Report, Topic,
 )
 from vocab.models import (
     ContextScene, DictionaryEntry, GenerationJob, Illustration, RecentSearch, ReviewSession, Scenario, Sense, Story,
@@ -27,6 +27,7 @@ from vocab.models import (
 )
 
 from .errors import BadAction
+from .models import Message
 
 IMAGE_EXTENSIONS = ("svg", "png", "jpg", "jpeg", "webp")
 MAX_IMAGE_BYTES = 4 * 1024 * 1024
@@ -52,6 +53,7 @@ class Resource:
     filters: list = field(default_factory=list)
     ordering: list = field(default_factory=lambda: ["-id"])
     select: list = field(default_factory=list)
+    base: dict = field(default_factory=dict)  # doimiy filtr: bo'limda faqat shu shartga mos yozuvlar ko'rinadi
     annotate: dict = field(default_factory=dict)
     extra: dict = field(default_factory=dict)  # nom -> (sarlavha, tur, funksiya(obj))
     widgets: dict = field(default_factory=dict)  # maydon -> maxsus tahrirlagich nomi
@@ -63,6 +65,7 @@ class Resource:
     seeded: bool = False  # o'chirilsa server qayta ishga tushganda seed buyrug'i qayta yaratadi
     clean: Callable | None = None  # clean(attrs, instance) -> attrs
     on_delete: Callable | None = None
+    chart: tuple | None = None  # (vaqt maydoni, taqsimot maydoni[, yig'iladigan maydon]) yoki ("top", son ustuni)
     label: str = ""
 
     @property
@@ -210,7 +213,7 @@ register(Resource(
     search=["title", "slug"], filters=["is_published", "is_featured", "categories"], ordering=["order", "id"],
     annotate={"n_lessons": Count("lessons", distinct=True), "n_students": Count("enrollments", distinct=True)},
     extra={"n_lessons": ("Darslar", "number", None), "n_students": ("O'quvchilar", "number", None)},
-    children=[("lessons", "course"), ("enrollments", "course")], actions=_publish_actions(), seeded=True,
+    chart=("top", "n_students"), children=[("lessons", "course"), ("enrollments", "course")], actions=_publish_actions(), seeded=True,
 ))
 register(Resource(
     "lessons", Lesson, "Kurslar",
@@ -250,19 +253,19 @@ register(Resource(
     "enrollments", Enrollment, "Kurslar",
     list=["user", "course", "status", "completed_lessons", "current_lesson", "started_at", "last_opened_at"],
     search=USER_SEARCH + ["course__title"], filters=["status", "course", "user"], ordering=["-last_opened_at"],
-    select=["user", "course", "current_lesson__course"],
+    select=["user", "course", "current_lesson__course"], chart=("started_at", "course"),
 ))
 register(Resource(
     "lesson-progress", LessonProgress, "Kurslar",
     list=["user", "lesson", "status", "video_watched_sec", "started_at", "last_opened_at", "completed_at"],
     search=USER_SEARCH + ["lesson__title"], filters=["status", "lesson__course", "lesson", "user"],
-    ordering=["-last_opened_at"], select=["user", "lesson__course"],
+    ordering=["-last_opened_at"], select=["user", "lesson__course"], chart=("last_opened_at", "status"),
 ))
 register(Resource(
     "task-attempts", TaskAttempt, "Kurslar",
     list=["user", "task", "passed", "correct", "total", "duration_sec", "started_at", "finished_at"],
     search=USER_SEARCH, filters=["passed", "task__type", "task__lesson__course", "task", "user"],
-    ordering=["-started_at"], select=["user", "task__lesson__course"],
+    ordering=["-started_at"], select=["user", "task__lesson__course"], chart=("started_at", "passed"),
 ))
 
 # ---------------------------------------------------------------- speaking
@@ -277,7 +280,7 @@ register(Resource(
            "band": ("Ball", "band", lambda o: o.report.overall_band if hasattr(o, "report") else None)},
     actions={"regenerate": Action("Hisobotni qayta yaratish", regenerate_conversations,
                                   "Tanlangan suhbatlar AI bilan qayta baholanadi. Davom etilsinmi?")},
-    create=False, on_delete=_delete_conversation,
+    create=False, on_delete=_delete_conversation, chart=("started_at", "kind", "total_audio_seconds"),
 ))
 register(Resource(
     "reports", Report, "Speaking",
@@ -285,7 +288,7 @@ register(Resource(
     search=["conversation__user__username", "conversation__user__first_name"], filters=["estimated_level", "model"],
     ordering=["-created_at"], select=["conversation__user", "conversation__topic", "conversation__practice_topic"],
     extra={"user": ("Foydalanuvchi", "text", lambda o: o.conversation.user.first_name or o.conversation.user.username)},
-    create=False, delete=False,
+    create=False, delete=False, chart=("created_at", "overall_band"),
 ))
 register(Resource(
     "ielts-topics", IeltsTopic, "Speaking",
@@ -313,7 +316,7 @@ register(Resource(
     ordering=["part", "order", "id"], select=["bank"],
     annotate={"n_phrases": Count("phrases", distinct=True), "n_conversations": Count("conversations", distinct=True)},
     extra={"n_phrases": ("So'zlar", "number", None), "n_conversations": ("Suhbatlar", "number", None)},
-    children=[("practice-phrases", "topic")], actions=_publish_actions("is_active", "Yoqish", "O'chirib qo'yish"),
+    chart=("top", "n_conversations"), children=[("practice-phrases", "topic")], actions=_publish_actions("is_active", "Yoqish", "O'chirib qo'yish"),
 ))
 register(Resource(
     "practice-phrases", PracticePhrase, "Speaking",
@@ -341,7 +344,7 @@ register(Resource(
     select=["created_by"],
     annotate={"n_senses": Count("senses", distinct=True), "n_learners": Count("senses__user_words", distinct=True)},
     extra={"n_senses": ("Ma'nolar", "number", None), "n_learners": ("O'rganayotganlar", "number", None)},
-    children=[("senses", "entry")],
+    chart=("top", "n_learners"), children=[("senses", "entry")],
     actions={
         "publish": Action("E'lon qilish", _set_flag("status", ENTRY.Status.PUBLISHED, "{n} ta so'z e'lon qilindi.")),
         "unpublish": Action("Qoralamaga qaytarish",
@@ -390,11 +393,12 @@ register(Resource(
     "user-words", UserWord, "Lug'at",
     list=["user", "sense", "source", "saved_at", "next_due_at", "recall_stability"],
     search=USER_SEARCH + ["sense__word_display"], filters=["source", "user"], select=["user", "sense"],
+    chart=("saved_at", "source"),
 ))
 register(Resource(
     "review-sessions", ReviewSession, "Lug'at",
     list=["user", "mode", "status", "total_steps", "active_seconds", "created_at", "finished_at"],
-    search=USER_SEARCH, filters=["mode", "status", "user"], select=["user"],
+    search=USER_SEARCH, filters=["mode", "status", "user"], select=["user"], chart=("created_at", "mode"),
 ))
 register(Resource(
     "stories", Story, "Lug'at",
@@ -408,11 +412,12 @@ register(Resource(
     list=["query", "user", "status", "result_entry", "error_code", "created_at", "finished_at"],
     readonly=["context_sentence", "steps", "error_message", "started_at"],
     search=["query"] + USER_SEARCH, filters=["status", "user"], select=["user", "result_entry"],
+    chart=("created_at", "status"),
 ))
 register(Resource(
     "searches", RecentSearch, "Lug'at",
     list=["user", "query", "gloss_uz", "searched_at"], search=USER_SEARCH + ["query"], filters=["user"],
-    ordering=["-searched_at"], select=["user"],
+    ordering=["-searched_at"], select=["user"], chart=("searched_at", "query"),
 ))
 
 # ---------------------------------------------------------------- shadowing
@@ -428,7 +433,7 @@ register(Resource(
     ordering=["order", "id"], widgets={"youtube_id": "youtube"}, clean=_clean_clip,
     annotate={"n_segments": Count("segments", distinct=True), "n_learners": Count("progress", distinct=True)},
     extra={"n_segments": ("Segmentlar", "number", None), "n_learners": ("O'quvchilar", "number", None)},
-    children=[("segments", "video"), ("shadowing-progress", "video")],
+    chart=("top", "n_learners"), children=[("segments", "video"), ("shadowing-progress", "video")],
     actions={
         **_publish_actions(),
         "import": Action("Segmentlarni import qilish", _import_segments(False)),
@@ -446,7 +451,7 @@ register(Resource(
     "shadowing-sessions", ShadowingSession, "Shadowing",
     list=["user", "video", "seconds", "speed", "started_at", "finished_at"],
     search=USER_SEARCH + ["video__title"], filters=["video", "user"], ordering=["-started_at"],
-    select=["user", "video"],
+    select=["user", "video"], chart=("started_at", "video", "seconds"),
 ))
 register(Resource(
     "shadowing-progress", UserShadowingProgress, "Shadowing",
@@ -459,29 +464,29 @@ register(Resource(
 
 register(Resource(
     "costs", CostLog, "Tizim",
-    list=["created_at", "kind", "provider", "model", "purpose", "user", "audio_seconds", "input_tokens",
-          "output_tokens", "cost_usd", "latency_ms", "success"],
+    list=["created_at", "purpose", "user", "model", "input_tokens", "output_tokens", "cost_usd", "latency_ms",
+          "success"],
     readonly=["cache_read_tokens", "cache_write_tokens", "error", "conversation"],
-    search=["error", "model"] + USER_SEARCH, filters=["kind", "provider", "purpose", "success", "user"],
+    search=["error", "model"] + USER_SEARCH, filters=["purpose", "model", "success", "user"],
     ordering=["-created_at"], select=["user", "conversation"], create=False, delete=False,
-    extra={}, label="Xarajatlar jurnali",
+    base={"kind": CostLog.Kind.LLM}, label="Claude xarajatlari jurnali", chart=("created_at", "purpose", "cost_usd"),
 ))
 register(Resource(
     "daily-costs", DailyCost, "Tizim",
-    list=["date", "total_usd", "stt_usd", "llm_usd", "laptop_requests", "groq_requests", "llm_calls", "avg_stt_ms",
-          "avg_ai_ms", "conversations"],
+    list=["date", "llm_usd", "llm_calls", "avg_ai_ms", "conversations"],
     ordering=["-date"], create=False, delete=False,
     actions={"recompute": Action("Qayta hisoblash", _recompute_costs)},
-))
-register(Resource(
-    "services", ServiceStatus, "Tizim",
-    list=["name", "is_up", "last_check", "last_up", "down_since", "consecutive_failures", "last_error"],
-    readonly=["info"], ordering=["name"], create=False,
 ))
 register(Resource(
     "telegram", TelegramAccount, "Tizim",
     list=["user", "telegram_id", "username", "first_name", "created_at"],
     search=USER_SEARCH + ["telegram_id", "username", "first_name"], filters=["user"], select=["user"], create=False,
+))
+register(Resource(
+    "messages", Message, "Tizim", label="Xabarlar jurnali",
+    list=["created_at", "user", "direction", "text", "status", "sender", "error"],
+    search=USER_SEARCH + ["text"], filters=["direction", "status", "user"], select=["user", "sender"], create=False,
+    delete=False, chart=("created_at", "direction"),
 ))
 register(Resource(
     "devices", Device, "Tizim", list=["user", "platform", "created_at"], search=USER_SEARCH,
@@ -492,6 +497,7 @@ register(Resource(
     list=["user", "date", "seconds", "speaking_seconds", "lesson_video_seconds", "task_seconds", "vocab_seconds",
           "shadowing_seconds", "lessons_completed", "words_reviewed"],
     search=USER_SEARCH, filters=["user"], ordering=["-date", "-seconds"], select=["user"], create=False, delete=False,
+    chart=("date", "user", "seconds"),
 ))
 register(Resource(
     "audit", LogEntry, "Tizim", label="O'zgarishlar tarixi",
@@ -501,13 +507,9 @@ register(Resource(
 ))
 register(Resource(
     "ai-settings", AISettings, "Sozlamalar", list=["updated_at"], singleton=True, create=False, delete=False,
-    form=["laptop_enabled", "laptop_url", "laptop_connect_timeout", "laptop_chat_timeout", "laptop_verbatim_timeout",
-          "laptop_offline_seconds", "groq_chat_model", "groq_verbatim_model", "verbatim_prompt", "chat_model",
-          "chat_effort", "chat_stt_cloud_first", "report_model", "report_effort", "report_stt_cloud_first",
-          "report_band_allowance", "max_reply_tokens", "history_turns", "chat_system_prompt", "report_system_prompt",
-          "max_utterance_seconds", "daily_limit_minutes", "audio_retention_days", "daily_cost_alert_usd",
-          "live_enabled", "live_premium_only", "live_tts_voice", "live_tts_speed", "live_stt_cloud_first",
-          "live_max_call_minutes", "live_idle_seconds"],
+    form=["daily_limit_minutes", "daily_cost_alert_usd", "chat_model", "chat_effort", "max_reply_tokens",
+          "history_turns", "report_model", "report_effort", "report_band_allowance", "chat_system_prompt",
+          "report_system_prompt"],
     readonly=["updated_at"], clean=_clean_ai_settings,
 ))
 register(Resource(

@@ -111,7 +111,7 @@ export function Card({ title, subtitle, actions, children, className, flush }: {
     <section className={clsx('card min-w-0', className)}>
       {(title || actions) && (
         <header className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 sm:px-6">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1 basis-40">
             <h2 className="heading text-base font-semibold">{title}</h2>
             {subtitle && <p className="muted mt-0.5 text-theme-sm">{subtitle}</p>}
           </div>

@@ -1,24 +1,27 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Ban, Clock, Flame, Languages, Mic, Pencil, Star, Target, Trash2, Wallet } from 'lucide-react'
+import { Ban, Clock, Flame, Languages, Mic, Pencil, Target, Trash2, Wallet } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
-import { BandTrend, BarList, DailyChart, Heatmap } from '../charts/charts'
+import { BarList, DailyChart, Heatmap } from '../charts/charts'
 import { get, write } from '../lib/api'
 import { useMe } from '../lib/auth'
 import { ago, dateText, dateTimeText, isoDay, minutesText, num, parseDay, usd } from '../lib/format'
 import { useTitle } from '../lib/hooks'
 import { MODULES, type UserDetail } from '../lib/types'
 import { useResources } from '../layout/Shell'
+import { ListChart } from '../resource/ListChart'
 import { ResourceTable } from '../resource/ResourceTable'
 import { BackLink } from '../ui/BackLink'
+import { Chat, MessageButton } from '../ui/Chat'
 import { FeedList, useFeed } from '../ui/Feed'
 import { Avatar, Button, Card, Empty, ErrorBox, Segmented, Skeleton, useFeedback } from '../ui/kit'
 import { Stat } from '../ui/Stat'
 import { UserForm } from './UserForm'
+import SpeakingReport from './UserSpeaking'
 import { UserBadges } from './Users'
 
-const TABS = [
-  { value: 'feed', label: 'Voqealar' }, { value: 'conversations', label: 'Suhbatlar' }, { value: 'enrollments', label: 'Kurslar' },
+const RECORDS = [
+  { value: 'conversations', label: 'Suhbatlar' }, { value: 'enrollments', label: 'Kurslar' },
   { value: 'lesson-progress', label: 'Darslar' }, { value: 'task-attempts', label: 'Topshiriqlar' }, { value: 'user-words', label: 'So‘zlari' },
   { value: 'review-sessions', label: 'Lug‘at mashqlari' }, { value: 'shadowing-sessions', label: 'Shadowing' },
   { value: 'searches', label: 'Qidiruvlari' }, { value: 'costs', label: 'Xarajat' },
@@ -43,11 +46,11 @@ export default function User() {
 function Profile({ user }: { user: UserDetail }) {
   const me = useMe()
   const navigate = useNavigate()
+  const [url, setUrl] = useSearchParams()
   const client = useQueryClient()
   const { toast, fail, confirm } = useFeedback()
   const [editing, setEditing] = useState(false)
   const name = user.first_name || user.username
-  const { totals } = user
   // Xodim akkauntlarini faqat superadmin o'zgartiradi (server ham shuni tekshiradi)
   const allowed = me.is_superuser || !(user.is_staff || user.is_superuser)
   const block = useMutation({
@@ -68,17 +71,13 @@ function Profile({ user }: { user: UserDetail }) {
     },
     onError: fail,
   })
-  const month = useMemo(() => {
-    const rows = new Map(user.activity.map((a) => [a.date, a]))
-    const end = parseDay(user.today)
-    return Array.from({ length: 30 }, (_, i) => {
-      const date = new Date(end)
-      date.setDate(end.getDate() - 29 + i)
-      const key = isoDay(date)
-      return rows.get(key) ?? { date: key }
-    })
-  }, [user])
-  const modules = MODULES.map((m) => ({ key: m.key, label: m.label, value: totals.modules[m.key], color: m.color }))
+  const tabs = [
+    ...(me.can.speaking ? [{ value: 'speaking', label: 'Speaking' }] : []),
+    { value: 'activity', label: 'Umumiy faollik' },
+    ...(me.can.messages ? [{ value: 'messages', label: 'Xabarlar' }] : []),
+    { value: 'records', label: 'Yozuvlar' },
+  ]
+  const tab = tabs.find((t) => t.value === url.get('tab'))?.value ?? tabs[0].value
   return (
     <div className="space-y-6">
       <Card>
@@ -94,6 +93,7 @@ function Profile({ user }: { user: UserDetail }) {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <MessageButton id={user.id} name={name}>Xabar yozish</MessageButton>
             {user.can.change && allowed && <Button variant="outline" size="sm" onClick={() => setEditing(true)}><Pencil className="size-4" /> Tahrirlash</Button>}
             {user.can.change && allowed && user.id !== me.id && (
               <Button variant="outline" size="sm" busy={block.isPending} onClick={async () => {
@@ -111,7 +111,7 @@ function Profile({ user }: { user: UserDetail }) {
             )}
           </div>
         </div>
-        <dl className="mt-6 grid gap-x-6 gap-y-4 border-t border-gray-100 pt-5 sm:grid-cols-3 xl:grid-cols-6 dark:border-gray-800">
+        <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-gray-100 pt-5 sm:grid-cols-3 xl:grid-cols-6 dark:border-gray-800">
           {[
             ['Qo‘shilgan', dateText(user.date_joined)],
             ['Telegram', user.telegram ? (user.telegram.username ? `@${user.telegram.username}` : String(user.telegram.id)) : 'ulanmagan'],
@@ -128,13 +128,37 @@ function Profile({ user }: { user: UserDetail }) {
         </dl>
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+      <Segmented label="Bo‘lim" value={tab} options={tabs} onChange={(value) => setUrl(value === tabs[0].value ? {} : { tab: value }, { replace: true, preventScrollReset: true })} />
+      {tab === 'speaking' && <SpeakingReport id={user.id} />}
+      {tab === 'activity' && <ActivityTab user={user} />}
+      {tab === 'messages' && <Card title="Telegram bot orqali yozishma"><Chat id={user.id} className="h-[min(40rem,70dvh)]" /></Card>}
+      {tab === 'records' && <Records user={user} label={name} />}
+      {editing && <UserForm user={user} onClose={() => setEditing(false)} />}
+    </div>
+  )
+}
+
+function ActivityTab({ user }: { user: UserDetail }) {
+  const { totals } = user
+  const month = useMemo(() => {
+    const rows = new Map(user.activity.map((a) => [a.date, a]))
+    const end = parseDay(user.today)
+    return Array.from({ length: 30 }, (_, i) => {
+      const date = new Date(end)
+      date.setDate(end.getDate() - 29 + i)
+      const key = isoDay(date)
+      return rows.get(key) ?? { date: key }
+    })
+  }, [user])
+  const modules = MODULES.map((m) => ({ key: m.key, label: m.label, value: totals.modules[m.key], color: m.color }))
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
         <Stat icon={Clock} label="Jami vaqt" value={minutesText(totals.minutes)} note={`${num(totals.active_days)} kun faol`} />
         <Stat icon={Flame} label="Ketma-ket kunlar" value={`${user.streak} kun`} />
         <Stat icon={Mic} label="AI suhbatlar" value={num(totals.conversations)} />
-        <Stat icon={Star} label="O‘rtacha ball" value={totals.band_avg?.toFixed(1) ?? '—'} />
         <Stat icon={Languages} label="Saqlangan so‘zlar" value={num(totals.words)} note={`${num(totals.words_reviewed)} marta takrorlagan`} />
-        <Stat icon={Wallet} label="AI xarajati" value={usd(totals.cost_usd)} />
+        <Stat icon={Wallet} label="Claude xarajati" value={usd(totals.cost_usd)} />
       </div>
 
       <Card title="Faollik xaritasi" subtitle="Har bir katak — bir kun. Rang kunlik maqsadga nisbatan to‘qlashadi.">
@@ -152,28 +176,28 @@ function Profile({ user }: { user: UserDetail }) {
         </Card>
       </div>
 
-      {totals.bands.length > 1 && (
-        <Card title="Speaking natijalari" subtitle="Oxirgi suhbatlardagi IELTS band"><BandTrend bands={totals.bands} /></Card>
-      )}
-
-      <Tabs user={user} label={name} />
-      {editing && <UserForm user={user} onClose={() => setEditing(false)} />}
+      <Card title="So‘nggi voqealar" flush><div className="max-h-160 overflow-y-auto scroll-thin"><UserFeed id={user.id} /></div></Card>
     </div>
   )
 }
 
-function Tabs({ user, label }: { user: UserDetail; label: string }) {
+function Records({ user, label }: { user: UserDetail; label: string }) {
   const [url, setUrl] = useSearchParams()
-  const { data: resources = [] } = useResources()
-  const tabs = TABS.filter((t) => t.value === 'feed' || resources.some((r) => r.key === t.value))
-  const tab = tabs.find((t) => t.value === url.get('tab'))?.value ?? 'feed'
+  const { data: resources } = useResources()
+  if (!resources) return <Skeleton className="h-96" />
+  const options = RECORDS.filter((t) => resources.some((r) => r.key === t.value))
+  if (!options.length) return <Card><Empty title="Yozuvlarni ko‘rishga ruxsat yo‘q" /></Card>
+  const key = options.find((t) => t.value === url.get('list'))?.value ?? options[0].value
   return (
-    <Card flush>
-      <div className="p-4 sm:px-6">
-        <Segmented label="Bo‘lim" value={tab} options={tabs} onChange={(value) => setUrl(value === 'feed' ? {} : { tab: value }, { replace: true, preventScrollReset: true })} />
-      </div>
-      {tab === 'feed' ? <UserFeed id={user.id} /> : <ResourceTable key={tab} resource={tab} fixed={{ user: { id: user.id, label } }} />}
-    </Card>
+    <>
+      <ListChart key={`chart-${key}`} resource={key} params={{ user: user.id }} />
+      <Card flush>
+        <div className="p-4 sm:px-6">
+          <Segmented label="Yozuv turi" value={key} options={options} onChange={(value) => setUrl({ tab: 'records', list: value }, { replace: true, preventScrollReset: true })} />
+        </div>
+        <ResourceTable key={key} resource={key} fixed={{ user: { id: user.id, label } }} />
+      </Card>
+    </>
   )
 }
 

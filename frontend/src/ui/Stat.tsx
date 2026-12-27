@@ -21,7 +21,7 @@ export function Stat({ icon: Icon, label, value, metric, goodUp = true, absolute
   const flat = delta !== null && Math.abs(delta) < (absolute ? 0.05 : 0.5)
   const good = delta !== null && delta > 0 === goodUp
   return (
-    <div className="card p-5">
+    <div className="card p-4 sm:p-5">
       <div className="muted flex items-center gap-2">
         <Icon className="size-4.5" aria-hidden />
         <span>{label}</span>

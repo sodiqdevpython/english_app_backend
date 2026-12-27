@@ -1,5 +1,6 @@
 import { useParams, useSearchParams } from 'react-router'
 import { useTitle } from '../lib/hooks'
+import { ListChart } from '../resource/ListChart'
 import { ResourceTable, useMeta, type TableState } from '../resource/ResourceTable'
 import { Card, PageHead } from '../ui/kit'
 
@@ -27,6 +28,7 @@ export default function ResourceList() {
   return (
     <>
       <PageHead title={meta?.label ?? '…'} />
+      {meta?.chart && <div className="mb-6"><ListChart key={resource} resource={resource} params={{ ...state.filters, q: state.q }} /></div>}
       <Card flush className="pt-5">
         <ResourceTable key={resource} resource={resource} state={state} onState={onState} />
       </Card>

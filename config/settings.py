@@ -101,6 +101,8 @@ if env("POSTGRES_DB"):
             "HOST": env("POSTGRES_HOST", "db"),
             "PORT": env("POSTGRES_PORT", "5432"),
             "CONN_MAX_AGE": 60,
+            # So'rovlar kichik: JIT kompilyatsiyasi ularning o'zidan ~0.7 s qimmatga tushadi (ayniqsa panel ro'yxatlarida)
+            "OPTIONS": {"options": "-c jit=off"},
         }
     }
 else:

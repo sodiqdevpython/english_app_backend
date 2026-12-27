@@ -1,5 +1,5 @@
 import {
-  Activity, BookOpen, Clapperboard, Database, Home, Languages, Mic, ServerCog, Settings, Users, Wallet,
+  Activity, BookOpen, Clapperboard, Database, Home, Languages, MessageSquareText, Mic, ServerCog, Settings, TrendingUp, Users, Wallet,
   type LucideIcon,
 } from 'lucide-react'
 import type { Me } from '../lib/types'
@@ -19,6 +19,8 @@ export interface NavGroup {
 export const MAIN: NavLinkItem[] = [
   { label: 'Bosh sahifa', to: '/', icon: Home, show: () => true },
   { label: 'Foydalanuvchilar', to: '/users', icon: Users, show: (me) => me.can.users },
+  { label: 'Speaking tahlili', to: '/speaking', icon: TrendingUp, show: (me) => me.can.speaking },
+  { label: 'Xabarlar', to: '/messages', icon: MessageSquareText, show: (me) => me.can.messages },
   { label: 'Faollik', to: '/activity', icon: Activity, show: (me) => me.can.users && me.can.activity },
   { label: 'Xarajatlar', to: '/costs', icon: Wallet, show: (me) => me.can.costs },
 ]
@@ -41,6 +43,6 @@ export const SYSTEM: NavGroup[] = [
       'generation-jobs', 'searches', 'shadowing-sessions', 'shadowing-progress',
     ],
   },
-  { label: 'Tizim', icon: ServerCog, resources: ['services', 'costs', 'daily-costs', 'telegram', 'devices', 'audit'] },
+  { label: 'Tizim', icon: ServerCog, resources: ['costs', 'daily-costs', 'messages', 'telegram', 'devices', 'audit'] },
 ]
 export const SETTINGS = { label: 'Sozlamalar', to: '/settings', icon: Settings }

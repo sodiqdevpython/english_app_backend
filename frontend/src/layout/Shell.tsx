@@ -5,7 +5,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { get } from '../lib/api'
 import { useAuth, useMe } from '../lib/auth'
-import { useDebounced, useDismiss } from '../lib/hooks'
+import { useDebounced, useDismiss, useUnread } from '../lib/hooks'
 import type { ResourceInfo } from '../lib/types'
 import { Boundary } from '../ui/Boundary'
 import { Avatar, Button, Skeleton } from '../ui/kit'
@@ -22,11 +22,12 @@ const itemClass = (active: boolean) =>
       : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5',
   )
 
-function Item({ to, icon: Icon, label, end }: { to: string; icon: LucideIcon; label: string; end?: boolean }) {
+function Item({ to, icon: Icon, label, end, count = 0 }: { to: string; icon: LucideIcon; label: string; end?: boolean; count?: number }) {
   return (
     <NavLink to={to} end={end} className={({ isActive }) => itemClass(isActive)}>
       <Icon className="size-5 shrink-0" aria-hidden />
       {label}
+      {count > 0 && <span className="ml-auto rounded-full bg-brand-500 px-2 py-0.5 text-theme-xs font-medium text-white tabular-nums" aria-label={`${count} ta o‘qilmagan`}>{count}</span>}
     </NavLink>
   )
 }
@@ -81,6 +82,7 @@ function Heading({ children }: { children: string }) {
 function Sidebar({ open, close }: { open: boolean; close: () => void }) {
   const me = useMe()
   const { data: resources } = useResources()
+  const { data: unread } = useUnread()
   return (
     <>
       {open && <div className="fixed inset-0 z-40 bg-gray-950/50 lg:hidden" onClick={close} />}
@@ -101,7 +103,7 @@ function Sidebar({ open, close }: { open: boolean; close: () => void }) {
         </div>
         <nav aria-label="Asosiy menyu" className="flex-1 space-y-1 overflow-y-auto px-4 pt-2 pb-6 scroll-thin">
           {MAIN.filter((i) => i.show(me)).map((i) => (
-            <Item key={i.to} {...i} end={i.to === '/'} />
+            <Item key={i.to} {...i} end={i.to === '/'} count={i.to === '/messages' ? unread : 0} />
           ))}
           {!resources ? (
             <div className="space-y-2 pt-6">

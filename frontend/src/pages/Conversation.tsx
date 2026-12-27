@@ -6,13 +6,14 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { blob, get, write } from '../lib/api'
 import { dateTimeText, num, secondsText, timeText, usd } from '../lib/format'
 import { useTitle } from '../lib/hooks'
-import type { ConversationDetail, Turn } from '../lib/types'
+import { ERROR_TYPES } from '../lib/speaking'
+import { CRITERIA as NAMES, type Change, type ConversationDetail, type Turn } from '../lib/types'
 import { BackLink } from '../ui/BackLink'
 import { Badge, Button, Card, Empty, ErrorBox, PageHead, Skeleton, useFeedback, type Tone } from '../ui/kit'
+import { Delta } from '../ui/Trend'
 
 const TONE: Record<string, Tone> = { ready: 'success', active: 'brand', report_pending: 'warning', failed: 'error' }
-const CRITERIA: Record<string, string> = { coherence: 'Bog‘lanish', lexical: 'So‘z boyligi', grammar: 'Grammatika' }
-const ERRORS: Record<string, string> = { grammar: 'Grammatika', vocabulary: 'Lug‘at', word_choice: 'So‘z tanlash' }
+const CRITERIA: Record<string, string> = Object.fromEntries(NAMES.map((c) => [c.key, c.label]))
 
 export default function Conversation() {
   const { id } = useParams()
@@ -46,10 +47,11 @@ export default function Conversation() {
   if (error && !c) return <Card><ErrorBox error={error} retry={() => void refetch()} /></Card>
   if (!c) return <Skeleton className="h-96" />
   const spoken = c.turns.filter((t) => t.role === 'user')
-  const average = (values: (number | null)[]) => {
-    const known = values.filter((v): v is number => !!v)
-    return known.length ? `${num(known.reduce((a, b) => a + b, 0) / known.length)} ms` : '—'
-  }
+  const words = spoken.reduce((sum, t) => sum + t.words, 0)
+  const timed = spoken.filter((t) => t.audio_seconds > 0)
+  const seconds = timed.reduce((sum, t) => sum + t.audio_seconds, 0)
+  const replies = c.turns.flatMap((t) => (t.ai_ms ? [t.ai_ms] : []))
+  const errors = c.report?.content.errors?.length ?? 0
   return (
     <>
       <PageHead
@@ -87,21 +89,35 @@ export default function Conversation() {
             <Card title="Xato"><p className="break-words text-error-700 dark:text-error-300">{c.error_message}</p></Card>
           )}
           <ReportCard c={c} />
-          <Card title="Texnik ma’lumot">
-            <dl className="space-y-2.5">
-              {[
-                ['Tur', c.kind_label], ['Gapirgan vaqti', secondsText(c.audio_seconds)], ['Tugagan', dateTimeText(c.ended_at)],
-                ['AI javobi (o‘rtacha)', average(c.turns.map((t) => t.ai_ms))], ['Nutqni tanish (o‘rtacha)', average(c.turns.map((t) => t.stt_ms))],
-                ['Xarajat', usd(c.cost_usd)],
-              ].map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-4"><dt className="muted">{label}</dt><dd className="heading text-right font-medium">{value}</dd></div>
-              ))}
-            </dl>
+          <Card title="Qanday gapirdi">
+            <Facts rows={[
+              ['Gapirgan vaqti', secondsText(c.audio_seconds)], ['Aytgan so‘zlari', num(words)],
+              ['Bitta javobda', spoken.length ? `${num(words / spoken.length)} so‘z` : '—'],
+              ['Tezligi', seconds ? `${num(timed.reduce((sum, t) => sum + t.words, 0) / (seconds / 60))} so‘z/daq` : '—'],
+              ['100 so‘zga xato', c.report && words ? num((errors / words) * 100, 1) : '—'],
+            ]} />
+          </Card>
+          <Card title="Suhbat haqida">
+            <Facts rows={[
+              ['Tur', c.kind_label], ['Tugagan', dateTimeText(c.ended_at)],
+              ['AI javobi (o‘rtacha)', replies.length ? `${num(replies.reduce((x, y) => x + y, 0) / replies.length)} ms` : '—'],
+              ['Claude xarajati', usd(c.cost_usd)],
+            ]} />
           </Card>
           {c.focus_notes && <Card title="Takrorlanuvchi xatolari"><p className="whitespace-pre-line">{c.focus_notes}</p></Card>}
         </div>
       </div>
     </>
+  )
+}
+
+function Facts({ rows }: { rows: [string, string][] }) {
+  return (
+    <dl className="space-y-2.5">
+      {rows.map(([label, value]) => (
+        <div key={label} className="flex justify-between gap-4"><dt className="muted">{label}</dt><dd className="heading text-right font-medium">{value}</dd></div>
+      ))}
+    </dl>
   )
 }
 
@@ -146,13 +162,16 @@ function AudioButton({ id }: { id: number }) {
 function ReportCard({ c }: { c: ConversationDetail }) {
   if (!c.report) return <Card title="Hisobot"><p className="muted">{c.status === 'report_pending' ? 'Tayyorlanmoqda…' : 'Hisobot yo‘q.'}</p></Card>
   const { content, overall_band, estimated_level, model } = c.report
+  const gap = overall_band !== null && c.usual_band !== null ? overall_band - c.usual_band : null
+  const usual: Change | null = gap === null ? null : { before: c.usual_band!, now: overall_band!, delta: gap, trend: Math.abs(gap) < 0.3 ? 'flat' : gap > 0 ? 'up' : 'down' }
   return (
     <Card title="Hisobot" subtitle={model}>
       <div className="flex items-center gap-4">
         <span className="heading text-5xl font-semibold">{overall_band?.toFixed(1) ?? '—'}</span>
         <span>
           <span className="heading block font-medium">IELTS band</span>
-          {estimated_level && <span className="muted">Daraja: {estimated_level}</span>}
+          {estimated_level && <span className="muted block">Daraja: {estimated_level}</span>}
+          {usual && <span className="muted flex items-center gap-1.5">Odatda {usual.before.toFixed(1)} <Delta change={usual} /></span>}
         </span>
       </div>
       {content.summary_uz && <p className="mt-4 leading-relaxed">{content.summary_uz}</p>}
@@ -175,7 +194,7 @@ function ReportCard({ c }: { c: ConversationDetail }) {
           <ul className="space-y-4">
             {content.errors.map((e, i) => (
               <li key={i}>
-                <a href={`#turn-${e.turn_order}`} className="inline-block"><Badge>{ERRORS[e.type] ?? e.type}</Badge></a>
+                <a href={`#turn-${e.turn_order}`} className="inline-block"><Badge>{ERROR_TYPES[e.type] ?? e.type}</Badge></a>
                 <p className="mt-1.5 text-error-700 line-through dark:text-error-300">{e.original}</p>
                 <p className="font-medium text-success-700 dark:text-success-500">{e.corrected}</p>
                 <p className="muted mt-0.5 text-theme-xs">{e.explanation_uz}</p>

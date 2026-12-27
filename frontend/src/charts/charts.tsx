@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import { ChartColumn, Table2 } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
 import { dayLabel, isoDay, minutesText, monthLabel, num, parseDay } from '../lib/format'
 import { Button, Card } from '../ui/kit'
@@ -15,7 +15,7 @@ export interface Series {
 type Point = { date: string }
 type Format = (value: number) => string
 
-const axis = { fontSize: 12, fill: 'var(--chart-text)' }
+export const axis = { fontSize: 12, fill: 'var(--chart-text)' }
 const value = (point: Point, key: string) => Number((point as unknown as Record<string, unknown>)[key] ?? 0)
 
 export function Legend({ series }: { series: readonly Series[] }) {
@@ -31,6 +31,67 @@ export function Legend({ series }: { series: readonly Series[] }) {
   )
 }
 
+export function TipBox({ children }: { children: ReactNode }) {
+  return (
+    <div className="rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-theme-xs shadow-theme-lg dark:border-gray-700 dark:bg-gray-800">
+      {children}
+    </div>
+  )
+}
+export function TipRow({ color, label, children }: { color?: string; label: string; children: ReactNode }) {
+  return (
+    <p className="flex items-center gap-2 py-0.5">
+      {color && <span className="size-2 rounded-sm" style={{ background: color }} />}
+      <span className="muted">{label}</span>
+      <span className="heading ml-auto pl-4 font-medium tabular-nums">{children}</span>
+    </p>
+  )
+}
+
+/** Grafik kartasi: o'ng yuqoridagi tugma o'sha ma'lumotni jadval qilib ko'rsatadi. */
+export function ChartCard({ title, subtitle, head, rows, height, className, children }: {
+  title: string
+  subtitle?: ReactNode
+  head: string[]
+  rows: string[][]
+  height: number
+  className?: string
+  children: ReactNode
+}) {
+  const [table, setTable] = useState(false)
+  return (
+    <Card
+      title={title}
+      subtitle={subtitle}
+      className={className}
+      actions={
+        <Button variant="ghost" size="icon" onClick={() => setTable(!table)} aria-label={table ? 'Grafik ko‘rinishi' : 'Jadval ko‘rinishi'} title={table ? 'Grafik' : 'Jadval'}>
+          {table ? <ChartColumn className="size-4.5" /> : <Table2 className="size-4.5" />}
+        </Button>
+      }
+    >
+      {!table ? children : (
+        <div className="overflow-auto scroll-thin" style={{ height }}>
+          <table className="w-full text-theme-xs tabular-nums">
+            <thead className="sticky top-0 bg-white dark:bg-gray-dark">
+              <tr className="muted text-left">
+                {head.map((h, i) => <th key={h} className={clsx('py-2 font-medium', i > 0 && 'pl-3 text-right')}>{h}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((cells, r) => (
+                <tr key={r} className="border-t border-gray-100 dark:border-gray-800">
+                  {cells.map((cell, i) => <td key={i} className={i ? 'heading py-1.5 pl-3 text-right' : 'py-1.5'}>{cell}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
+  )
+}
+
 function Tip({ active, label, data, series, format }: {
   active?: boolean
   label?: string | number
@@ -42,26 +103,20 @@ function Tip({ active, label, data, series, format }: {
   if (!active || !point) return null
   const total = series.reduce((sum, s) => sum + value(point, s.key), 0)
   return (
-    <div className="rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-theme-xs shadow-theme-lg dark:border-gray-700 dark:bg-gray-800">
+    <TipBox>
       <p className="heading mb-1.5 font-semibold">{dayLabel(point.date)}</p>
-      {series.map((s) => (
-        <p key={s.key} className="flex items-center gap-2 py-0.5">
-          <span className="size-2 rounded-sm" style={{ background: s.color }} />
-          <span className="muted">{s.label}</span>
-          <span className="heading ml-auto pl-4 font-medium tabular-nums">{format(value(point, s.key))}</span>
-        </p>
-      ))}
+      {series.map((s) => <TipRow key={s.key} color={s.color} label={s.label}>{format(value(point, s.key))}</TipRow>)}
       {series.length > 1 && (
         <p className="mt-1 flex justify-between border-t border-gray-100 pt-1.5 dark:border-gray-700">
           <span className="muted">Jami</span>
           <span className="heading font-semibold tabular-nums">{format(total)}</span>
         </p>
       )}
-    </div>
+    </TipBox>
   )
 }
 
-/** Grafik kartasi: o'ng yuqoridagi tugma o'sha ma'lumotni jadval qilib ko'rsatadi. */
+/** Kunma-kun ustunli yoki maydonli grafik. */
 export function DailyChart({ title, subtitle, data, series, format = num, tick, kind = 'bar', className, height = 260 }: {
   title: string
   subtitle?: ReactNode
@@ -73,7 +128,6 @@ export function DailyChart({ title, subtitle, data, series, format = num, tick, 
   className?: string
   height?: number
 }) {
-  const [table, setTable] = useState(false)
   const common = { data: data as Point[], margin: { top: 6, right: 6, left: 0, bottom: 0 } }
   const parts = (
     <>
@@ -88,45 +142,15 @@ export function DailyChart({ title, subtitle, data, series, format = num, tick, 
     </>
   )
   return (
-    <Card
+    <ChartCard
       title={title}
       subtitle={subtitle}
       className={className}
-      actions={
-        <Button variant="ghost" size="icon" onClick={() => setTable(!table)} aria-label={table ? 'Grafik ko‘rinishi' : 'Jadval ko‘rinishi'} title={table ? 'Grafik' : 'Jadval'}>
-          {table ? <ChartColumn className="size-4.5" /> : <Table2 className="size-4.5" />}
-        </Button>
-      }
+      height={height}
+      head={['Kun', ...series.map((s) => s.label)]}
+      rows={[...data].reverse().map((p) => [dayLabel(p.date), ...series.map((s) => format(value(p, s.key)))])}
     >
       {series.length > 1 && <Legend series={series} />}
-      {table ? (
-        <div className="overflow-auto scroll-thin" style={{ height }}>
-          <table className="w-full text-theme-xs tabular-nums">
-            <thead className="sticky top-0 bg-white dark:bg-gray-dark">
-              <tr className="muted text-left">
-                <th className="py-2 font-medium">Kun</th>
-                {series.map((s) => (
-                  <th key={s.key} className="py-2 pl-3 text-right font-medium">
-                    {s.label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {[...data].reverse().map((p) => (
-                <tr key={p.date} className="border-t border-gray-100 dark:border-gray-800">
-                  <td className="py-1.5">{dayLabel(p.date)}</td>
-                  {series.map((s) => (
-                    <td key={s.key} className="heading py-1.5 pl-3 text-right">
-                      {format(value(p, s.key))}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
         <ResponsiveContainer width="100%" height={height}>
           {kind === 'bar' ? (
             <BarChart {...common} barCategoryGap="25%">
@@ -164,18 +188,18 @@ export function DailyChart({ title, subtitle, data, series, format = num, tick, 
             </AreaChart>
           )}
         </ResponsiveContainer>
-      )}
-    </Card>
+    </ChartCard>
   )
 }
 
 /** Nomlangan qiymatlar: bir rangli gorizontal ustunlar, qiymati uchida yozilgan. */
-export function BarList({ items, format = num, color = 'var(--chart-1)' }: {
+export function BarList({ items, format = num, color = 'var(--chart-1)', max: limit }: {
   items: { key: string; label: ReactNode; value: number; note?: string; color?: string }[]
   format?: Format
   color?: string
+  max?: number
 }) {
-  const max = Math.max(...items.map((i) => i.value), 0)
+  const max = limit ?? Math.max(...items.map((i) => i.value), 0)
   return (
     <ul className="space-y-3.5">
       {items.map((item) => (
@@ -193,33 +217,6 @@ export function BarList({ items, format = num, color = 'var(--chart-1)' }: {
         </li>
       ))}
     </ul>
-  )
-}
-
-export function BandTrend({ bands }: { bands: { at: string; overall_band: number }[] }) {
-  const data = bands.map((b, i) => ({ i, band: b.overall_band, date: isoDay(new Date(b.at)) }))
-  return (
-    <ResponsiveContainer width="100%" height={190}>
-      <LineChart data={data} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
-        <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
-        <XAxis dataKey="i" tickFormatter={(i: number) => (data[i] ? dayLabel(data[i].date) : '')} tick={axis} tickLine={false} axisLine={false} minTickGap={28} dy={6} />
-        <YAxis domain={[1, 9]} ticks={[1, 3, 5, 7, 9]} tick={axis} tickLine={false} axisLine={false} width={24} />
-        <Tooltip
-          isAnimationActive={false}
-          content={({ active, payload }) => {
-            const point = payload?.[0]?.payload as (typeof data)[number] | undefined
-            if (!active || !point) return null
-            return (
-              <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-theme-xs shadow-theme-lg dark:border-gray-700 dark:bg-gray-800">
-                <span className="muted">{dayLabel(point.date)}: </span>
-                <span className="heading font-semibold">band {point.band.toFixed(1)}</span>
-              </div>
-            )
-          }}
-        />
-        <Line type="linear" dataKey="band" stroke="var(--chart-1)" strokeWidth={2} dot={{ r: 4, fill: 'var(--chart-1)', stroke: 'var(--chart-surface)', strokeWidth: 2 }} activeDot={{ r: 5 }} isAnimationActive={false} />
-      </LineChart>
-    </ResponsiveContainer>
   )
 }
 

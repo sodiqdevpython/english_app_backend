@@ -8,7 +8,7 @@ export interface Me {
   username: string
   name: string
   is_superuser: boolean
-  can: { users: boolean; add_users: boolean; activity: boolean; costs: boolean }
+  can: Record<'users' | 'add_users' | 'activity' | 'costs' | 'speaking' | 'messages' | 'send', boolean>
   options: { levels: string[]; interests: string[] }
 }
 export interface Page<T> {
@@ -68,6 +68,7 @@ export interface Meta {
   readonly: Column[]
   filters: Column[]
   children: { resource: string; field: string; label: string }[]
+  chart: boolean
   actions: { key: string; label: string; confirm: string; tone: 'default' | 'danger' }[]
 }
 export type Row = { id: Id; _label: string } & Record<string, unknown>
@@ -86,34 +87,187 @@ export interface Metric {
   previous: number | null
 }
 export type DayPoint = Record<ModuleKey, number> & { date: string }
+export interface Person {
+  id: Id
+  username: string
+  name: string
+}
+export type Trend = 'up' | 'flat' | 'down'
+/** Avval → hozir. `trend` yaxshilanishni bildiradi: xato kamaysa ham "up". */
+export interface Change {
+  before: number
+  now: number
+  delta: number
+  trend: Trend
+}
 export interface Overview {
   days: number
-  kpi: Record<'users' | 'signups' | 'active_users' | 'minutes' | 'conversations' | 'band', Metric> & { cost?: Metric }
+  kpi: Record<'users' | 'signups' | 'active_users' | 'speaking_minutes' | 'speakers' | 'conversations' | 'band', Metric> & { cost?: Metric }
   online: number
   audience: { dau: number; wau: number; mau: number }
-  series: (DayPoint & { active: number; signups: number; conversations: number })[]
-  levels: { level: string; n: number }[]
-  kinds: { kind: string; label: string; n: number }[]
-  top_users: { id: Id; username: string; name: string; minutes: number; active_days: number }[]
-  content: { courses: number; lessons: number; words: number; videos: number }
+  series: (DayPoint & { active: number; signups: number; conversations: number; speakers: number; talk: Record<string, number> })[]
+  kinds: { value: string; label: string }[]
   attention: { failed_reports: number; pending_reports: number; draft_words: number; lessons_without_video: number }
-  services: { name: string; is_up: boolean; last_check: string | null; down_since: string | null; last_error: string }[]
+}
+export interface Totals {
+  minutes: number
+  conversations: number
+  learners: number
+  band: number | null
+}
+export interface Leaders {
+  range: string
+  now: Totals
+  previous: Totals
+  learners: (Person & { minutes: number; conversations: number; live: boolean; band: number | null; usual: Change | null })[]
+}
+export interface Growth {
+  days: number
+  counts: Record<Trend, number>
+  unrated: number
+  up: (Person & Change)[]
+  down: (Person & Change)[]
+  stopped: (Person & { minutes: number; last_at: string; band: number | null })[]
+  stopped_count: number
+}
+export interface Mistake {
+  kind: 'replace' | 'missing' | 'extra'
+  wrong: string
+  right: string
+  n: number
+  original: string
+  corrected: string
+  explanation: string
+}
+export const CRITERIA = [
+  { key: 'coherence', label: 'Bog‘lanish', color: 'var(--chart-1)' },
+  { key: 'lexical', label: 'So‘z boyligi', color: 'var(--chart-2)' },
+  { key: 'grammar', label: 'Grammatika', color: 'var(--chart-3)' },
+] as const
+export type Criterion = (typeof CRITERIA)[number]['key']
+type Bands = Record<Criterion | 'band', number | null>
+interface TopicStat {
+  id: Id
+  title: string
+  part: number
+  n: number
+  learners: number
+  band: number | null
+}
+export interface SpeakingStats {
+  days: number
+  now: Totals
+  previous: Totals
+  answer_seconds: number | null
+  answers: number
+  criteria: (Bands & { date: string; n: number })[]
+  bands: { band: number; now: number; previous: number }[]
+  hours: { day: number; hour: number; minutes: number; n: number }[]
+  kinds: { kind: string; label: string; minutes: number; n: number; band: number | null }[]
+  parts: { part: number; band: number; n: number }[]
+  topics: TopicStat[]
+  hardest: TopicStat[]
+  mistakes: { reports: number; types: { type: string; n: number }[]; patterns: (Mistake & { learners: number })[] }
+  effect: { low: number; high: number | null; n: number; delta: number | null }[]
+  funnel: { key: string; n: number }[]
+  growth: Growth
+}
+interface PeriodStats {
+  minutes: number
+  conversations: number
+  days: number
+  words: number
+  new_words: number
+  band: number | null
+}
+export interface UserSpeaking {
+  days: number
+  total_conversations: number
+  first_at: string | null
+  last_at: string | null
+  current_band: number | null
+  best: { band: number; conversation: Id; at: string; title: string } | null
+  longest: { seconds: number; conversation: Id; at: string } | null
+  standing: { band: number | null; minutes: number | null }
+  now: PeriodStats
+  previous: PeriodStats | null
+  growth: ({ size: number; before: [string, string]; now: [string, string]; band: Change } & Record<
+    Criterion | 'pace' | 'answer_words' | 'error_rate', Change | null>) | null
+  conversations: (Bands & { id: Id; at: string; title: string; kind: string; seconds: number; words: number; errors: number })[]
+  series: {
+    date: string
+    minutes: number
+    conversations: number
+    band: number | null
+    vocabulary: number
+    pace: number | null
+    answer_words: number | null
+    error_rate: number | null
+  }[]
+  focus: {
+    kinds: { kind: string; label: string; minutes: number; n: number; band: number | null }[]
+    parts: { part: number; minutes: number }[]
+    topics: { title: string; n: number; band: number | null }[]
+    topics_count: number
+    hours: { hour: number; minutes: number }[]
+  }
+  mistakes: {
+    types: { type: string; n: number }[]
+    repeating: (Mistake & { before: number; now: number })[]
+    fixed: (Mistake & { before: number; now: number })[]
+  }
+  vocabulary: { total: number; strong: string[]; strong_count: number }
+}
+export interface Message {
+  id: Id
+  direction: 'in' | 'out'
+  channel: 'bot' | 'app'
+  text: string
+  status: 'queued' | 'sent' | 'failed' | 'received'
+  status_label: string
+  error: string
+  at: string
+  sender: string | null
+}
+export interface Conversation {
+  user: Person
+  bot: boolean
+  unread: number
+  results: Message[]
+}
+export type Thread = Person & { unread: number; last: Message }
+export type ResourceChart =
+  | { kind: 'top'; label: string; items: { id: Id; label: string; value: number }[] }
+  | {
+      kind: 'days'
+      unit: 'count' | 'minutes' | 'usd'
+      label: string
+      field: string
+      total: number
+      days: { date: string; value: number }[]
+      items: { id: string; label: string; value: number }[]
+    }
+interface Spending {
+  key: string
+  usd: number
+  calls: number
 }
 export interface Costs {
   days: number
   total: number
-  stt: number
-  llm: number
   previous: number
   calls: number
   failed: number
-  audio_minutes: number
-  stt_ms: number
-  llm_ms: number
-  series: { date: string; stt: number; llm: number; calls: number }[]
-  purposes: { purpose: string; kind: string; usd: number; calls: number }[]
-  models: { provider: string; model: string; usd: number; calls: number }[]
-  users: { id: Id; username: string; name: string; usd: number; calls: number }[]
+  chat_ms: number
+  tokens: { input: number; output: number; cached_percent: number | null }
+  per_minute: number | null
+  per_conversation: number | null
+  per_learner: number | null
+  speech_api: { usd: number; calls: number } | null
+  series: { date: string; usd: number; calls: number }[]
+  purposes: Spending[]
+  models: Spending[]
+  users: (Person & { usd: number; calls: number })[]
 }
 export interface FeedItem {
   key: string
@@ -145,11 +299,18 @@ export interface UserRow {
   online: boolean
   level: string | null
   telegram: { id: number; username: string; first_name: string } | null
+  speaking_today: number
+  speaking_7d: number
+  speaking: number
   minutes_7d: number
   minutes: number
   conversations: number
   words: number
   cost: number
+  // Faqat ro'yxatda
+  band?: number | null
+  growth?: Change | null
+  bands?: number[]
 }
 export interface UserDetail extends UserRow {
   last_login: string | null
@@ -166,8 +327,6 @@ export interface UserDetail extends UserRow {
     words_reviewed: number
     modules: Record<ModuleKey, number>
     conversations: number
-    band_avg: number | null
-    bands: { conversation_id: Id; overall_band: number; at: string }[]
     words: number
     attempts: number
     attempts_passed: number
@@ -186,8 +345,7 @@ export interface Turn {
   verbatim: string
   has_audio: boolean
   audio_seconds: number
-  stt_provider: string
-  stt_ms: number | null
+  words: number
   ai_ms: number | null
   at: string
 }
@@ -213,6 +371,7 @@ export interface ConversationDetail {
   error_message: string
   focus_notes: string
   cost_usd: number
+  usual_band: number | null
   turns: Turn[]
   report: {
     overall_band: number | null

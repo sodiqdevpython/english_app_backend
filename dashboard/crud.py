@@ -11,8 +11,10 @@ from django.core.exceptions import FieldDoesNotExist
 from django.core.validators import FileExtensionValidator
 from django.db import IntegrityError, models, transaction
 from django.db.models import F, ProtectedError, Q
+from django.db.models.functions import TruncDate
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import serializers, status
 from rest_framework.exceptions import ParseError, PermissionDenied, ValidationError
 from rest_framework.response import Response
@@ -25,6 +27,7 @@ from .services import audit
 
 User = get_user_model()
 PAGE_SIZE, MAX_PAGE_SIZE, EXPORT_LIMIT, OPTIONS_LIMIT = 20, 100, 20_000, 30
+CHART_DAYS, TOP = 30, 8
 
 
 # ---------------------------------------------------------------- ko'rinish
@@ -248,7 +251,7 @@ def get_resource(key) -> Resource:
 
 
 def queryset(resource):
-    return resource.model.objects.select_related(*resource.select).annotate(**resource.annotate)
+    return resource.model.objects.filter(**resource.base).select_related(*resource.select).annotate(**resource.annotate)
 
 
 def _filter_value(f, raw):
@@ -259,7 +262,7 @@ def _filter_value(f, raw):
 
 def filtered(resource, params):
     """Qidiruv va filtrlar alohida quyi so'rovda: join'lar `Count` ustunlarini ko'paytirib yubormaydi."""
-    base = resource.model.objects.all()
+    base = resource.model.objects.filter(**resource.base)
     touched = False
     for path in resource.filters:
         raw = params.get(path)
@@ -327,8 +330,6 @@ def _csv_cell(value):
     elif isinstance(value, list):
         value = ", ".join(str(v.get("label") if isinstance(v, dict) else v) for v in value)
     if isinstance(value, datetime.datetime):
-        from django.utils import timezone
-
         value = timezone.localtime(value).strftime("%Y-%m-%d %H:%M:%S")
     if isinstance(value, bool):
         value = "ha" if value else "yo'q"
@@ -384,6 +385,7 @@ class ResourceMetaView(StaffView):
             "filters": [describe_filter(p, r) for p in r.filters],
             "children": [{"resource": k, "field": f, "label": REGISTRY[k].title} for k, f in r.children
                          if can(request.user, "view", REGISTRY[k].model)],
+            "chart": r.chart is not None,
             "actions": [{"key": k, "label": a.label, "confirm": a.confirm, "tone": a.tone}
                         for k, a in r.actions.items()] if can(request.user, "change", r.model) else [],
         })
@@ -405,6 +407,61 @@ class ResourceListView(StaffView):
         require(request.user, "add", r.model)
         obj = save(r, request)
         return Response(detail(r, obj.pk), status=status.HTTP_201_CREATED)
+
+
+def _group_labels(f, keys) -> dict:
+    """Taqsimotdagi qiymatlar nomi: tanlov, ha/yo'q, bog'langan yozuv yoki qiymatning o'zi."""
+    if f.is_relation:
+        found = f.related_model.objects.in_bulk([k for k in keys if k is not None])
+        return {k: found[k].first_name or found[k].username if isinstance(found.get(k), User)
+                else label_of(found[k]) if k in found else "—" for k in keys}
+    if isinstance(f, models.BooleanField):
+        words = {True: "Ha", False: "Yo'q", None: "Noma'lum"}
+        return {k: words[k] for k in keys}
+    choices = dict(f.flatchoices or [])
+    return {k: str(choices.get(k, k if k not in ("", None) else "—")) for k in keys}
+
+
+class ResourceChartView(StaffView):
+    """Ro'yxat ustidagi grafik (o'sha qidiruv va filtrlar bilan): oxirgi 30 kun va taqsimot, yoki eng kattalari."""
+
+    def get(self, request, key):
+        r = get_resource(key)
+        require(request.user, "view", r.model)
+        if r.chart is None:
+            raise Http404
+        qs = filtered(r, request.query_params).order_by()
+        if r.chart[0] == "top":
+            name = r.chart[1]
+            rows = [o for o in qs.order_by(f"-{name}", "pk")[:TOP] if getattr(o, name)]
+            return Response({"kind": "top", "label": r.extra[name][0],
+                             "items": [{"id": o.pk, "label": label_of(o), "value": getattr(o, name)} for o in rows]})
+        time_field, group, *measure = r.chart
+        today = timezone.localdate()
+        first = today - datetime.timedelta(days=CHART_DAYS - 1)
+        f = r.model._meta.get_field(time_field)
+        if isinstance(f, models.DateTimeField):
+            start = timezone.make_aware(datetime.datetime.combine(first, datetime.time.min))
+            day = TruncDate(time_field, tzinfo=timezone.get_current_timezone())
+        else:
+            start, day = first, F(time_field)
+        qs = qs.filter(**{f"{time_field}__gte": start})
+        # select/annotate join'lari yig'indini ko'paytirmasin: faqat id'lar olinib, toza so'rovda sanaladi
+        clean = r.model.objects.filter(pk__in=qs.values("pk")).annotate(_day=day).order_by()
+        value = models.Sum(measure[0]) if measure else models.Count("pk")
+        days = {row["_day"]: row["_v"] for row in clean.values("_day").annotate(_v=value)}
+        groups = list(clean.values(group).annotate(_v=value).order_by("-_v")[:TOP])
+        group_field = r.model._meta.get_field(group)
+        labels = _group_labels(group_field, [g[group] for g in groups])
+        unit = "usd" if measure and measure[0].endswith("_usd") else "minutes" if measure else "count"
+        scale = (lambda v: round(float(v or 0) / 60, 1)) if unit == "minutes" else (lambda v: float(v or 0))
+        return Response({
+            "kind": "days", "unit": unit, "label": label_for(group_field), "field": group,
+            "total": scale(sum(v or 0 for v in days.values())),
+            "days": [{"date": (d := first + datetime.timedelta(days=i)).isoformat(), "value": scale(days.get(d))}
+                     for i in range(CHART_DAYS)],
+            "items": [{"id": str(g[group]), "label": labels[g[group]], "value": scale(g["_v"])} for g in groups if g["_v"]],
+        })
 
 
 class ResourceExportView(StaffView):

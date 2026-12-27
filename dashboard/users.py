@@ -18,19 +18,22 @@ from accounts.services.removal import delete_account
 from learning.models import CEFR, INTERESTS, DailyActivity
 from learning.services import stats as learner_stats
 from learning.services.profile import get_profile, is_valid_timezone, local_today
-from speaking.models import AISettings, CostLog
+from speaking.models import AISettings, Conversation, CostLog
 from speaking.services.usage import used_seconds_today
 
 from .crud import EXPORT_LIMIT, OPTIONS_LIMIT, StaffView, csv_response, label_of, paginate
 from .permissions import can, require
-from .services import audit, stats
+from .services import audit, speaking, stats
 
 User = get_user_model()
 PREMIUM = "premium"  # speaking.services.live: shu guruhdagilar premium
 PROFILE_FIELDS = ["level", "daily_goal_minutes", "interests", "timezone"]
 ORDERING = {"name": "first_name", "username": "username", "date_joined": "date_joined",
             "last_seen": "presence__last_seen", "level": "profile__level", "minutes_7d": "seconds_7d",
-            "minutes": "seconds_total", "conversations": "n_conversations", "words": "n_words", "cost": "cost"}
+            "minutes": "seconds_total", "conversations": "n_conversations", "words": "n_words", "cost": "cost",
+            "speaking_today": "talk_today", "speaking_7d": "talk_7d", "speaking": "talk_total"}
+RANKED = ("band", "growth")  # bular bazada ustun emas: hisobotlardan hisoblanadi
+SPARK = 12  # ro'yxatdagi kichik grafikda oxirgi nechta suhbat bali
 
 
 def _total(qs, column):
@@ -41,17 +44,21 @@ def _total(qs, column):
 
 def users_queryset():
     week = timezone.localdate() - timedelta(days=6)
+    talks, spoken = Conversation.objects, Sum("total_audio_seconds")
     return User.objects.select_related("profile", "telegram", "presence").annotate(
         seconds_7d=_total(DailyActivity.objects.filter(date__gte=week), Sum("seconds")),
         seconds_total=_total(DailyActivity.objects, Sum("seconds")),
+        talk_today=_total(talks.filter(started_at__gte=stats.start_of(timezone.localdate())), spoken),
+        talk_7d=_total(talks.filter(started_at__gte=stats.start_of(week)), spoken),
+        talk_total=_total(talks, spoken),
         n_conversations=_total(User.conversations.rel.related_model.objects, Count("id")),
         n_words=_total(User.vocab_words.rel.related_model.objects, Count("id")),
-        cost=_total(CostLog.objects, Sum("cost_usd")),
+        cost=_total(CostLog.objects.filter(kind=CostLog.Kind.LLM), Sum("cost_usd")),
         is_premium=Exists(Group.objects.filter(name=PREMIUM, user=OuterRef("pk"))),
     )
 
 
-def _filter(qs, params):
+def filter_users(qs, params):
     q = (params.get("q") or "").strip()[:100]
     if q:
         qs = qs.filter(Q(username__icontains=q) | Q(first_name__icontains=q) | Q(last_name__icontains=q)
@@ -75,7 +82,47 @@ def _filter(qs, params):
         qs = qs.filter(is_staff=True)
     elif segment == "blocked":
         qs = qs.filter(is_active=False)
+    elif segment == "today":
+        qs = qs.filter(talk_today__gt=0)
+    elif segment == "stopped":
+        qs = qs.filter(pk__in=speaking.stopped_user_ids())
+    elif segment in ("up", "down"):
+        qs = qs.filter(pk__in=[u for u, bands in speaking.bands_by_user().items()
+                               if (g := speaking.growth(bands)) and g["trend"] == segment])
+    elif segment == "silent":
+        qs = qs.filter(talk_total=0)
+    return qs
+
+
+class Ranked:
+    """Hisoblangan qiymat bo'yicha tartiblangan ro'yxat (paginate va eksport uchun queryset o'rnida)."""
+
+    def __init__(self, qs, ids):
+        self.qs, self.ids = qs, ids
+
+    def count(self):
+        return len(self.ids)
+
+    def __getitem__(self, window):
+        ids = self.ids[window]
+        found = {u.pk: u for u in self.qs.order_by().filter(pk__in=ids)}
+        return [found[i] for i in ids if i in found]
+
+
+def ordered_users(qs, params):
     raw = params.get("ordering") or "-last_seen"
+    if (name := raw.lstrip("-")) in RANKED:
+        def value(bands):
+            if name == "band":
+                return speaking.current_band(bands)
+            growth = speaking.growth(bands)
+            return growth["delta"] if growth else None
+
+        values = {u: v for u, bands in speaking.bands_by_user().items() if (v := value(bands)) is not None}
+        sign = -1 if raw.startswith("-") else 1
+        # Bali yo'qlar har ikki tartibda ham oxirida
+        return Ranked(qs, sorted(qs.order_by().values_list("pk", flat=True),
+                                 key=lambda pk: (pk not in values, sign * values.get(pk, 0), -pk)))
     column = ORDERING.get(raw.lstrip("-"), "presence__last_seen")
     expr = F(column).desc(nulls_last=True) if raw.startswith("-") else F(column).asc(nulls_last=True)
     return qs.order_by(expr, "-pk")
@@ -86,6 +133,14 @@ def _related(user, name):
         return getattr(user, name)
     except User._meta.get_field(name).related_model.DoesNotExist:
         return None
+
+
+def with_speaking(users):
+    """Ro'yxat qatorlari: har bir o'quvchining hozirgi bali, o'sishi va oxirgi ballari bilan."""
+    data = speaking.bands_by_user(user_ids=[u.pk for u in users])
+    return [{**user_row(u), "band": speaking.current_band(data.get(u.pk, [])),
+             "growth": speaking.growth(data.get(u.pk, [])),
+             "bands": [b for _, b in data.get(u.pk, [])][-SPARK:]} for u in users]
 
 
 def user_row(user):
@@ -101,6 +156,8 @@ def user_row(user):
         "telegram": {"id": telegram.telegram_id, "username": telegram.username, "first_name": telegram.first_name}
         if telegram else None,
         "minutes_7d": round(user.seconds_7d / 60), "minutes": round(user.seconds_total / 60),
+        "speaking_today": round(user.talk_today / 60, 1), "speaking_7d": round(user.talk_7d / 60, 1),
+        "speaking": round(user.talk_total / 60, 1),
         "conversations": int(user.n_conversations), "words": int(user.n_words), "cost": round(user.cost, 4),
     }
 
@@ -197,7 +254,10 @@ def _apply(user, data):
 class UserListView(StaffView):
     def get(self, request):
         require(request.user, "view", User)
-        return paginate(request, _filter(users_queryset(), request.query_params), user_row)
+        params = request.query_params
+        response = paginate(request, ordered_users(filter_users(users_queryset(), params), params), lambda user: user)
+        response.data["results"] = with_speaking(response.data["results"])
+        return response
 
     def post(self, request):
         require(request.user, "add", User)
@@ -217,15 +277,18 @@ class UserListView(StaffView):
 class UserExportView(StaffView):
     def get(self, request):
         require(request.user, "view", User)
-        qs = _filter(users_queryset(), request.query_params)[:EXPORT_LIMIT]
-        headers = ["ID", "Username", "Ism", "Daraja", "Telegram", "Ro'yxatdan o'tgan", "Oxirgi faollik", "7 kun (daq)",
-                   "Jami (daq)", "Suhbatlar", "So'zlar", "Xarajat ($)", "Premium", "Faol"]
+        params = request.query_params
+        users = list(ordered_users(filter_users(users_queryset(), params), params)[:EXPORT_LIMIT])
+        headers = ["ID", "Username", "Ism", "Daraja", "Telegram", "Ro'yxatdan o'tgan", "Oxirgi faollik",
+                   "Speaking bugun (daq)", "Speaking 7 kun (daq)", "Speaking jami (daq)", "Hozirgi band", "O'sish",
+                   "Ilovada 7 kun (daq)", "Ilovada jami (daq)", "Suhbatlar", "So'zlar", "Xarajat ($)", "Premium", "Faol"]
         rows = []
-        for u in map(user_row, qs):
+        for u in with_speaking(users):
             telegram = u["telegram"] or {}
             rows.append([u["id"], u["username"], u["first_name"], u["level"], telegram.get("username", ""),
-                         u["date_joined"], u["last_seen"], u["minutes_7d"], u["minutes"], u["conversations"],
-                         u["words"], u["cost"], u["is_premium"], u["is_active"]])
+                         u["date_joined"], u["last_seen"], u["speaking_today"], u["speaking_7d"], u["speaking"], u["band"],
+                         u["growth"]["delta"] if u["growth"] else None, u["minutes_7d"], u["minutes"],
+                         u["conversations"], u["words"], u["cost"], u["is_premium"], u["is_active"]])
         return csv_response("foydalanuvchilar", headers, rows)
 
 
@@ -235,6 +298,18 @@ class UserOptionsView(StaffView):
         q = (request.query_params.get("q") or "").strip()[:100]
         qs = User.objects.filter(Q(username__icontains=q) | Q(first_name__icontains=q)).order_by("first_name", "username")
         return Response([{"id": u.pk, "label": label_of(u)} for u in qs[:OPTIONS_LIMIT]])
+
+
+class UserSpeakingView(StaffView):
+    """O'quvchining speaking hisoboti. ?days=30 | 90 | 180 | 365; 0 — hamma vaqt."""
+
+    def get(self, request, pk):
+        require(request.user, "view", User, Conversation)
+        try:
+            days = min(max(int(request.query_params.get("days", speaking.GROWTH_DAYS)), 0), 730)
+        except ValueError:
+            days = speaking.GROWTH_DAYS
+        return Response(speaking.user_report(get_object_or_404(User, pk=pk), days))
 
 
 class UserDetailView(StaffView):

@@ -11,12 +11,10 @@ import { Card, ErrorBox, PageHead, Segmented, Skeleton } from '../ui/kit'
 /** Sozlamalar uzun: mavzusi bo'yicha guruhlanadi. Hech qaysi guruhga tushmagan (yangi) maydon oxirida chiqadi. */
 const GROUPS: Record<string, [string, RegExp][]> = {
   'ai-settings': [
-    ['Limitlar', /^(max_utterance|daily_|audio_retention)/],
+    ['Limitlar', /^daily_/],
     ['Suhbat', /^(chat_(?!system)|max_reply|history)/],
     ['Hisobot', /^report_(?!system)/],
     ['Promptlar', /prompt/],
-    ['Nutqni tanish (STT)', /^(laptop|groq)/],
-    ['Eski jonli qo‘ng‘iroq (LiveKit)', /^live_/],
   ],
   'vocab-settings': [
     ['AI bilan yaratish', /ai/],

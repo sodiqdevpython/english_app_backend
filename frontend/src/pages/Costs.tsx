@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Mic, Phone, Timer, Wallet } from 'lucide-react'
+import { CircleAlert, Clock, MessagesSquare, Phone, Timer, Users, Wallet, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { BarList, DailyChart } from '../charts/charts'
@@ -11,11 +11,8 @@ import { Card, Empty, ErrorBox, PageHead, Segmented, Skeleton } from '../ui/kit'
 import { Stat } from '../ui/Stat'
 import { PERIODS } from './Overview'
 
-const PURPOSE: Record<string, string> = { chat: 'Suhbat', report: 'Hisobot', verbatim: 'Hisobot uchun transkript' }
-const SERIES = [
-  { key: 'llm', label: 'AI (Claude)', color: 'var(--chart-1)' },
-  { key: 'stt', label: 'Nutqni tanish', color: 'var(--chart-2)' },
-]
+const PURPOSE: Record<string, string> = { chat: 'Suhbatdagi javoblar', report: 'Hisobot va baholash' }
+const purpose = (key: string) => PURPOSE[key] ?? (key || 'Boshqa')
 
 export default function CostsPage() {
   useTitle('Xarajatlar')
@@ -29,7 +26,7 @@ export default function CostsPage() {
     <>
       <PageHead
         title="Xarajatlar"
-        subtitle="AI va nutqni tanish xizmatlariga sarflangan pul"
+        subtitle="Pul faqat Claude’ga ketadi. Nutqni matnga telefonning o‘zi bepul aylantiradi."
         actions={
           <>
             <Link to="/r/costs" className="mr-2 font-medium text-brand-500 hover:underline">Batafsil jurnal</Link>
@@ -39,22 +36,31 @@ export default function CostsPage() {
       />
       {error && !data ? <Card><ErrorBox error={error} retry={() => void refetch()} /></Card> : !data ? <Skeleton className="h-96" /> : (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {data.speech_api && (
+            <Card>
+              <p className="flex gap-3"><CircleAlert className="size-5 shrink-0 text-warning-500" aria-hidden /><span><b className="heading font-semibold">Pullik nutq xizmati hali ishlatilyapti:</b> oxirgi 7 kunda {num(data.speech_api.calls)} marta, {usd(data.speech_api.usd)}. Ilovaning eski versiyasi ovozni serverga yuborayotgan bo‘lishi mumkin. Bu pul pastdagi hisobga kirmagan.</span></p>
+            </Card>
+          )}
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <Stat icon={Wallet} label="Jami" value={usd(data.total)} metric={{ value: data.total, previous: data.previous }} goodUp={false} note={`O‘rtacha kuniga ${usd(data.total / data.days)}`} />
+            <Stat icon={Clock} label="1 daqiqa speaking" value={usd(data.per_minute)} note="O‘quvchi gapirgan har bir daqiqa" />
+            <Stat icon={MessagesSquare} label="Bitta suhbat" value={usd(data.per_conversation)} note="Javoblar va hisobot bilan" />
+            <Stat icon={Users} label="Bitta o‘quvchi" value={usd(data.per_learner)} note={`${num(data.days)} kunda, gapirganlar bo‘yicha`} />
             <Stat icon={Phone} label="So‘rovlar" value={num(data.calls)} note={`${num(data.failed)} tasi xato bilan tugagan`} />
-            <Stat icon={Timer} label="AI javob vaqti" value={data.llm_ms ? `${num(data.llm_ms)} ms` : '—'} note={`Nutqni tanish: ${data.stt_ms ? `${num(data.stt_ms)} ms` : '—'}`} />
-            <Stat icon={Mic} label="Tanilgan audio" value={`${num(data.audio_minutes)} daq`} />
+            <Stat icon={Timer} label="Suhbatda javob tezligi" value={data.chat_ms ? `${num(data.chat_ms)} ms` : '—'} note="O‘rtacha kutish vaqti" />
+            <Stat icon={Zap} label="Keshdan o‘qilgan" value={data.tokens.cached_percent === null ? '—' : `${num(data.tokens.cached_percent)}%`} note="Keshdagi matn ancha arzon" />
+            <Stat icon={Zap} label="Tokenlar" value={num(data.tokens.input + data.tokens.output)} note={`${num(data.tokens.output)} tasi javob matni`} />
           </div>
-          <DailyChart title="Kunlik xarajat" data={data.series} series={SERIES} format={usd} tick={(v) => `$${v < 1 ? Number(v.toFixed(3)) : num(v)}`} />
+          <DailyChart title="Kunlik xarajat" subtitle="Claude" data={data.series} series={[{ key: 'usd', label: 'Claude', color: 'var(--chart-1)' }]} format={usd} tick={(v) => `$${v < 1 ? Number(v.toFixed(3)) : num(v)}`} />
           <div className="grid items-start gap-6 lg:grid-cols-3">
             <Card title="Nima uchun">
-              {data.purposes.length ? <BarList format={usd} items={data.purposes.map((p) => ({ key: p.purpose + p.kind, label: `${PURPOSE[p.purpose] ?? (p.purpose || 'Boshqa')} · ${p.kind === 'llm' ? 'AI' : 'STT'}`, value: p.usd, note: `${p.calls} so‘rov` }))} /> : <Empty />}
+              {data.purposes.length ? <BarList format={usd} items={data.purposes.map((p) => ({ key: p.key, label: purpose(p.key), value: p.usd, note: `${num(p.calls)} so‘rov` }))} /> : <Empty />}
             </Card>
             <Card title="Qaysi model">
-              {data.models.length ? <BarList format={usd} items={data.models.map((m) => ({ key: m.provider + m.model, label: m.model || m.provider, value: m.usd, note: `${m.calls} so‘rov` }))} /> : <Empty />}
+              {data.models.length ? <BarList format={usd} items={data.models.map((m) => ({ key: m.key, label: m.key || 'Noma’lum', value: m.usd, note: `${num(m.calls)} so‘rov` }))} /> : <Empty />}
             </Card>
-            <Card title="Kim ko‘p sarflagan">
-              {data.users.length ? <BarList format={usd} items={data.users.map((u) => ({ key: String(u.id), label: <Link to={`/users/${u.id}`} className="hover:text-brand-500">{u.name}</Link>, value: u.usd, note: `${u.calls} so‘rov` }))} /> : <Empty />}
+            <Card title="Kimga ko‘p ketgan">
+              {data.users.length ? <BarList format={usd} items={data.users.map((u) => ({ key: String(u.id), label: <Link to={`/users/${u.id}`} className="hover:text-brand-500">{u.name}</Link>, value: u.usd, note: `${num(u.calls)} so‘rov` }))} /> : <Empty />}
             </Card>
           </div>
         </div>
