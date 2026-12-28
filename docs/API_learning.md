@@ -80,7 +80,10 @@ A profile (level A2, timezone Asia/Tashkent, goal 20 min) is created automatical
     "daily_goal_minutes": 20,
     "interests": [],
     "playback_speed_default": 1.0,
-    "subtitles_default": false
+    "subtitles_default": false,
+    "vocab_new_per_day": 10,
+    "vocab_reminder_enabled": true,
+    "vocab_reminder_time": "20:00"
   }
 }
 ```
@@ -104,10 +107,14 @@ PATCH body, any subset:
 | `interests` | string[] | each one of `IT`, `Gaming`, `Futbol`, `Sayohat`, `Biznes`, `Kino`, `Musiqa` (duplicates removed, order kept) |
 | `playback_speed_default` | number | `0.75` or `1` |
 | `subtitles_default` | bool | |
+| `vocab_new_per_day` | int | `5`, `10` or `15` — new vocabulary words per day |
+| `vocab_reminder_enabled` | bool | daily “time to review your words” push on/off |
+| `vocab_reminder_time` | string | `"HH:MM"` in the user's time zone (seconds are dropped); the push is sent once a day after this time, only if words are due today and no vocabulary session was completed today |
 
 Request `{"interests": ["IT", "Gaming"]}` → `200`:
 ```json
-{"daily_goal_minutes": 20, "interests": ["IT", "Gaming"], "playback_speed_default": 1.0, "subtitles_default": false}
+{"daily_goal_minutes": 20, "interests": ["IT", "Gaming"], "playback_speed_default": 1.0, "subtitles_default": false,
+ "vocab_new_per_day": 10, "vocab_reminder_enabled": true, "vocab_reminder_time": "20:00"}
 ```
 
 ### `GET /me/notifications/unread-count`

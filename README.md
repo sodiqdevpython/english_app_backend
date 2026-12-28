@@ -31,7 +31,7 @@ speaking/
   live/                  (eski, o'chiq) LiveKit agenti: agent.py (worker), call.py (qo'ng'iroq), stt.py, llm.py, tts.py (Kokoro),
                          persistence.py (Turn'larni saqlash), protocol.py (ilova bilan data xabarlar)
 learning/                profil, kunlik faollik/streak, /home, kurslar, darslar (YouTube), topshiriqlar, natijalar (docs/API_learning.md)
-vocab/                   lug'at: qidiruv, AI bilan so'z yaratish (Claude + SVG rasm), FSRS (2 trek), takrorlash sessiyalari, hikoya (docs/API_vocab.md)
+vocab/                   lug'at: qidiruv, AI bilan so'z yaratish (Claude + SVG rasm), zich takrorlash zinapoyasi (1→2→4→7→15→30→60 kun), takrorlash sessiyalari, hikoya (docs/API_vocab.md)
 shadowing/               shadowing videolari va segmentlari (YouTube subtitrlari / STT importi), sessiyalar (docs/API_shadowing.md)
 dashboard/               boshqaruv paneli API'si: statistika, faollik lentasi, foydalanuvchilar, reyestrga asoslangan CRUD (resources.py)
 frontend/                boshqaruv paneli (React): yig'ilgani /dashboard/ dan beriladi
@@ -138,7 +138,7 @@ python manage.py test speaking
 ## Ixtiyoriy sozlamalar
 
 * **Telegram ogohlantirishlari** (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`): kunlik xarajat chegaradan oshsa yoki hisobotlar tiqilib qolsa xabar yuboriladi.
-* **Bildirishnomalar** (`FCM_CREDENTIALS_FILE`): Firebase service account JSON fayli. Hisobot tayyor bo'lganda yuboriladi.
+* **Bildirishnomalar** (`FCM_CREDENTIALS_FILE`): Firebase service account JSON fayli. Hisobot tayyor bo'lganda, AI so'zni yaratib bo'lganda va kunlik lug'at eslatmasi uchun yuboriladi (eslatma Celery beat'da: `learning.tasks.send_vocab_reminders`, har 10 daqiqada). Matnlar panelda: «Tizim → Bildirishnoma matnlari»; sinab ko'rish: «Bildirishnoma sinovi».
 * **Eski LiveKit B rejimi** (`LIVEKIT_*`): ishlatilmaydi; sozlanmasa `live-token` `live_unavailable` qaytaradi. B (qo'llarsiz) suhbat yaratish bunga bog'liq emas.
 
 ## Eski B rejim — LiveKit jonli qo'ng'iroq (o'chirilgan, faqat tarix uchun)

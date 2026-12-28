@@ -2,7 +2,7 @@
 from vocab.models import Scenario, Sense, UserWord, VocabSettings
 
 from . import memory
-from .ai.prompts import INTERESTS, LEVEL_ENUM
+from .ai.prompts import LEVEL_ENUM
 
 SCENARIO_ORDER = {"general": 0, "personal": 1, "funny": 2}
 
@@ -36,23 +36,6 @@ def _profile(user):
         return user.profile
     except Exception:
         return None
-
-
-def user_interests(user) -> list[str]:
-    raw = getattr(_profile(user), "interests", None)
-    if raw is None:
-        return []
-    if hasattr(raw, "all"):
-        try:
-            raw = [str(x) for x in raw.all()]
-        except Exception:
-            return []
-    if isinstance(raw, str):
-        raw = [x.strip() for x in raw.split(",")]
-    try:
-        return [x for x in raw if x in INTERESTS]
-    except TypeError:
-        return []
 
 
 def user_level(user) -> str:
@@ -125,28 +108,14 @@ def scenario_json(sc: Scenario, request) -> dict:
     return data
 
 
-def pick_personal(sense: Sense, user, interest=None):
-    """(scenario | None, info): foydalanuvchi qiziqishlari bo'yicha shaxsiy ssenariy."""
-    interests = user_interests(user)
-    order = ([interest] if interest in INTERESTS else []) + [i for i in interests if i != interest]
-    existing = {s.interest: s for s in sense.scenarios.all() if s.kind == "personal"}
-    info = {"interest": None, "status": "no_interest", "interests": interests}
-    if not order:
-        return None, info
-    for name in order:
-        if name in existing:
-            info.update(interest=name, status="ready")
-            return existing[name], info
-    info.update(interest=order[0], status="generating")
-    return None, info
+# Qiziqish bo'yicha shaxsiy misol endi yaratilmaydi (har so'z × qiziqish uchun AI so'rovi edi); eski ilovalar
+# shu maydonni kutgani uchun doimiy «yo'q» javobi qoladi.
+NO_PERSONAL = {"interest": None, "status": "no_interest", "interests": []}
 
 
-def word_detail(sense: Sense, uw: UserWord | None, user, request, interest=None, cfg=None) -> dict:
+def word_detail(sense: Sense, uw: UserWord | None, user, request, cfg=None) -> dict:
     cfg = cfg or VocabSettings.load()
     scenarios = [s for s in sense.scenarios.all() if s.kind != "personal"]
-    personal, personal_info = pick_personal(sense, user, interest)
-    if personal:
-        scenarios.append(personal)
     scenarios.sort(key=lambda s: SCENARIO_ORDER.get(s.kind, 9))
     data = {
         "user_word_id": uw.id if uw else None, "sense_id": sense.id, "entry_id": sense.entry_id,
@@ -156,7 +125,7 @@ def word_detail(sense: Sense, uw: UserWord | None, user, request, interest=None,
         "definition_en": sense.definition_en, "examples": sense.examples or [], "synonyms": sense.synonyms or [],
         "image_url": ill_url(request, sense_image(sense)),
         "scenarios": [scenario_json(s, request) for s in scenarios],
-        "personal": personal_info,
+        "personal": dict(NO_PERSONAL),
         "saved": uw is not None,
         "status": None, "mastery_level": 0, "next_review_at": None, "next_review_label": None, "context": None,
     }

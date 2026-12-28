@@ -53,7 +53,8 @@ class MeTests(TestCase):
         self.assertEqual(data["initial"], "A")
         self.assertIsNone(data["avatar_url"])
         self.assertEqual(data["settings"], {"daily_goal_minutes": 20, "interests": [], "playback_speed_default": 1.0,
-                                            "subtitles_default": False})
+                                            "subtitles_default": False, "vocab_new_per_day": 10,
+                                            "vocab_reminder_enabled": True, "vocab_reminder_time": "20:00"})
         self.assertEqual(self.client.get("/api/v1/me/").status_code, 200)  # trailing slash ham ishlaydi
 
     def test_patch_me(self):
@@ -99,10 +100,29 @@ class MeTests(TestCase):
                                                          "playback_speed_default": 0.75, "subtitles_default": True}, format="json")
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json(), {"daily_goal_minutes": 30, "interests": ["IT", "Gaming"], "playback_speed_default": 0.75,
-                                       "subtitles_default": True})
+                                       "subtitles_default": True, "vocab_new_per_day": 10,
+                                       "vocab_reminder_enabled": True, "vocab_reminder_time": "20:00"})
         for payload in ({"daily_goal_minutes": 3}, {"daily_goal_minutes": 121}, {"interests": ["Chess"]},
                         {"playback_speed_default": 1.5}):
             self.assertEqual(self.client.patch("/api/v1/me/settings", payload, format="json").status_code, 400, payload)
+
+    def test_vocab_settings(self):
+        url = "/api/v1/me/settings"
+        resp = self.client.patch(url, {"vocab_new_per_day": 15, "vocab_reminder_enabled": False,
+                                       "vocab_reminder_time": "07:30"}, format="json")
+        self.assertEqual(resp.status_code, 200)
+        saved = self.client.get(url).json()
+        self.assertEqual((saved["vocab_new_per_day"], saved["vocab_reminder_enabled"], saved["vocab_reminder_time"]),
+                         (15, False, "07:30"))
+        self.assertEqual(self.client.get("/api/v1/me").json()["settings"]["vocab_reminder_time"], "07:30")
+        # soniyali vaqt ham qabul qilinadi, lekin daqiqagacha saqlanadi
+        self.assertEqual(self.client.patch(url, {"vocab_reminder_time": "21:15:40"}, format="json").json()
+                         ["vocab_reminder_time"], "21:15")
+        for payload in ({"vocab_new_per_day": 7}, {"vocab_new_per_day": 0}, {"vocab_new_per_day": "ko'p"},
+                        {"vocab_reminder_time": "25:00"}, {"vocab_reminder_time": "kechqurun"},
+                        {"vocab_reminder_enabled": "balki"}):
+            self.assertEqual(self.client.patch(url, payload, format="json").status_code, 400, payload)
+        self.assertEqual(self.client.get(url).json()["vocab_new_per_day"], 15)
 
     def test_unread_count_counts_recent_ready_reports(self):
         from speaking.models import Conversation, Report, Topic

@@ -1,22 +1,21 @@
-"""Ikki FSRS yo'nalishi (recognition / recall), so'z holati, darajasi va o'zbekcha vaqt yorliqlari."""
+"""Takrorlash zinapoyasi, so'z holati, darajasi va vaqt yorliqlari.
+
+So'z birinchi marta o'rganilgan kuni mashq ichida bir necha marta uchraydi, keyin unutish egri chizig'iga mos
+qat'iy oraliqlarda qaytadi: 1 → 2 → 4 → 7 → 15 → 30 → 60 kun. To'g'ri javob — bir pog'ona yuqoriga, xato — yana
+1 kunga. `UserWord.recall_stability` — so'zning hozirgi oralig'i (kun); 0 — hali o'rganilmagan.
+"""
 import math
 import zoneinfo
 from datetime import datetime, time, timedelta
 
+from django.core.cache import cache
 from django.db.models import Q
 from django.utils import timezone
 
 from speaking.lang import plural, tr
-from vocab.models import MemoryTrack, UserWord, VocabSettings
+from vocab.models import UserWord, VocabSettings
 
-from . import fsrs
-
-# Mashq ichida qayta berish (requeue) qisqa muddatli takror vazifasini bajaradi, shuning uchun FSRS daqiqalik
-# o'rganish qadamlarisiz ishlatiladi: birinchi bahodan keyin so'z kamida ertaga qaytadi.
-APP_STEPS = dict(learning_steps=(), relearning_steps=())
-
-RECOGNITION = MemoryTrack.Track.RECOGNITION
-RECALL = MemoryTrack.Track.RECALL
+LADDER = (1, 2, 4, 7, 15, 30, 60)
 
 STATUS_LEARNING, STATUS_DUE, STATUS_MASTERED = "learning", "due", "mastered"
 POS_SHORT = {
@@ -56,79 +55,67 @@ def start_of_today(user, now=None):
     return datetime.combine(now.astimezone(tz).date(), time.min).replace(tzinfo=tz)
 
 
-# --- FSRS <-> model -----------------------------------------------------------------------------------------
+# --- zinapoya -----------------------------------------------------------------------------------------------
 
-def to_card(track: MemoryTrack) -> fsrs.CardState:
-    return fsrs.CardState(state=track.state, step=track.step, stability=track.stability, difficulty=track.difficulty,
-                          due=track.due_at, last_review=track.last_review_at, reps=track.reps, lapses=track.lapses)
-
-
-def ensure_tracks(user_word: UserWord) -> dict:
-    tracks = {t.track: t for t in user_word.tracks.all()}
-    for name in (RECOGNITION, RECALL):
-        if name not in tracks:
-            tracks[name], _ = MemoryTrack.objects.get_or_create(user_word=user_word, track=name)
-    return tracks
+def next_interval(current: float) -> int:
+    """Hozirgi oraliqdan keyingi pog'ona (kun); eng yuqorisida o'sha yerda qoladi."""
+    for days in LADDER:
+        if days > (current or 0):
+            return days
+    return LADDER[-1]
 
 
-def refresh_denormalized(user_word: UserWord, tracks: dict | None = None):
-    tracks = tracks or ensure_tracks(user_word)
-    dues = [t.due_at for t in tracks.values() if t.due_at]
-    user_word.next_due_at = min(dues) if dues else None
-    user_word.recall_stability = (tracks[RECALL].stability or 0) if tracks[RECALL].reps else 0
-    UserWord.objects.filter(pk=user_word.pk).update(next_due_at=user_word.next_due_at,
-                                                    recall_stability=user_word.recall_stability)
+def stage(user_word: UserWord) -> int:
+    """So'z zinapoyaning nechanchi pog'onasida: 0 — o'rganilmagan, 1 — «1 kun», ... 7 — «60 kun»."""
+    current = user_word.recall_stability or 0
+    return sum(1 for days in LADDER if days <= current)
 
 
-def apply_rating(user_word: UserWord, track_name: str, rating: int, now=None, cfg=None) -> MemoryTrack:
-    """Bahoni yo'nalishga qo'llaydi. Birinchi recognition bahosidan keyin recall yo'nalishi ham rejalashtiriladi."""
+def _save(user_word: UserWord, interval: float, due):
+    user_word.recall_stability, user_word.next_due_at = float(interval), due
+    UserWord.objects.filter(pk=user_word.pk).update(recall_stability=user_word.recall_stability,
+                                                    next_due_at=user_word.next_due_at)
+
+
+def mark_learned(user_word: UserWord, now=None) -> bool:
+    """So'z bilan tanishildi: ertaga birinchi takror. Allaqachon rejada bo'lsa, tegilmaydi."""
+    if user_word.next_due_at is not None:
+        return False
     now = now or timezone.now()
-    cfg = cfg or VocabSettings.load()
-    tracks = ensure_tracks(user_word)
-    track = tracks[track_name]
-    card, _interval = fsrs.review(to_card(track), rating, now, cfg.desired_retention, **APP_STEPS)
-    track.state, track.step = card.state, card.step
-    track.stability, track.difficulty = card.stability, card.difficulty
-    track.due_at, track.last_review_at = card.due, card.last_review
-    track.reps, track.lapses = card.reps, card.lapses
-    track.save()
-    other = tracks[RECALL]
-    if track_name == RECOGNITION and other.reps == 0 and other.due_at is None:
-        # Mustaqil eslashga birinchi urinish so'z keyingi safar qaytganda bo'ladi.
-        other.due_at = max(card.due, now + timedelta(hours=1))
-        other.save(update_fields=["due_at"])
-    refresh_denormalized(user_word, tracks)
-    return track
+    _save(user_word, LADDER[0], now + timedelta(days=LADDER[0]))
+    return True
 
 
-def override_interval(user_word: UserWord, track_name: str, days: int, now=None) -> None:
-    """Foydalanuvchi «keyingi takrorlash»ni o'zi tanladi: so'z aynan shu kundan keyin qaytadi.
+def apply_review(user_word: UserWord, ok: bool, now=None) -> int:
+    """Takror natijasi: to'g'ri — keyingi pog'ona, xato — yana 1 kun. Yangi oraliqni (kun) qaytaradi."""
+    now = now or timezone.now()
+    interval = next_interval(user_word.recall_stability) if ok else LADDER[0]
+    _save(user_word, interval, now + timedelta(days=interval))
+    return interval
 
-    Baholangan yo'nalishning barqarorligi ham shu muddatga tenglashtiriladi (90% eslash ehtimolida oraliq ≈
-    barqarorlik), shunda FSRS keyingi oraliqlarni shu nuqtadan davom ettiradi. Ikkinchi yo'nalish so'zni bundan
-    oldin qaytarmasligi uchun kamida shu kunga suriladi.
+
+def credit_use(user_word: UserWord, now=None) -> bool:
+    """So'z jonli nutqda (suhbatda) to'g'ri ishlatildi — bu ham eslash.
+
+    Muddati kelgan so'z bir pog'ona ko'tariladi; muddati kelmagani joyida qoladi, faqat sanog'i bugundan qayta
+    boshlanadi. Bir so'z kuniga bir marta hisobga olinadi; hali o'rganilmagan so'zga ta'sir qilmaydi.
     """
+    if user_word.next_due_at is None:
+        return False
     now = now or timezone.now()
-    tracks = ensure_tracks(user_word)
-    due = now + timedelta(days=days)
-    track = tracks[track_name]
-    track.due_at, track.stability = due, float(days)
-    track.save(update_fields=["due_at", "stability"])
-    other = tracks[RECALL if track_name == RECOGNITION else RECOGNITION]
-    if other.due_at is None or other.reps == 0 or other.due_at < due:
-        other.due_at = due
-        other.save(update_fields=["due_at"])
-    refresh_denormalized(user_word, tracks)
+    day = now.astimezone(user_tz(user_word.user)).date().isoformat()
+    if not cache.add(f"vocab:used:{user_word.pk}:{day}", 1, timeout=36 * 3600):
+        return False
+    if user_word.next_due_at <= end_of_today(user_word.user, now):
+        apply_review(user_word, True, now)
+    else:
+        interval = user_word.recall_stability or LADDER[0]
+        _save(user_word, interval, max(user_word.next_due_at, now + timedelta(days=interval)))
+    return True
 
 
-def rating_preview(track: MemoryTrack, now=None, cfg=None) -> dict:
-    now = now or timezone.now()
-    cfg = cfg or VocabSettings.load()
-    return fsrs.preview(to_card(track), now, cfg.desired_retention, **APP_STEPS)
+# --- yorliqlar ----------------------------------------------------------------------------------------------
 
-
-SOON_AGAIN = ("tez orada yana", "again soon")
-TODAY_AGAIN = ("bugun yana", "again today")
 TODAY = ("bugun", "today")
 TOMORROW = ("ertaga", "tomorrow")
 TOMORROW_MORNING = ("ertaga ertalab", "tomorrow morning")
@@ -148,17 +135,10 @@ def _in_days(days: int) -> str:
     return tr(f"{n} yildan so‘ng", f"in {n} {plural(n, 'year')}")
 
 
-def interval_label(delta: timedelta) -> str:
-    """FSRS oralig'ini ActiveRecall tugmasi ostidagi yorliqqa aylantiradi (so'rov tilida)."""
-    seconds = delta.total_seconds()
-    if seconds < 15 * 60:
-        return tr(*SOON_AGAIN)
-    if seconds < 20 * 3600:
-        return tr(*TODAY_AGAIN)
-    days = round(seconds / 86400)
-    if days <= 1:
-        return tr(*TOMORROW)
-    return _in_days(days)
+def interval_label(days: float) -> str:
+    """Oraliq (kun) → «ertaga», «4 kundan so‘ng», «2 haftadan so‘ng» ... (so'rov tilida)."""
+    days = round(days)
+    return tr(*TOMORROW) if days <= 1 else _in_days(days)
 
 
 def due_label(due_at, user, now=None) -> str | None:
@@ -178,14 +158,15 @@ def due_label(due_at, user, now=None) -> str | None:
 # --- holat / daraja -----------------------------------------------------------------------------------------
 
 def mastery_level(user_word: UserWord) -> int:
+    """Ro'yxatdagi 4 ta nuqta: 0 — boshlanmagan, 1 — 1 kun, 2 — 2–4 kun, 3 — 7–15 kun, 4 — 30 kun va undan ko'p."""
     s = user_word.recall_stability or 0
     if s <= 0:
         return 0
-    if s < 1:
+    if s < 2:
         return 1
     if s < 7:
         return 2
-    if s < 21:
+    if s < 30:
         return 3
     return 4
 
@@ -213,16 +194,25 @@ def q_mastered(cfg):
 
 
 def q_new():
-    return Q(introduced_at__isnull=True, next_due_at__isnull=True)
+    """Hali o'rganilmagan so'zlar (saqlangan, lekin takrorlash rejasiga kirmagan)."""
+    return Q(next_due_at__isnull=True)
 
 
 def introduced_today(user, now=None) -> int:
     return UserWord.objects.filter(user=user, introduced_at__gte=start_of_today(user, now)).count()
 
 
+def daily_new_words(user, cfg=None) -> int:
+    """Kuniga nechta yangi so'z: foydalanuvchi profilda tanlagani, bo'lmasa umumiy sozlama."""
+    try:
+        own = getattr(user.profile, "vocab_new_per_day", None)
+    except Exception:
+        own = None
+    return own or (cfg or VocabSettings.load()).new_words_per_day
+
+
 def new_quota_left(user, cfg=None, now=None) -> int:
-    cfg = cfg or VocabSettings.load()
-    return max(cfg.new_words_per_day - introduced_today(user, now), 0)
+    return max(daily_new_words(user, cfg) - introduced_today(user, now), 0)
 
 
 def estimate_minutes(words: int, cfg=None) -> int:
@@ -234,4 +224,3 @@ def utc_iso(dt):
     if dt is None:
         return None
     return dt.astimezone(zoneinfo.ZoneInfo("UTC")).isoformat().replace("+00:00", "Z")
-

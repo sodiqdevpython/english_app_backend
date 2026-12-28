@@ -1,4 +1,6 @@
 """Kurslar, darslar, topshiriqlar, foydalanuvchi profili va kunlik faollik."""
+import datetime
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -18,6 +20,7 @@ class CEFR(models.TextChoices):
 
 INTERESTS = ["IT", "Gaming", "Futbol", "Sayohat", "Biznes", "Kino", "Musiqa"]
 PLAYBACK_SPEEDS = [0.75, 1.0]
+VOCAB_NEW_PER_DAY = [5, 10, 15]
 
 
 def _empty_list():
@@ -44,6 +47,12 @@ class UserProfile(models.Model):
     playback_speed_default = models.FloatField("Standart tezlik", default=1.0,
                                                choices=[(0.75, "0.75x"), (1.0, "1x")])
     subtitles_default = models.BooleanField("Subtitrlar standart yoqilgan", default=False)
+    vocab_new_per_day = models.PositiveSmallIntegerField("Kuniga yangi so'zlar", default=10,
+                                                         choices=[(n, str(n)) for n in VOCAB_NEW_PER_DAY])
+    vocab_reminder_enabled = models.BooleanField("Lug'at eslatmasi yoqilgan", default=True)
+    vocab_reminder_time = models.TimeField("Lug'at eslatmasi vaqti (mahalliy)", default=datetime.time(20, 0))
+    vocab_reminded_on = models.DateField("Oxirgi eslatma sanasi (mahalliy)", null=True, blank=True,
+                                         help_text="Kuniga bitta eslatma: yuborilgach shu yerga bugungi sana yoziladi.")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

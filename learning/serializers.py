@@ -5,7 +5,7 @@ from rest_framework import serializers
 from accounts.models import TelegramAccount
 from learning import validators
 from speaking.lang import tr
-from learning.models import CEFR, INTERESTS, PLAYBACK_SPEEDS, Task
+from learning.models import CEFR, INTERESTS, PLAYBACK_SPEEDS, VOCAB_NEW_PER_DAY, Task
 from learning.services.profile import get_profile, is_valid_timezone, level_locked_until
 
 
@@ -37,6 +37,9 @@ def settings_data(profile):
         "interests": list(profile.interests or []),
         "playback_speed_default": float(profile.playback_speed_default),
         "subtitles_default": profile.subtitles_default,
+        "vocab_new_per_day": profile.vocab_new_per_day,
+        "vocab_reminder_enabled": profile.vocab_reminder_enabled,
+        "vocab_reminder_time": profile.vocab_reminder_time.strftime("%H:%M"),
     }
 
 
@@ -77,6 +80,9 @@ class SettingsUpdateSerializer(serializers.Serializer):
                                       allow_empty=True, max_length=len(INTERESTS))
     playback_speed_default = serializers.FloatField(required=False)
     subtitles_default = serializers.BooleanField(required=False)
+    vocab_new_per_day = serializers.IntegerField(required=False)
+    vocab_reminder_enabled = serializers.BooleanField(required=False)
+    vocab_reminder_time = serializers.TimeField(required=False, input_formats=["%H:%M", "%H:%M:%S"])
 
     def validate_interests(self, value):
         seen = []
@@ -89,6 +95,14 @@ class SettingsUpdateSerializer(serializers.Serializer):
         if value not in PLAYBACK_SPEEDS:
             raise serializers.ValidationError(tr("Faqat 0.75 yoki 1 bo'lishi mumkin.", "Only 0.75 or 1 is allowed."))
         return value
+
+    def validate_vocab_new_per_day(self, value):
+        if value not in VOCAB_NEW_PER_DAY:
+            raise serializers.ValidationError(tr("Faqat 5, 10 yoki 15 bo'lishi mumkin.", "Only 5, 10 or 15 is allowed."))
+        return value
+
+    def validate_vocab_reminder_time(self, value):
+        return value.replace(second=0, microsecond=0)
 
 
 class ActivityEventSerializer(serializers.Serializer):

@@ -215,6 +215,7 @@ CELERY_BEAT_SCHEDULE = {
     "cleanup-audio-nightly": {"task": "speaking.tasks.cleanup_old_audio", "schedule": crontab(hour=3, minute=0)},
     "daily-cost-nightly": {"task": "speaking.tasks.compute_daily_costs", "schedule": crontab(hour=0, minute=10)},
     "daily-cost-hourly": {"task": "speaking.tasks.compute_today_costs", "schedule": crontab(minute=5)},
+    "vocab-reminders-every-10m": {"task": "learning.tasks.send_vocab_reminders", "schedule": 600.0},
 }
 
 LOGGING = {

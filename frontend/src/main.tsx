@@ -14,6 +14,7 @@ const Users = lazy(() => import('./pages/Users'))
 const User = lazy(() => import('./pages/User'))
 const SpeakingPage = lazy(() => import('./pages/Speaking'))
 const MessagesPage = lazy(() => import('./pages/Messages'))
+const NotificationsPage = lazy(() => import('./pages/Notifications'))
 const ActivityPage = lazy(() => import('./pages/Activity'))
 const Conversation = lazy(() => import('./pages/Conversation'))
 const CostsPage = lazy(() => import('./pages/Costs'))
@@ -51,6 +52,7 @@ function App() {
         <Route path="users/:id" element={<User />} />
         <Route path="speaking" element={<SpeakingPage />} />
         <Route path="messages" element={<MessagesPage />} />
+        <Route path="notifications" element={<NotificationsPage />} />
         <Route path="activity" element={<ActivityPage />} />
         <Route path="conversations/:id" element={<Conversation />} />
         <Route path="costs" element={<CostsPage />} />

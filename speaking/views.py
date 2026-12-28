@@ -19,7 +19,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
-from . import errors, prompts
+from . import errors, lang, prompts
 from .lang import tr
 from .models import AISettings, Conversation, Device, PracticeTopic, Report, Topic, Turn
 from .serializers import (
@@ -340,6 +340,12 @@ class TurnCreateView(APIView):
             record_activity(request.user, "speaking_ai", seconds=duration + len(ai_turn.text.split()) / 2.5)
         except Exception:  # faollik hisobi suhbatni hech qachon buzmasin
             logger.exception("speaking_ai faolligini yozib bo'lmadi")
+        # Javobda o'z lug'atidagi so'z ishlatilgan bo'lsa — lug'atdagi takror sifatida hisoblanadi
+        try:
+            hints.credit_mine(request.user, user_turn.verbatim_text or user_turn.text,
+                              user_turn.conversation.hints)
+        except Exception:
+            logger.exception("lug'at so'zini suhbatda hisoblab bo'lmadi")
 
         return Response(
             {
@@ -459,8 +465,10 @@ class DeviceView(APIView):
         token = (request.data.get("token") or "").strip()
         if not token:
             raise errors.AppError("Qurilma tokeni yuborilmadi.")
+        # Til so'rovdan (Accept-Language) olinadi: bildirishnoma keyin shu tilda yuboriladi.
         Device.objects.update_or_create(
-            token=token, defaults={"user": request.user, "platform": request.data.get("platform", "android")[:16]}
+            token=token, defaults={"user": request.user, "platform": request.data.get("platform", "android")[:16],
+                                   "lang": lang.current()}
         )
         return Response({"status": "ok"}, status=status.HTTP_201_CREATED)
 

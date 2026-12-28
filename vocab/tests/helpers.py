@@ -9,8 +9,7 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from vocab.models import ContextScene, DictionaryEntry, Illustration, MemoryTrack, Scenario, Sense, UserWord
-from vocab.services import memory
+from vocab.models import ContextScene, DictionaryEntry, Illustration, Scenario, Sense, UserWord
 from vocab.services.ai.client import AIResult
 
 MEDIA = tempfile.mkdtemp(prefix="vocab-test-media-")
@@ -27,15 +26,16 @@ def illustration(name="img", kind="scenario"):
 
 
 def make_sense(word, pos="adjective", meaning="yaqqol, ayon", synonyms=("clear", "evident"), content=True,
-               entry=None, status=DictionaryEntry.Status.PUBLISHED):
+               entry=None, status=DictionaryEntry.Status.PUBLISHED, ready=False, level=""):
+    """ready=True — tayyor lug'at so'zi (seed bilan kelgandek): tavsiya va noto'g'ri variantlarga tushadi."""
     entry = entry or DictionaryEntry.objects.get_or_create(headword=word, defaults={"ipa": f"/{word}/",
                                                                                     "status": status})[0]
     sense = Sense.objects.create(entry=entry, order=entry.senses.count(), pos=pos, word_display=word,
                                  meaning_uz_short=meaning, meaning_uz_full=meaning + ", aniq",
-                                 definition_en=f"Definition of {word}.",
+                                 definition_en=f"Definition of {word}.", level=level,
                                  examples=[{"text": f"It was {word}.", "highlight": word,
                                             "translation_uz": "Bu edi."}],
-                                 synonyms=list(synonyms))
+                                 synonyms=list(synonyms), seed_key=f"{word}:{pos}" if ready else None)
     if content:
         for kind in ("general", "funny"):
             Scenario.objects.create(sense=sense, kind=kind, illustration=illustration(f"{word}-{pos}-{kind}"),
@@ -49,31 +49,18 @@ def make_sense(word, pos="adjective", meaning="yaqqol, ayon", synonyms=("clear",
     return sense
 
 
-def set_due(uw, track=memory.RECALL, days_ago=1, stability=3.0, reps=1, state=MemoryTrack.State.REVIEW,
-            other_due_in_days=None):
+def set_due(uw, days_ago=1, interval=2):
+    """So'zni zinapoyaga qo'yadi: hozirgi oralig'i `interval` kun, muddati `days_ago` kun oldin kelgan."""
     now = timezone.now()
-    tracks = memory.ensure_tracks(uw)
-    t = tracks[track]
-    t.state, t.stability, t.difficulty, t.reps = state, stability, 5.0, reps
-    t.last_review_at = now - timedelta(days=days_ago + stability)
-    t.due_at = now - timedelta(days=days_ago)
-    t.save()
-    other = tracks[memory.RECOGNITION if track == memory.RECALL else memory.RECALL]
-    if other_due_in_days is not None:
-        other.state, other.stability, other.difficulty, other.reps = MemoryTrack.State.REVIEW, 5.0, 5.0, 1
-        other.last_review_at = now - timedelta(days=1)
-        other.due_at = now + timedelta(days=other_due_in_days)
-        other.save()
     uw.introduced_at = now - timedelta(days=5)
-    uw.save(update_fields=["introduced_at"])
-    memory.refresh_denormalized(uw, memory.ensure_tracks(uw))
+    uw.next_due_at = now - timedelta(days=days_ago)
+    uw.recall_stability = interval
+    uw.save(update_fields=["introduced_at", "next_due_at", "recall_stability"])
     return uw
 
 
 def save_word(user, sense):
-    uw = UserWord.objects.create(user=user, sense=sense)
-    memory.ensure_tracks(uw)
-    return uw
+    return UserWord.objects.create(user=user, sense=sense)
 
 
 # --- soxta Claude ---------------------------------------------------------------------------------------------
@@ -115,8 +102,7 @@ class FakeClaude:
         self.calls.append((purpose, prompt))
         if purpose in self.fail:
             raise AIError("soxta xato", self.fail[purpose])
-        defaults = {"vocab_entry": ENTRY, "vocab_scenarios": SENSE_CONTENT, "vocab_personal": SCENARIO,
-                    "vocab_image": SVG}
+        defaults = {"vocab_entry": ENTRY, "vocab_scenarios": SENSE_CONTENT, "vocab_image": SVG}
         data = self.overrides.get(purpose, defaults.get(purpose))
         if callable(data):
             data = data(prompt)

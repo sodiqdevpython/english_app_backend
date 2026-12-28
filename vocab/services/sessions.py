@@ -1,4 +1,8 @@
-"""Takrorlash mashqi: qadamlar rejasi, natija → FSRS, qayta berish, tekshirish va yakuniy hisobot."""
+"""Lug'at mashqi: qadamlar rejasi, natija → takrorlash zinapoyasi, qayta berish, tekshirish va yakuniy hisobot.
+
+Yangi so'z birinchi kuni to'rt qadamdan o'tadi: tanishuv → ma'nosini tanlash → so'zni yozish/aytish → gap tuzish
+(ixtiyoriy). Keyingi kunlarda har so'zga bitta savol beriladi: «Eslayman» / «Eslay olmadim».
+"""
 import logging
 import math
 from datetime import timedelta
@@ -9,35 +13,33 @@ from django.utils import timezone
 
 from speaking.lang import tr
 from vocab import errors
-from vocab.models import MemoryTrack, ReviewSession, ReviewStep, Story, UserWord, VocabSettings
+from vocab.models import ReviewSession, ReviewStep, Story, UserWord, VocabSettings
 
-from . import matching, memory, present
+from . import matching, memory, present, suggest
 
 logger = logging.getLogger(__name__)
 
 T = ReviewStep.Type
 RECALL_TYPES = (T.REVERSE_RECALL, T.CONTEXT_TRANSFER)
+RATED_TYPES = (T.ACTIVE_RECALL, *RECALL_TYPES)
 OUTCOME_RATING = {"exact": 3, "assisted": 2, "synonym": 1, "wrong": 1, "no_recall": 1}
 REVERSE_OUTCOMES = {"exact", "synonym", "wrong", "assisted", "no_recall", "recognition_failed"}
 TRANSFER_OUTCOMES = {"exact", "synonym", "assisted", "no_recall", "wrong", "recognition_failed"}
 HARD_OUTCOMES = {"assisted", "no_recall", "synonym", "wrong", "shown"}
 STEP_CAP_SECONDS = 180
 SESSION_CAP_SECONDS = 3600
-SCHEDULE_DAYS = (1, 2, 7, 30)  # «keyingi takrorlash» uchun qo'lda tanlanadigan muddatlar (kun)
-RATED_TYPES = (T.ACTIVE_RECALL, *RECALL_TYPES)
+MAX_REQUEUES = 15
+SENTENCE_MIN_WORDS = 5
+# Savol qanday beriladi (payload["ask"]): variant tanlash, yozish/aytish yoki «Eslayman» / «Eslay olmadim».
+ASK_CHOICE, ASK_INPUT, ASK_SELF = "choice", "input", "self"
+# Takror kunlari savol turi pog'onama-pog'ona almashadi: so'z → ma'no, rasm → so'z, yangi vaziyat.
+REVIEW_CYCLE = (T.ACTIVE_RECALL, T.REVERSE_RECALL, T.CONTEXT_TRANSFER)
 
 
 # --- payload quruvchilar -------------------------------------------------------------------------------------
 
-def _scenarios(sense, user):
-    by_kind = {}
-    for s in sense.scenarios.select_related("illustration").all():
-        if s.kind != "personal":
-            by_kind[s.kind] = s
-    personal, _info = present.pick_personal(sense, user)
-    if personal:
-        by_kind["personal"] = personal
-    return by_kind
+def _scenarios(sense):
+    return {s.kind: s for s in sense.scenarios.select_related("illustration").all() if s.kind != "personal"}
 
 
 def _url(ill):
@@ -45,17 +47,14 @@ def _url(ill):
 
 
 def _scenario_payload(sc):
-    data = {"kind": sc.kind}
-    if sc.kind == "personal":
-        data["interest"] = sc.interest
-    data.update({"image_url": _url(sc.illustration), "image_alt": sc.illustration.alt_uz if sc.illustration else "",
-                 "example_en": sc.example_en, "highlight": sc.highlight, "translation_uz": sc.translation_uz})
-    return data
+    return {"kind": sc.kind, "image_url": _url(sc.illustration),
+            "image_alt": sc.illustration.alt_uz if sc.illustration else "",
+            "example_en": sc.example_en, "highlight": sc.highlight, "translation_uz": sc.translation_uz}
 
 
-def _pick_scenario(sense, user, prefer=("funny", "general", "personal"), exclude_kind=None, rotate=0):
-    """rotate — shu yo'nalishdagi takrorlashlar soni: har safar navbatdagi ssenariy (boshqa rasm va misol) chiqadi."""
-    by_kind = _scenarios(sense, user)
+def _pick_scenario(sense, prefer=("funny", "general"), exclude_kind=None, rotate=0):
+    """rotate — so'zning pog'onasi: har safar navbatdagi ssenariy (boshqa rasm va misol) chiqadi."""
+    by_kind = _scenarios(sense)
     ordered = [by_kind[k] for k in prefer if k in by_kind]
     with_image = [s for s in ordered if s.illustration_id]
     pool = with_image or ordered
@@ -80,30 +79,38 @@ def has_scene(sense) -> bool:
     return sense.context_scenes.exclude(illustration=None).exists()
 
 
-def _reps(uw, track_name) -> int:
-    return next((t.reps for t in uw.tracks.all() if t.track == track_name), 0)
-
-
-def build_payload(step_type: str, uw: UserWord, user, exclude_kind=None, avoid_scene=None) -> dict:
+def build_payload(step_type: str, uw: UserWord, user, *, ask=ASK_SELF, practice=False, options=None,
+                  exclude_kind=None, avoid_scene=None) -> dict:
+    """Qadam kontenti. practice=True — mashq uchun savol: javobi takrorlash sanasini o'zgartirmaydi."""
     sense = uw.sense
     word = sense.word_display
+    rotate = memory.stage(uw)
     if step_type == T.ENCODING:
-        by_kind = _scenarios(sense, user)
-        order = [k for k in ("funny", "general", "personal") if k in by_kind]
+        by_kind = _scenarios(sense)
+        order = [k for k in ("general", "funny") if k in by_kind]
         return {"word": word, "ipa": sense.ipa_display, "pos": sense.pos,
                 "meaning_uz": present.capitalize(sense.meaning_uz_short), "audio_url": None,
                 "definition_en": sense.definition_en, "synonyms": (sense.synonyms or [])[:4],
                 "scenarios": [_scenario_payload(by_kind[k]) for k in order]}
+    if step_type == T.SENTENCE:
+        sc = _pick_scenario(sense, prefer=("general", "funny"))
+        return {"word": word, "ipa": sense.ipa_display, "pos": sense.pos,
+                "meaning_uz": present.capitalize(sense.meaning_uz_short), "min_words": SENTENCE_MIN_WORDS,
+                "example_en": sc.example_en if sc else "", "highlight": sc.highlight if sc else word}
+    base = {"ask": ask, "practice": practice}
     if step_type == T.ACTIVE_RECALL:
-        sc = _pick_scenario(sense, user, rotate=_reps(uw, memory.RECOGNITION))
-        return {"word": word, "ipa": sense.ipa_display, "pos": sense.pos, "audio_url": None,
+        sc = _pick_scenario(sense, rotate=rotate)
+        data = {"word": word, "ipa": sense.ipa_display, "pos": sense.pos, "audio_url": None,
                 "reveal": {"image_url": _url(sc.illustration) if sc else None,
                            "image_alt": sc.illustration.alt_uz if sc and sc.illustration else "",
                            "meaning_uz": present.capitalize(sense.meaning_uz_short),
                            "example_en": sc.example_en if sc else "", "highlight": sc.highlight if sc else word}}
+        if ask == ASK_CHOICE:
+            data["options"] = options or []
+        return {**base, **data}
     if step_type == T.REVERSE_RECALL:
-        sc = _pick_scenario(sense, user, exclude_kind=exclude_kind, rotate=_reps(uw, memory.RECALL))
-        return {"image_url": _url(sc.illustration) if sc else None,
+        sc = _pick_scenario(sense, exclude_kind=exclude_kind, rotate=rotate)
+        return {**base, "image_url": _url(sc.illustration) if sc else None,
                 "image_alt": sc.illustration.alt_uz if sc and sc.illustration else "",
                 "scenario_kind": sc.kind if sc else None,
                 "answer": {"word": word, "meaning_uz": sense.meaning_uz_short},
@@ -112,7 +119,7 @@ def build_payload(step_type: str, uw: UserWord, user, exclude_kind=None, avoid_s
                              "synonym_prefix_hint": word[:2] + "…"}}
     if step_type == T.CONTEXT_TRANSFER:
         scene = _scene_for(sense, avoid_scene)
-        return {"scene_id": scene.id, "image_url": _url(scene.illustration),
+        return {**base, "scene_id": scene.id, "image_url": _url(scene.illustration),
                 "image_alt": scene.image_alt_uz or scene.illustration.alt_uz, "chip_uz": "Yangi vaziyat",
                 "narration_en": scene.narration_en, "narration_audio_url": None, "hint_uz": scene.hint_uz,
                 "answer": {"word": word, "meaning_uz": sense.meaning_uz_short, "sentence_en": scene.answer_sentence_en,
@@ -122,51 +129,66 @@ def build_payload(step_type: str, uw: UserWord, user, exclude_kind=None, avoid_s
 
 
 # --- reja --------------------------------------------------------------------------------------------------
+# Reja bandi: (qadam turi, so'z, build_payload uchun qo'shimcha parametrlar).
 
-def _tracks(uw):
-    return {t.track: t for t in uw.tracks.all()}
-
-
-def due_step_type(uw, end_today) -> str:
-    tracks = _tracks(uw)
-    rec, rcl = tracks.get(memory.RECOGNITION), tracks.get(memory.RECALL)
-    rec_due = rec is not None and rec.due_at is not None and rec.due_at <= end_today
-    rcl_due = rcl is not None and rcl.due_at is not None and rcl.due_at <= end_today
-    use_recall = rcl_due and (not rec_due or rcl.due_at <= rec.due_at)
-    if not use_recall:
+def review_step_type(uw) -> str:
+    """Takror kuni beriladigan bitta savol turi (pog'onaga qarab almashadi)."""
+    step_type = REVIEW_CYCLE[(max(memory.stage(uw), 1) - 1) % len(REVIEW_CYCLE)]
+    if step_type == T.CONTEXT_TRANSFER and not has_scene(uw.sense):
         return T.ACTIVE_RECALL
-    if rcl.reps % 2 == 1 and has_scene(uw.sense):
-        return T.CONTEXT_TRANSFER
-    return T.REVERSE_RECALL
+    return step_type
 
 
 def _words_qs(user):
     return (UserWord.objects.filter(user=user)
-            .select_related("sense__entry", "sense__thumbnail")
-            .prefetch_related("tracks", "sense__scenarios__illustration"))
+            .select_related("user", "sense__entry", "sense__thumbnail")
+            .prefetch_related("sense__scenarios__illustration"))
+
+
+def learning_chain(words, user) -> list:
+    """Yangi so'zlar uchun birinchi kun qadamlari. Tanishuvlar orasiga oldingi so'zning savoli qo'yiladi, keyin
+    hamma so'z yoziladi/aytiladi, oxirida — gap tuzish. Bular mashq: takrorlash sanasini tanishuv belgilaydi."""
+    plan, choices = [], {}
+    for uw in words:
+        options = suggest.distractors(uw.sense, user)
+        if options:
+            choices[uw.id] = (T.ACTIVE_RECALL, uw, {"ask": ASK_CHOICE, "practice": True, "options": options})
+    previous = None
+    for uw in words:
+        if uw.next_due_at is None:
+            plan.append((T.ENCODING, uw, {}))
+        if previous is not None and previous.id in choices:
+            plan.append(choices[previous.id])
+        previous = uw
+    if previous is not None and previous.id in choices:
+        plan.append(choices[previous.id])
+    plan += [(T.REVERSE_RECALL, uw, {"ask": ASK_INPUT, "practice": True}) for uw in words]
+    plan += [(T.SENTENCE, uw, {}) for uw in words]
+    return plan
+
+
+def new_words(user, cfg, now, limit) -> list:
+    """Bugun o'rganiladigan yangi so'zlar: avval o'zi saqlaganlari, yetmasa — darajasiga mos tayyor so'zlar."""
+    limit = min(limit, memory.new_quota_left(user, cfg, now))
+    if limit <= 0:
+        return []
+    own = list(_words_qs(user).filter(memory.q_new()).order_by("saved_at", "id")[:limit])
+    if len(own) < limit:
+        added = [uw.id for uw in suggest.top_up(user, limit - len(own))]
+        own += list(_words_qs(user).filter(id__in=added).order_by("id"))
+    return own
 
 
 def plan_daily(user, cfg, now) -> list:
-    end = memory.end_of_today(user, now)
-    reviews = list(_words_qs(user).filter(memory.q_due(user, now)).order_by("next_due_at", "id"))
-    news = list(_words_qs(user).filter(memory.q_new()).order_by("saved_at", "id")[:cfg.new_words_per_day])
-    cap = cfg.session_max_steps
-    n_new = min(memory.new_quota_left(user, cfg, now), len(news), cap // 2)
-    n_rev = min(len(reviews), cap - 2 * n_new)
-    while n_new > 0 and n_rev < len(reviews) and 2 * n_new > cap // 2:
-        n_new -= 1
-        n_rev = min(len(reviews), cap - 2 * n_new)
-    reviews, news = reviews[:n_rev], news[:n_new]
-    plan = []
-    rev_iter = iter(reviews)
-    for uw in news:
-        plan.append((T.ENCODING, uw))
-        nxt = next(rev_iter, None)
-        if nxt is not None:
-            plan.append((due_step_type(nxt, end), nxt))
-        plan.append((T.ACTIVE_RECALL, uw))
-    for uw in rev_iter:
-        plan.append((due_step_type(uw, end), uw))
+    """Avval muddati kelgan takrorlar (bittadan savol), keyin yangi so'zlar. Takrorlar bir mashqqa sig'masa,
+    yangi so'z berilmaydi — avval qarz yopiladi."""
+    due = _words_qs(user).filter(memory.q_due(user, now)).order_by("next_due_at", "id")
+    reviews = list(due[:cfg.session_max_reviews + 1])
+    backlog = len(reviews) > cfg.session_max_reviews
+    reviews = reviews[:cfg.session_max_reviews]
+    plan = [(review_step_type(uw), uw, {"ask": ASK_SELF}) for uw in reviews]
+    if not backlog:
+        plan += learning_chain(new_words(user, cfg, now, cfg.session_new_words), user)
     return plan
 
 
@@ -183,26 +205,16 @@ def hard_word_ids(user, now, days=7) -> list[int]:
 
 
 def plan_hard(user, cfg, now) -> list:
+    """Oxirgi kunlarda qiynagan so'zlar bilan qo'shimcha mashq (takrorlash sanasi o'zgarmaydi)."""
     ids = hard_word_ids(user, now)
     words = {uw.id: uw for uw in _words_qs(user).filter(id__in=ids)}
-    ordered = [words[i] for i in ids if i in words][:cfg.session_max_steps]
-    plan = [(T.REVERSE_RECALL, uw) for uw in ordered]
-    for uw in ordered:
-        if len(plan) >= cfg.session_max_steps:
-            break
-        if has_scene(uw.sense):
-            plan.append((T.CONTEXT_TRANSFER, uw))
-    return plan
+    ordered = [words[i] for i in ids if i in words][:cfg.session_max_reviews]
+    return [(T.REVERSE_RECALL, uw, {"ask": ASK_INPUT, "practice": True}) for uw in ordered]
 
 
-def plan_single(uw) -> list:
-    plan = []
-    if uw.introduced_at is None and uw.next_due_at is None:
-        plan.append((T.ENCODING, uw))
-    plan += [(T.ACTIVE_RECALL, uw), (T.REVERSE_RECALL, uw)]
-    if has_scene(uw.sense):
-        plan.append((T.CONTEXT_TRANSFER, uw))
-    return plan
+def plan_single(uw, user) -> list:
+    """Bitta so'z bilan mashq: yangi bo'lsa — tanishuv ham."""
+    return learning_chain([uw], user)
 
 
 def create_session(user, mode, user_word_id=None) -> tuple[ReviewSession, bool]:
@@ -223,15 +235,15 @@ def create_session(user, mode, user_word_id=None) -> tuple[ReviewSession, bool]:
         target = _words_qs(user).filter(pk=user_word_id).first()
         if target is None:
             raise errors.WordNotFound()
-        plan = plan_single(target)
+        plan = plan_single(target, user)
     if not plan:
         raise errors.NothingToReview()
 
     with transaction.atomic():
         session = ReviewSession.objects.create(user=user, mode=mode, target_word=target, total_steps=len(plan))
-        for i, (step_type, uw) in enumerate(plan, 1):
+        for i, (step_type, uw, extra) in enumerate(plan, 1):
             ReviewStep.objects.create(session=session, index=i, type=step_type, user_word=uw,
-                                      payload=build_payload(step_type, uw, user))
+                                      payload=build_payload(step_type, uw, user, **extra))
         story = None
         if cfg.story_enabled and mode != ReviewSession.Mode.SINGLE:
             story = Story.objects.create(session=session, level=present.user_level(user))
@@ -246,14 +258,10 @@ def create_session(user, mode, user_word_id=None) -> tuple[ReviewSession, bool]:
 
 # --- serializatsiya ------------------------------------------------------------------------------------------
 
-def step_json(step: ReviewStep, request, cfg=None) -> dict:
+def step_json(step: ReviewStep, request) -> dict:
     session = step.session
     payload = present.absolutize({k: v for k, v in step.payload.items() if k not in {"scene_id"}}, request)
-    if step.type == T.ACTIVE_RECALL and step.user_word_id and step.result is None:
-        payload["rating_preview"], payload["rating_intervals"] = rating_preview(step, cfg)
     uw = step.user_word
-    if uw is not None and step.result is None and step.type in RATED_TYPES:
-        payload["schedule_options"] = schedule_options(step, cfg)
     return {
         "id": step.id, "index": step.index if step.counted else None, "total": session.total_steps,
         "type": step.type, "user_word_id": step.user_word_id, "sense_id": uw.sense_id if uw else None,
@@ -262,46 +270,14 @@ def step_json(step: ReviewStep, request, cfg=None) -> dict:
     }
 
 
-def schedule_options(step, cfg=None) -> list:
-    """To'g'ri javobdan keyingi «Keyingi takrorlash» tanlovi: avval FSRS tavsiyasi, keyin qo'lda muddatlar."""
-    cfg = cfg or VocabSettings.load()
-    track_name = memory.RECOGNITION if step.type == T.ACTIVE_RECALL else memory.RECALL
-    track = memory.ensure_tracks(step.user_word)[track_name]
-    recommended = memory.interval_label(memory.rating_preview(track, cfg=cfg)[3])
-    options = [{"days": None, "label_uz": recommended, "recommended": True}]
-    for days in SCHEDULE_DAYS:
-        label = memory.interval_label(timedelta(days=days))
-        if label != recommended:
-            options.append({"days": days, "label_uz": label, "recommended": False})
-    return options
-
-
 def word_progress(uw) -> dict:
-    """Mashq ekranidagi «N marta eslandi» va daraja nuqtalari uchun."""
+    """Mashq ekranidagi «N marta eslandi», daraja nuqtalari va «keyingi takrorlash» qatori uchun."""
     return {"remembered": ReviewStep.objects.filter(user_word=uw, rating__gte=3).count(),
-            "level": memory.mastery_level(uw)}
-
-
-def rating_preview(step, cfg=None):
-    cfg = cfg or VocabSettings.load()
-    uw = step.user_word
-    track = memory.ensure_tracks(uw)[memory.RECOGNITION]
-    intervals = memory.rating_preview(track, cfg=cfg)
-    can_requeue = step.requeue_of_id is None
-    labels, seconds = {}, {}
-    for rating, delta in intervals.items():
-        if can_requeue and rating == 1:
-            labels[str(rating)] = tr(*memory.SOON_AGAIN)
-        elif can_requeue and rating == 2:
-            labels[str(rating)] = tr(*memory.TODAY_AGAIN)
-        else:
-            labels[str(rating)] = memory.interval_label(delta)
-        seconds[str(rating)] = int(delta.total_seconds())
-    return labels, seconds
+            "level": memory.mastery_level(uw),
+            "next_if_correct_uz": memory.interval_label(memory.next_interval(uw.recall_stability))}
 
 
 def session_json(session: ReviewSession, request) -> dict:
-    cfg = VocabSettings.load()
     steps = list(session.steps.select_related("user_word", "session").order_by("index", "id"))
     counted = [s for s in steps if s.counted]
     story_step = next((s for s in steps if s.type == T.STORY), None)
@@ -311,7 +287,7 @@ def session_json(session: ReviewSession, request) -> dict:
         "session_id": session.id, "mode": session.mode, "status": session.status,
         "total_steps": session.total_steps, "answered_steps": answered,
         "next_step_id": next((s.id for s in counted if s.result is None), None),
-        "steps": [step_json(s, request, cfg) for s in counted],
+        "steps": [step_json(s, request) for s in counted],
         "story": {"id": story.id, "status": story.status, "step_id": story_step.id} if story else None,
         "created_at": memory.utc_iso(session.created_at), "finished_at": memory.utc_iso(session.finished_at),
     }
@@ -332,8 +308,6 @@ def _validate(step, data) -> dict:
         if rating not in (1, 2, 3, 4):
             raise errors.InvalidResult(tr("rating 1..4 bo‘lishi kerak.", "rating must be 1..4."))
         clean = {"rating": rating}
-        if rating >= 3 and _review_days(data):
-            clean["next_review_days"] = _review_days(data)
     elif t in RECALL_TYPES:
         outcome = data.get("outcome")
         allowed = REVERSE_OUTCOMES if t == T.REVERSE_RECALL else TRANSFER_OUTCOMES
@@ -349,8 +323,10 @@ def _validate(step, data) -> dict:
                  "input_mode": data.get("input_mode") if data.get("input_mode") in ("voice", "keyboard") else None,
                  "heard_text": str(data.get("heard_text") or "")[:200],
                  "attempts": int(data.get("attempts") or 1) if str(data.get("attempts") or "1").isdigit() else 1}
-        if outcome == "exact" and _review_days(data):
-            clean["next_review_days"] = _review_days(data)
+    elif t == T.SENTENCE:
+        # Gapning o'zi saqlanmaydi: faqat tuzildimi yoki o'tkazib yuborildimi.
+        clean = {"done": bool(data.get("done")),
+                 "input_mode": data.get("input_mode") if data.get("input_mode") in ("voice", "keyboard") else None}
     elif t == T.STORY:
         outcome = data.get("recall_outcome")
         if outcome not in ("exact", "shown"):
@@ -358,15 +334,6 @@ def _validate(step, data) -> dict:
         clean = {"recall_outcome": outcome, "words_opened": [int(x) for x in (data.get("words_opened") or [])
                                                              if str(x).isdigit()][:20]}
     return clean
-
-
-def _review_days(data):
-    """Foydalanuvchi tanlagan keyingi takrorlash muddati (kun): 1..365, aks holda None (FSRS o'zi belgilaydi)."""
-    try:
-        days = int(data.get("next_review_days"))
-    except (TypeError, ValueError):
-        return None
-    return days if 1 <= days <= 365 else None
 
 
 def _elapsed_ms(data):
@@ -387,41 +354,35 @@ def submit_result(session: ReviewSession, step: ReviewStep, data: dict) -> dict:
                 "requeued_step_id": requeued.id if requeued else None, "total_steps": session.total_steps}
     clean = _validate(step, data)
     now = timezone.now()
-    cfg = VocabSettings.load()
     uw = step.user_word
-    requeue = False
+    ok = None  # None — baholanmaydigan qadam (tanishuv, gap, tanib bo'lmagan ovoz)
     with transaction.atomic():
         step.result = clean
         step.answered_at = now
         step.elapsed_ms = _elapsed_ms(data)
-        if step.type == T.ENCODING and uw is not None and uw.introduced_at is None:
-            uw.introduced_at = now
-            uw.save(update_fields=["introduced_at"])
+        if step.type == T.ENCODING and uw is not None:
+            if uw.introduced_at is None:
+                uw.introduced_at = now
+                uw.save(update_fields=["introduced_at"])
+            memory.mark_learned(uw, now)
         elif step.type == T.ACTIVE_RECALL and uw is not None:
             step.rating = clean["rating"]
-            memory.apply_rating(uw, memory.RECOGNITION, step.rating, now, cfg)
-            if clean.get("next_review_days"):
-                memory.override_interval(uw, memory.RECOGNITION, clean["next_review_days"], now)
-            requeue = step.rating <= 2
+            ok = step.rating >= 3
         elif step.type in RECALL_TYPES and uw is not None:
             step.outcome = clean["outcome"]
             if step.outcome != "recognition_failed":  # ASR xatosi xotira xatosi emas
                 step.rating = OUTCOME_RATING[step.outcome]
-                memory.apply_rating(uw, memory.RECALL, step.rating, now, cfg)
-                if clean.get("next_review_days"):
-                    memory.override_interval(uw, memory.RECALL, clean["next_review_days"], now)
-                if uw.introduced_at is None:
-                    uw.introduced_at = now
-                    uw.save(update_fields=["introduced_at"])
-                requeue = step.rating <= 2
+                ok = step.outcome == "exact"
         elif step.type == T.STORY:
             step.outcome = "shown" if clean["recall_outcome"] == "shown" else "exact"
             step.user_word = _story_answer_word(session)
+        if ok is not None and not step.payload.get("practice") and step.requeue_of_id is None:
+            memory.apply_review(uw, ok, now)
         step.save()
 
         new_step = None
         extra = session.steps.filter(requeue_of__isnull=False).count()
-        if requeue and step.requeue_of_id is None and extra < max(cfg.session_max_steps // 2, 1):
+        if ok is False and step.requeue_of_id is None and extra < MAX_REQUEUES:
             new_step = _requeue(session, step)
     if uw is not None:
         uw.refresh_from_db(fields=["next_due_at"])
@@ -431,17 +392,17 @@ def submit_result(session: ReviewSession, step: ReviewStep, data: dict) -> dict:
 
 
 def _requeue(session, step):
-    """Again/Hard/yordam bilan: so'z mashq oxirida yana beriladi (eslashda — boshqa, aniqroq ssenariy bilan)."""
+    """Xato javob: o'sha savol mashq oxirida yana bir marta beriladi (bu safar faqat mashq uchun)."""
     session.refresh_from_db(fields=["total_steps"])
     session.total_steps += 1
     session.save(update_fields=["total_steps"])
-    if step.type == T.ACTIVE_RECALL:
-        new_type, payload = T.ACTIVE_RECALL, build_payload(T.ACTIVE_RECALL, step.user_word, session.user)
-    else:
-        shown = step.payload.get("scenario_kind")
-        new_type = T.REVERSE_RECALL
-        payload = build_payload(T.REVERSE_RECALL, step.user_word, session.user, exclude_kind=shown or "funny")
-    return ReviewStep.objects.create(session=session, index=session.total_steps, type=new_type,
+    extra = {"ask": step.payload.get("ask") or ASK_SELF, "practice": True}
+    if step.type == T.ACTIVE_RECALL and extra["ask"] == ASK_CHOICE:
+        extra["options"] = step.payload.get("options") or []
+    elif step.type == T.REVERSE_RECALL:
+        extra["exclude_kind"] = step.payload.get("scenario_kind")
+    payload = build_payload(step.type, step.user_word, session.user, **extra)
+    return ReviewStep.objects.create(session=session, index=session.total_steps, type=step.type,
                                      user_word=step.user_word, payload=payload, requeue_of=step)
 
 
@@ -497,10 +458,9 @@ def _active_seconds(session, steps):
 
 def build_summary(session: ReviewSession, request=None) -> dict:
     user = session.user
-    cfg = VocabSettings.load()
     now = timezone.now()
     steps = list(session.steps.select_related("user_word__sense__thumbnail").order_by("index", "id"))
-    graded = [s for s in steps if s.result is not None and s.counted and s.type != T.ENCODING]
+    graded = [s for s in steps if s.result is not None and s.counted and s.type in RATED_TYPES]
     words = {}
     for s in graded:
         if s.user_word_id is None:
@@ -595,9 +555,3 @@ def complete(session: ReviewSession, request=None) -> dict:
         except Exception:
             logger.exception("Lug'at faolligini yozib bo'lmadi (session=%s)", session.pk)
     return present.absolutize(summary, request)
-
-
-def track_snapshot(uw) -> dict:
-    return {t.track: {"state": t.state, "stability": t.stability, "difficulty": t.difficulty,
-                      "due_at": memory.utc_iso(t.due_at), "reps": t.reps, "lapses": t.lapses}
-            for t in MemoryTrack.objects.filter(user_word=uw)}

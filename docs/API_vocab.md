@@ -1,6 +1,6 @@
 # Vocab API: lug'at, takrorlash, AI kontent
 
-This document is for the mobile developers. It covers the dictionary, "Mening lug'atim", review sessions (FSRS), stories and speech-to-text.
+This document is for the mobile developers. It covers the dictionary, "Mening lug'atim", review sessions (a fixed review ladder), stories and speech-to-text.
 
 ## General rules
 
@@ -226,14 +226,14 @@ The list is sorted newest saved first. It uses cursor pagination: request the ne
 ```
 
 - `due_count` = `review_count` + `new_count`.
-- `new_count` counts at most 6 new words per day.
+- `new_count` counts at most the learner's daily pace of new words (5, 10 or 15; ready dictionary words are counted when the own queue is empty).
 - `estimated_minutes` assumes about 20 s per word.
 
 ### GET `me/words/{user_word_id}`: word detail
 
 ### GET `senses/{sense_id}`: same detail for an unsaved sense
 
-Both accept the optional parameter `?interest=Gaming`, which switches the personal scenario chip.
+Personal (interest-based) scenarios are switched off: `personal` is always `{"interest": null, "status": "no_interest", "interests": []}` and `?interest=` is ignored. The `personal` parts of the example below show the old shape only.
 
 ```json
 {
@@ -289,13 +289,22 @@ Request:
 
 Modes:
 
-- `daily`: daily practice. Up to 6 new words are introduced, plus words that are due. At most 12 counted steps.
-  - New word: `encoding`, then `active_recall` (2 steps).
-  - Due word: 1 step. It is `active_recall` if the meaning (recognition) track is due, otherwise `reverse_recall` or `context_transfer` (recall).
-  - Steps are interleaved: new, review, new, …
-  - If an unfinished `daily` session already exists today, that session is returned with **200** (resume). A new session returns **201**.
-- `hard_words`: words answered with Again/Hard or with help in the last 7 days. Each gets 2 steps: `reverse_recall` and `context_transfer`.
-- `single_word`: practice one word: (encoding if the word is new) + `active_recall` + `reverse_recall` + `context_transfer`. There is no story.
+- `daily`: daily practice.
+  - Words that are **due** come first, one question each (`payload.ask = "self"`): the learner looks, recalls and
+    presses «Eslayman» / «Eslay olmadim». The step type changes from rung to rung of the ladder: `active_recall`,
+    `reverse_recall`, `context_transfer`, and round again. At most 20 reviews in a session.
+  - If all due words fit, **new words** follow — at most 5 in a session and no more than the learner's daily pace
+    (`vocab_new_per_day` in `me/settings`: 5, 10 or 15). When the learner's own queue is empty, the server adds
+    ready dictionary words at their level.
+  - Each new word is learned in four steps, with no self-rating: `encoding` (one page), `active_recall` with
+    `ask = "choice"` (pick the meaning out of `options`), `reverse_recall` with `ask = "input"` (type or say the
+    word) and `sentence` (make a sentence with it; optional). The words are interleaved:
+    E(w1), E(w2), C(w1), E(w3), C(w2) …, then the input steps, then the sentence steps.
+  - If an unfinished `daily` session already exists today, that session is returned with **200** (resume). A new
+    session returns **201**.
+- `hard_words`: words missed or answered with help in the last 7 days. One `reverse_recall` step each
+  (`ask = "input"`, `practice = true`): extra practice that does not change the review dates.
+- `single_word`: practice one word with the same four learning steps (`encoding` only if the word is new).
 - If there are no words, the API returns 409 `nothing_to_review`.
 
 Response (also returned by `GET reviews/sessions/{id}`):
@@ -311,7 +320,7 @@ Response (also returned by `GET reviews/sessions/{id}`):
 ```
 
 - When the app reopens, continue from `next_step_id`. Each step's `result` shows whether it has already been answered.
-- `story` is present only for `daily` and `hard_words`. It is shown after all steps (see §4).
+- `story` is `null` unless the story is switched on in the admin (it is off by default; see §4).
 
 ### Step object
 
@@ -325,22 +334,19 @@ Response (also returned by `GET reviews/sessions/{id}`):
 - `requeued_from`: if the step is a repeat, this is the id of the original step. Show the "yana bir bor" ("one more time") label.
 - `progress`: how well the word is known so far. `remembered` is the number of successful answers (rating ≥ 3) over all sessions ("2 marta eslandi"); `level` is the same 0–4 value as `mastery_level`. It is `null` for steps without a word.
 
-#### Choosing the next review (`schedule_options`)
+#### What every question payload carries (`ask`, `practice`, `options`)
 
-Unanswered `active_recall`, `reverse_recall` and `context_transfer` payloads carry the choices for "Keyingi takrorlash" ("Next review"), shown after a correct answer:
-
-```json
-"schedule_options": [
-  {"days": null, "label_uz": "2 kundan so‘ng", "recommended": true},
-  {"days": 1, "label_uz": "ertaga", "recommended": false},
-  {"days": 7, "label_uz": "1 haftadan so‘ng", "recommended": false},
-  {"days": 30, "label_uz": "1 oydan so‘ng", "recommended": false}
-]
-```
-
-- The first option is what FSRS would schedule on its own (`days: null`). The fixed choices are 1, 2, 7 and 30 days; one that equals the recommendation is left out.
-- To use a fixed choice, add `"next_review_days": 7` to the step result. It is honoured only for a successful answer (`rating` ≥ 3, or `outcome: "exact"` without hints) and for 1–365 days; otherwise it is ignored and FSRS decides.
-- The word then comes back exactly after that many days (both memory tracks are held until then), and FSRS continues from that interval.
+- `ask`: how the app asks this step — `"choice"` (pick the meaning from `options`), `"input"` (type or say the
+  English word) or `"self"` (look, recall, then «Eslayman» / «Eslay olmadim»). An old step without `ask` is asked
+  the old way.
+- `practice`: `true` when the answer does not move the word on the ladder (the steps of a word learned today, and
+  repeats of a missed question). The app then hides the "next review" line.
+- `options` (only with `ask = "choice"`): the wrong answers, taken from the ready dictionary; the right one is the
+  step's own word. The app shuffles them.
+- `progress` of the step object is `{"remembered", "level", "next_if_correct_uz"}`; the last one is the text for
+  «Keyingi takrorlash» after a right answer ("ertaga", "4 kundan so‘ng" …).
+- There is no choice of the next date any more: `schedule_options`, `rating_preview` and `rating_intervals` are
+  gone, and a `next_review_days` sent by an old app is ignored.
 
 #### `encoding`: introducing the word
 
@@ -357,7 +363,7 @@ Unanswered `active_recall`, `reverse_recall` and `context_transfer` payloads car
  ]}
 ```
 
-The first scenario is funny. The app shows one scenario per page (meaning page, then one more example) instead of all of them at once. `synonyms` holds at most 4. Result request:
+Personal (interest-based) scenarios are no longer generated. The app shows one page: the word, its picture, the meaning and one example. Answering this step puts the word on the first rung: its first review is due the next day. `synonyms` holds at most 4. Result request:
 
 ```json
 {"seen": true, "scenario_kinds_viewed": ["funny", "general"], "elapsed_ms": 9000}
@@ -373,17 +379,16 @@ The first scenario is funny. The app shows one scenario per page (meaning page, 
  "rating_intervals": {"1": 86400, "2": 86400, "3": 172800, "4": 691200}}
 ```
 
-- The user sees the word and recalls its meaning. "Ko‘rsatish" ("Show") reveals `reveal`. Then the user chooses one of 4 buttons. Show `rating_preview[n]` under each button.
-- Button labels: 1 = Yana (Again), 2 = Qiyin (Hard), 3 = Yaxshi (Good), 4 = Oson (Easy).
-- `rating_intervals` is the FSRS interval in seconds. It is informational only.
-- `rating_preview` and `rating_intervals` exist only while the step is unanswered.
-- The `reveal` scenario changes from review to review: it rotates through the word's scenarios (funny, general, personal) by the number of reviews so far. `reverse_recall` rotates its picture the same way.
-- The app asks this step as a multiple-choice question (word → pick the meaning) and sends `rating` 3 for a correct answer and 1 for a wrong one or "Bilmayman" ("I don't know").
+- `rating_preview` / `rating_intervals` shown in the example above are no longer sent; `ask` and (for `"choice"`)
+  `options` are.
+- `ask = "choice"`: the learner picks the meaning; `ask = "self"`: they recall it and press «Eslayman» (`rating` 3)
+  or «Eslay olmadim» (`rating` 1).
+- The `reveal` scenario changes from review to review. `reverse_recall` rotates its picture the same way.
 
-Result request (`next_review_days` is optional, see "Choosing the next review"):
+Result request (`rating` ≥ 3 counts as remembered):
 
 ```json
-{"rating": 3, "elapsed_ms": 5200, "next_review_days": 7}
+{"rating": 3, "elapsed_ms": 5200}
 ```
 
 #### `reverse_recall`: picture → word (recall)
@@ -417,14 +422,34 @@ Result request:
 
 `outcome` values:
 
-| outcome | meaning | FSRS rating |
+| outcome | meaning | counts as |
 |---|---|---|
-| `exact` | recalled the word itself | 3 Good (if `hints_used > 0`, the server turns it into `assisted`) |
-| `assisted` | recalled with a hint | 2 Hard |
-| `synonym` | gave only a synonym, then gave up | 1 Again |
-| `wrong` | gave a wrong answer and gave up | 1 Again |
-| `no_recall` | "Bilmayman" ("I don't know") | 1 Again |
-| `recognition_failed` | did not recognise the word even after seeing it (UI's "Tanimadim", "I didn't recognise it") | **not counted** (FSRS is unchanged) |
+| `exact` | recalled the word itself | remembered (if `hints_used > 0`, the server turns it into `assisted`) |
+| `assisted` | recalled with a hint | not remembered |
+| `synonym` | gave only a synonym, then gave up | not remembered |
+| `wrong` | gave a wrong answer and gave up | not remembered |
+| `no_recall` | "Bilmayman" ("I don't know") | not remembered |
+| `recognition_failed` | did not recognise the word even after seeing it (UI's "Tanimadim", "I didn't recognise it") | **not counted** (the schedule is unchanged) |
+
+With `ask = "input"` the app checks the typed or spoken word on the phone (speech is recognised on the device) and
+sends the outcome; a word the recogniser misheard is not a miss — the learner says it again or types it. With
+`ask = "self"` the app sends `exact` for «Eslayman» and `no_recall` for «Eslay olmadim».
+
+#### `sentence`: make a sentence with the word (optional)
+
+```json
+{"word": "obvious", "ipa": "/ˈɒb.vi.əs/", "pos": "adjective", "meaning_uz": "Yaqqol, ayon", "min_words": 5,
+ "example_en": "It was obvious where the elephant was hiding.", "highlight": "obvious"}
+```
+
+The learner types or says a sentence of at least `min_words` words that contains the word. It is checked on the
+phone only: the sentence is not sent to the server or to the AI and is not stored. Result request:
+
+```json
+{"done": true, "input_mode": "voice", "elapsed_ms": 9000}
+```
+
+`done: false` means the step was skipped. The step never changes the schedule.
 
 #### `context_transfer`: new situation → word (recall)
 
@@ -466,7 +491,7 @@ Matching is lenient:
 - for words of 6 or more letters, a single-letter typo is accepted;
 - the target word inside a longer phrase also matches.
 
-The check does not change FSRS. The final result always goes through `result`.
+The check does not change the schedule. The final result always goes through `result`.
 
 ### POST `reviews/sessions/{id}/steps/{step_id}/result`
 
@@ -548,7 +573,7 @@ Poll every 2 s while `status` is `pending`. A good moment to start is from the m
 
 **Scene 2: fill-the-gap recall.** Show `before ___ after`. The user's answer is checked with `POST reviews/steps/{step_id}/check`. "Ko‘rsat" ("Show") reveals `answer_word`.
 
-When the story is finished, send its result. It does not change FSRS:
+When the story is finished, send its result. It does not change the schedule:
 
 ```json
 POST reviews/sessions/{session_id}/steps/{step_id}/result
@@ -580,18 +605,22 @@ Send the returned `text` to `check` for grading.
 
 ---
 
-## 6. FSRS and statuses (for reference)
+## 6. The review ladder and statuses (for reference)
 
-- Every saved word has 2 independent memory tracks:
-  - **recognition** (word → meaning): the `active_recall` step.
-  - **recall** (situation / picture → word): the `reverse_recall` and `context_transfer` steps.
-- The recall track is first scheduled the first time recognition is rated.
-- The algorithm is FSRS-6 with 90% target retention. There are no learning steps (minute-level intervals). Short-term repetition happens through requeue inside the session.
-- A word is **due** when either track's time falls before the end of today (user's timezone).
-- A word is **mastered** when recall stability ≥ 21 days.
+- Every learned word has one interval (`recall_stability`, in days) on a fixed ladder:
+  **1 → 2 → 4 → 7 → 15 → 30 → 60** days.
+- Learning a new word (`encoding`) puts it on the first rung: it is due the next day. The other steps of that day
+  are practice and do not move it.
+- On a review day a remembered word moves one rung up; a missed word goes back to 1 day and is asked once more in
+  the same session as practice (at most 15 repeats in a session).
+- A word is **due** when its time falls before the end of today (user's timezone).
+- A word is **mastered** once it has passed the 30-day review (interval ≥ 60 days).
+- Using an own word in the AI conversation counts as one remembered review, once per word per day: a due word
+  moves one rung up, a word that is not due yet starts its current interval again from today.
 - Parameters are configured in the admin under "Lug‘at sozlamalari" ("Vocabulary settings"):
-  - new words per day: 6
-  - max steps per session: 12
-  - mastered threshold: 21 days
-  - retention: 0.9
-  - AI generations per day: 20
+  - new words per day (used when the profile has no pace of its own): 10
+  - new words per session: 5
+  - reviews per session: 20
+  - mastered threshold: 60 days
+  - AI generations per day: 5
+  - story after a session: off

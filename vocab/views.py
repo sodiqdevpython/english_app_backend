@@ -62,13 +62,7 @@ def _visible_sense(user, sense_id):
 
 
 def _detail_response(request, sense, uw):
-    interest = request.query_params.get("interest")
-    data = present.word_detail(sense, uw, request.user, request, interest=interest)
-    if data["personal"]["status"] == "generating":
-        from .tasks import generate_personal_scenario
-
-        _enqueue_once(f"vocab:enqueue:personal:{sense.pk}:{data['personal']['interest']}",
-                      generate_personal_scenario, sense.pk, data["personal"]["interest"], request.user.pk)
+    data = present.word_detail(sense, uw, request.user, request)
     _ensure_content_async(sense, request.user)
     return Response(data)
 
@@ -182,7 +176,6 @@ class MyWordsView(APIView):
                 with transaction.atomic():
                     uw = UserWord.objects.create(user=user, sense=sense, source=source, context_sentence=context,
                                                  context_ref=ref)
-                    memory.ensure_tracks(uw)
                     created = True
             except IntegrityError:
                 uw = UserWord.objects.get(user=user, sense=sense)

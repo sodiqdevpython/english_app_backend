@@ -18,8 +18,8 @@ from learning.models import (
 from learning.validators import KIND_FOR_TASK
 from shadowing.models import Segment, ShadowingSession, ShadowingVideo, UserShadowingProgress
 from speaking.models import (
-    AISettings, Conversation, CostLog, DailyCost, Device, IeltsQuestion, IeltsTopic, PracticePhrase, PracticeTopic,
-    Report, Topic,
+    AISettings, Conversation, CostLog, DailyCost, Device, IeltsQuestion, IeltsTopic, NotificationTemplate,
+    PracticePhrase, PracticeTopic, Report, Topic,
 )
 from vocab.models import (
     ContextScene, DictionaryEntry, GenerationJob, Illustration, RecentSearch, ReviewSession, Scenario, Sense, Story,
@@ -489,8 +489,15 @@ register(Resource(
     delete=False, chart=("created_at", "direction"),
 ))
 register(Resource(
-    "devices", Device, "Tizim", list=["user", "platform", "created_at"], search=USER_SEARCH,
-    filters=["platform", "user"], select=["user"], create=False,
+    "devices", Device, "Tizim", list=["user", "platform", "lang", "created_at"], search=USER_SEARCH,
+    filters=["platform", "lang", "user"], select=["user"], create=False,
+))
+register(Resource(
+    "notification-templates", NotificationTemplate, "Tizim",
+    list=["kind", "title_uz", "title_en", "is_active", "updated_at"],
+    form=["kind", "title_uz", "body_uz", "title_en", "body_en", "is_active"], readonly=["created_at", "updated_at"],
+    search=["title_uz", "title_en", "body_uz", "body_en"], filters=["kind", "is_active"], ordering=["kind", "id"],
+    actions=_publish_actions("is_active", "Yoqish", "O'chirib qo'yish"),
 ))
 register(Resource(
     "daily-activity", DailyActivity, "Tizim",
@@ -514,7 +521,7 @@ register(Resource(
 ))
 register(Resource(
     "vocab-settings", VocabSettings, "Sozlamalar", list=["updated_at"], singleton=True, create=False, delete=False,
-    form=["new_words_per_day", "session_max_steps", "mastered_threshold_days", "desired_retention",
+    form=["new_words_per_day", "session_new_words", "session_max_reviews", "mastered_threshold_days",
           "seconds_per_word", "story_enabled", "ai_generations_per_day", "auto_publish_ai"],
     readonly=["updated_at"],
 ))
