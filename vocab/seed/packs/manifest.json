@@ -1,6 +1,6 @@
 {
  "version": 1,
- "words": 1725,
+ "words": 1875,
  "complete": false,
  "packs": {
   "0001.json": {
@@ -277,6 +277,30 @@
   },
   "0069.json": {
    "sha1": "531f3859b3e12ec582bd5e77ed59eb0390b83f53",
+   "words": 25
+  },
+  "0070.json": {
+   "sha1": "ebb46c22555cba48325a4a4668f8a25499eee421",
+   "words": 25
+  },
+  "0071.json": {
+   "sha1": "91b22f9c486d7bc2d261bb6879481c2f48c7e14d",
+   "words": 25
+  },
+  "0072.json": {
+   "sha1": "453dac039cc7a580054fe71a15e8170ff0b0294c",
+   "words": 25
+  },
+  "0073.json": {
+   "sha1": "bc770eb48fb677a95b3b3f1a9d9714a2f22007c7",
+   "words": 25
+  },
+  "0077.json": {
+   "sha1": "1f87624fd62c4afc78b48e971bb60416c9977814",
+   "words": 25
+  },
+  "0078.json": {
+   "sha1": "095154cfd40fe8f142806739f46b78b9f7c78cf5",
    "words": 25
   }
  }
