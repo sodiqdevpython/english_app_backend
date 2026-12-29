@@ -1,6 +1,15 @@
 {
  "version": 1,
- "words": 0,
+ "words": 50,
  "complete": false,
- "packs": {}
+ "packs": {
+  "0001.json": {
+   "sha1": "6e8839e17ec6b1d944f9727d04fe5a8917017253",
+   "words": 25
+  },
+  "0020.json": {
+   "sha1": "b0240b4be61f074e4d7cf0764fa1e4693636250a",
+   "words": 25
+  }
+ }
 }
