@@ -25,7 +25,7 @@ from . import errors
 from .crud import StaffView, label_of
 from .models import Message
 from .permissions import can, require
-from .services import feed, speaking, stats
+from .services import dictionary, feed, speaking, stats
 
 User = get_user_model()
 SPA_INDEX = Path(settings.DASHBOARD_DIST) / "index.html"
@@ -57,6 +57,7 @@ def me(user):
             "can": {"users": can(user, "view", User), "add_users": can(user, "add", User),
                     "activity": can(user, "view", DailyActivity), "costs": can(user, "view", CostLog),
                     "speaking": can(user, "view", User) and can(user, "view", Conversation),
+                    "dictionary": can(user, "view", DictionaryEntry),
                     "messages": can(user, "view", Message), "send": can(user, "add", Message)},
             "options": {"levels": CEFR.values, "interests": INTERESTS}}
 
@@ -118,6 +119,14 @@ class LeadersView(StaffView):
         if name not in speaking.RANGES:
             raise ValidationError({"range": ["Noma'lum davr."]})
         return Response(speaking.leaders(name))
+
+
+class DictionaryProgressView(StaffView):
+    """3000 ta eng zarur so'zdan nechtasi lug'atga tushgani; panel buni har necha soniyada so'rab turadi."""
+
+    def get(self, request):
+        require(request.user, "view", DictionaryEntry)
+        return Response(dictionary.progress())
 
 
 class CostsView(StaffView):

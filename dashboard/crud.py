@@ -251,7 +251,8 @@ def get_resource(key) -> Resource:
 
 
 def queryset(resource):
-    return resource.model.objects.filter(**resource.base).select_related(*resource.select).annotate(**resource.annotate)
+    return (resource.model.objects.filter(**resource.base).select_related(*resource.select)
+            .prefetch_related(*resource.prefetch).annotate(**resource.annotate))
 
 
 def _filter_value(f, raw):

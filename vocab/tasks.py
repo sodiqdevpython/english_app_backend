@@ -55,3 +55,13 @@ def generate_personal_scenario(sense_id, interest, user_id=None):
     if sense is not None:
         user = get_user_model().objects.filter(pk=user_id).first() if user_id else None
         content.ensure_personal_scenario(sense, interest, user=user)
+
+
+@shared_task(soft_time_limit=300, time_limit=360)
+def sync_packs():
+    """Har daqiqada: yangi tayyor so'zlar bo'lsa, lug'atga qo'shadi (rasmlarni o'zi chizadi, AI chaqirilmaydi)."""
+    from vocab.services import packs
+
+    result = packs.sync()
+    if result.get("loaded") or result.get("pending"):
+        logger.info("So'z to'plamlari: %s", result)

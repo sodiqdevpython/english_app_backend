@@ -4,6 +4,8 @@ from . import views
 
 urlpatterns = [
     path("dictionary/search", views.DictionarySearchView.as_view(), name="vocab-search"),
+    path("dictionary/words", views.DictionaryWordsView.as_view(), name="vocab-dictionary-words"),
+    path("dictionary/bands", views.DictionaryBandsView.as_view(), name="vocab-dictionary-bands"),
     path("dictionary/disambiguate", views.DisambiguateView.as_view(), name="vocab-disambiguate"),
     path("dictionary/generate", views.GenerateView.as_view(), name="vocab-generate"),
     path("dictionary/generate/<int:job_id>", views.GenerateJobView.as_view(), name="vocab-generate-job"),

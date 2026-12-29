@@ -16,6 +16,7 @@ import type { Growth, Leaders, Overview as Data, SpeakingStats } from '../lib/ty
 import { MessageButton } from '../ui/Chat'
 import { FeedList, useFeed } from '../ui/Feed'
 import { Avatar, Badge, Button, buttonClass, Card, Empty, ErrorBox, PageHead, Segmented, Skeleton } from '../ui/kit'
+import { DictionaryStrip } from '../ui/DictionaryProgress'
 import { Stat } from '../ui/Stat'
 import { Delta, MistakeWords, signed } from '../ui/Trend'
 
@@ -47,6 +48,7 @@ export default function Overview() {
     <>
       <PageHead title={`Salom, ${me.name}`} subtitle={data && (data.online ? `Hozir ilovada ${data.online} kishi bor` : 'Hozir ilovada hech kim yo‘q')} />
       <div className="space-y-6">
+        {me.can.dictionary && <DictionaryStrip />}
         {me.can.speaking && (
           <div className="grid items-start gap-6 xl:grid-cols-3">
             <LeadersCard className="xl:col-span-2" />

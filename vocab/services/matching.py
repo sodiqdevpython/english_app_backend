@@ -23,6 +23,24 @@ IRREGULAR = {
     "better": "good", "best": "good", "worse": "bad", "worst": "bad",
 }
 
+# Amerikacha yozuv -> lug'atdagi (britancha) shakl: javob tekshirishda ham, qidiruvda ham bir xil so'z
+SPELLING = {
+    "color": "colour", "center": "centre", "favorite": "favourite", "behavior": "behaviour", "defense": "defence",
+    "program": "programme", "labor": "labour", "theater": "theatre", "neighbor": "neighbour", "honor": "honour",
+    "favor": "favour", "gray": "grey", "rumor": "rumour", "offense": "offence", "catalog": "catalogue",
+    "dialog": "dialogue", "meter": "metre", "jewelry": "jewellery", "traveler": "traveller", "license": "licence",
+    "skeptical": "sceptical", "organise": "organize", "organisation": "organization", "realise": "realize",
+    "recognise": "recognize", "analyse": "analyze", "apologise": "apologize", "criticise": "criticize",
+    "practise": "practice", "neighborhood": "neighbourhood", "judgement": "judgment", "advisor": "adviser",
+    "ok": "okay", "airplane": "plane", "yogurt": "yoghurt", "pajamas": "pyjamas", "flavor": "flavour", "humor": "humour",
+}
+# Qidiruvda yozilishi mumkin bo'lgan boshqa nomlar (javob tekshirishda emas: ular boshqa so'z)
+ALIASES = {
+    "telephone": "phone", "photograph": "photo", "television": "tv", "examination": "exam", "laboratory": "lab",
+    "bicycle": "bike", "advertisement": "ad", "toward": "towards", "mom": "mum", "math": "maths", "amongst": "among",
+    "whilst": "while", "grandma": "grandmother", "grandpa": "grandfather",
+}
+
 
 def normalize(text: str) -> str:
     text = unicodedata.normalize("NFKC", text or "").translate(_APOSTROPHES).lower()
@@ -58,6 +76,7 @@ def lemma(word: str) -> str:
 
 
 def _same(a: str, b: str) -> bool:
+    a, b = SPELLING.get(a, a), SPELLING.get(b, b)
     if a == b:
         return True
     la, lb = lemma(a), lemma(b)
@@ -122,7 +141,7 @@ def lemma_candidates(query: str) -> list[str]:
     out = [q]
     if " " not in q:
         lem = lemma(q)
-        for cand in (lem, lem + "e", q.rstrip("s")):
+        for cand in (SPELLING.get(q) or ALIASES.get(q), lem, lem + "e", SPELLING.get(lem) or ALIASES.get(lem), q.rstrip("s")):
             if cand and cand not in out:
                 out.append(cand)
     return out

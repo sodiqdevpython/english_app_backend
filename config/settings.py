@@ -198,6 +198,10 @@ LOGIN_CODE_REQUESTS_PER_MINUTE = 5   # botdan kod olish: bitta Telegram foydalan
 LOGIN_CODE_ATTEMPTS_PER_MINUTE = 5   # kod kiritish: bitta mijoz
 LOGIN_FAILURES_PER_MINUTE = 60       # noto'g'ri kodlar: hamma birgalikda (IP soxtalashtirilsa ham)
 
+# Tayyor so'zlar to'plamlari shu manzildan yangilanib turadi (serverni qayta yig'ish shart emas). Bo'sh — o'chirilgan.
+VOCAB_PACKS_URL = env("VOCAB_PACKS_URL", "https://raw.githubusercontent.com/sodiqdevpython/english_app_backend/main/"
+                                         "vocab/seed/packs")
+
 # --- Celery ---
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", REDIS_URL or "memory://")
 CELERY_RESULT_BACKEND = None
@@ -214,6 +218,7 @@ CELERY_BEAT_SCHEDULE = {
     "close-stale-conversations-5m": {"task": "speaking.tasks.close_stale_conversations", "schedule": 300.0},
     "cleanup-audio-nightly": {"task": "speaking.tasks.cleanup_old_audio", "schedule": crontab(hour=3, minute=0)},
     "daily-cost-nightly": {"task": "speaking.tasks.compute_daily_costs", "schedule": crontab(hour=0, minute=10)},
+    "sync-vocab-packs-1m": {"task": "vocab.tasks.sync_packs", "schedule": 60.0, "options": {"expires": 55}},
     "daily-cost-hourly": {"task": "speaking.tasks.compute_today_costs", "schedule": crontab(minute=5)},
 }
 

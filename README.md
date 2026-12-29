@@ -39,9 +39,29 @@ stt_worker/              noutbukdagi Whisper servisi (FastAPI) + start.ps1 (jprq
 ```
 
 Seed buyruqlari (`web` ishga tushganda avtomatik, idempotent, tarmoqsiz): `seed_topics`, `seed_learning`, `seed_shadowing`, `seed_vocab`.
+Lug'atdagi 3000 ta eng ko'p ishlatiladigan so'z — quyidagi «Tayyor so'zlar to'plamlari» bo'limida.
 IELTS Speaking savollar bazasi (36 ta Part 1 mavzusi, 32 ta kartochka + Part 3 savollari) `speaking` `0006` migratsiyasida bir marta yuklanadi va admin'da («IELTS mavzulari») tahrirlanadi; `seed_ielts` — yetishmayotganlarini qo'lda qayta yuklash.
 Mavzu bo'yicha mashq (ilovadagi «Mavzular»): har bir qism uchun 20 tadan mavzu, har biriga 20 ta so'z va 10 ta collocation/ibora (`speaking/seed/topic_bank.py`) `0007` migratsiyasida yuklanadi (ikkinchi yarmini ishlab turgan bazaga `0008` qo'shadi), admin'da «Mashq mavzulari»da tahrirlanadi; savollar IELTS bazasidagi mavzudan olinadi. Suhbat paytida ko'rsatiladigan maslahat so'zlar (mavzu so'zlari + o'quvchi lug'at bo'limida yodlayotgan so'zlar) va ularni gapdan topish — `speaking/services/hints.py`. Erkin suhbatda AI o'quvchi yodlayotgan so'zlarni vaqti-vaqti bilan o'zi ishlatadi va unga profildagi ismi bilan murojaat qiladi (`prompts.LEARNER_WORDS_BLOCK`, `LEARNER_NAME_BLOCK`).
 Kontent yaratish (lokal, Claude bilan): `generate_lesson_content --course <slug>`, `import_segments <video_id>`; natijani `export_lesson_content` / `export_shadowing_seed` bilan seed fayliga yozing.
+
+## Tayyor so'zlar to'plamlari (3000 so'z, API'siz)
+
+Eng ko'p ishlatiladigan 3000 ta inglizcha so'z oldindan tayyorlanadi: ma'nolari, misollari va har ma'noga uchta rasm.
+Matn va rasm tavsiflari `vocab/seed/packs/NNNN.json` fayllarida (yozish qoidalari: `vocab/seed/PACKS.md`), rasmlarni
+server o'zi chizadi — `vocab/art/` (odamlar, hayvonlar, 900 dan ortiq buyum va joylar; tavsif tili: `vocab/art/GUIDE.md`,
+ro'yxat: `CATALOG.md`). Claude API chaqirilmaydi.
+
+- **Yuklash:** Celery har daqiqada `vocab.tasks.sync_packs` ni ishga tushiradi: kod bilan kelgan va GitHub'dagi
+  (`VOCAB_PACKS_URL`, `main` shoxi) yangi to'plamlar bazaga qo'shiladi, serverni qayta yig'ish shart emas. Bo'sh qiymat
+  GitHub'dan olishni o'chiradi. Qo'lda: `python manage.py load_packs [--remote] [--redraw]`.
+- **Borishi:** paneldagi «Lug'at yozuvlari» sahifasining tepasida jonli hisoblagich, xatolar — «So'zlar to'plamlari».
+- **Chastota:** `vocab/seed/frequency.json` (7500 so'z). Yozuvga o'rni va guruhi (500, 1000, 2000, 3000 …) o'zi qo'yiladi;
+  API: `GET dictionary/words?band=500`, `GET dictionary/bands`, panelda — «Chastota» filtri.
+- **Tekshirish:** `python vocab/seed/packs_tool.py check|sheet|catalog|manifest` (Django kerak emas; `sheet` uchun cairosvg).
+
+Manbalar: chastota — [wordfreq](https://github.com/rspeer/wordfreq) (Robyn Speer, ma'lumotlari CC BY-SA 4.0);
+so'z tanlashda daraja — CEFR-J Vocabulary Profile 1.5 (Yukio Tono, Tokyo University of Foreign Studies) va Octanove
+Vocabulary Profile C1/C2 (CC BY-SA 4.0).
 
 ## Xabarlar tili (o'zbekcha / inglizcha)
 

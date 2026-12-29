@@ -11,6 +11,7 @@ urlpatterns = [
     path("messages/", messages.ThreadListView.as_view()),
     path("messages/unread/", messages.UnreadView.as_view()),
     path("messages/broadcast/", messages.BroadcastView.as_view()),
+    path("dictionary/progress/", views.DictionaryProgressView.as_view()),
     path("costs/", views.CostsView.as_view()),
     path("activity/", views.ActivityView.as_view()),
     path("search/", views.SearchView.as_view()),

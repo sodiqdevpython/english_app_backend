@@ -64,10 +64,11 @@ Response 200:
   "status": "found",
   "query": "issue",
   "entry": {
-    "id": 12, "headword": "issue", "ipa": "/ˈɪʃ.uː/", "audio_url": null, "senses_count": 3,
+    "id": 12, "headword": "issue", "ipa": "/ˈɪʃ.uː/", "audio_url": null,
+    "frequency_rank": 258, "frequency_band": 500, "senses_count": 3,
     "senses": [
       {
-        "id": 31, "pos": "noun", "pos_short": "n.", "word": "issue",
+        "id": 31, "pos": "noun", "pos_short": "n.", "word": "issue", "level": "B1",
         "meaning_uz": "muammo, masala", "meaning_uz_full": "muammo, masala; muhokama mavzusi",
         "example": {"text": "Climate change is a serious issue.", "highlight": "issue",
                     "translation_uz": "Iqlim o‘zgarishi jiddiy muammo."},
@@ -88,6 +89,46 @@ Response 200:
 - `not_found`: `entry` is `null`. Show the "AI bilan yaratish" ("Create with AI") button, which calls `dictionary/generate`. `suggestions` may still contain similar headwords.
 
 `image_url` may be `null` while a sense has no images yet. In that case show a placeholder.
+
+`frequency_rank` is the word's place among English words by how often they are used (1 is the most frequent). `frequency_band` is its group: `500` (1–500), `1000` (501–1000), `2000`, `3000`, `5000` or `10000`. Both are `null` for rare words. `level` is the CEFR level of the sense (`A1` … `C1`) or an empty string. American spellings find the British headword (`color` finds `colour`). The word detail (`senses/{sense_id}`, `me/words/{id}`) returns `level`, `frequency_rank` and `frequency_band` too.
+
+### GET `dictionary/words`
+
+Browse the dictionary. The 3000 most useful English words are prepared in advance, with meanings, examples and pictures, so opening one costs nothing and needs no waiting.
+
+Query parameters (all optional; separate several values with commas):
+
+- `band`: `500`, `1000`, `2000`, `3000`, `5000`, `10000`. `band=500,1000` gives the 1000 most frequent words.
+- `level`: `A1` … `C2`. `pos`: `noun`, `verb`, `adjective`, …
+- `saved`: `false` hides words the learner already has, `true` shows only those.
+- `q`: beginning of the English word, or part of the Uzbek meaning.
+- `ordering`: `frequency` (default, most frequent first) or `alphabet`.
+- `page` (from 1), `page_size` (default 20, maximum 100).
+
+An unknown `band`, `level`, `pos` or `ordering` returns 400.
+
+```json
+{
+  "count": 498, "page": 1, "page_size": 20, "has_next": true,
+  "items": [
+    {"id": 90, "headword": "time", "word": "time", "ipa": "/taɪm/", "frequency_rank": 57, "frequency_band": 500,
+     "level": "A1", "sense_id": 120, "pos": "noun", "pos_short": "n.", "meaning_uz": "vaqt",
+     "image_url": "https://api.example.uz/media/vocab/img/packs/time-1-funny-3f2a91c0de.svg",
+     "senses_count": 2, "saved": false}
+  ]
+}
+```
+
+`sense_id` is the main sense: save it with `POST me/words` or open it with the word detail endpoint.
+
+### GET `dictionary/bands`
+
+The frequency groups with the number of words in each and how many of them the learner has saved. Use it for the filter chips and progress ("212 of 500").
+
+```json
+[{"band": 500, "from": 1, "to": 500, "words": 498, "saved": 212},
+ {"band": 1000, "from": 501, "to": 1000, "words": 487, "saved": 35}]
+```
 
 ### GET `me/recent-searches?limit=4`
 
@@ -238,6 +279,7 @@ Both accept the optional parameter `?interest=Gaming`, which switches the person
 ```json
 {
   "user_word_id": 101, "sense_id": 3, "entry_id": 3, "word": "obvious", "ipa": "/ˈɒb.vi.əs/",
+  "level": "B1", "frequency_rank": 1950, "frequency_band": 2000,
   "pos": "adjective", "pos_short": "adj.", "audio_url": null,
   "meaning_uz": "yaqqol, ayon, aniq ko‘rinib turgan", "meaning_uz_short": "yaqqol, ayon",
   "definition_en": "Easy to see or understand.",

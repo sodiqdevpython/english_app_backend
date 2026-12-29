@@ -91,14 +91,28 @@ def entry_json(entry, user, request) -> dict:
         ex = (s.examples or [None])[0]
         items.append({
             "id": s.id, "pos": s.pos, "pos_short": memory.POS_SHORT.get(s.pos, s.pos), "word": s.word_display,
-            "meaning_uz": s.meaning_uz_short, "meaning_uz_full": s.meaning_uz_full or s.meaning_uz_short,
+            "level": s.level, "meaning_uz": s.meaning_uz_short, "meaning_uz_full": s.meaning_uz_full or s.meaning_uz_short,
             "example": {"text": ex.get("text", ""), "highlight": ex.get("highlight", ""),
                         "translation_uz": ex.get("translation_uz", "")} if ex else None,
             "image_url": ill_url(request, sense_image(s)),
             "saved": s.id in saved, "user_word_id": saved.get(s.id),
         })
     return {"id": entry.id, "headword": entry.headword, "ipa": entry.ipa, "audio_url": None,
+            "frequency_rank": entry.frequency_rank, "frequency_band": entry.frequency_band,
             "senses_count": len(items), "senses": items}
+
+
+def browse_row(entry, saved: dict, request) -> dict:
+    """Lug'at ro'yxatidagi bitta so'z: asosiy ma'nosi va rasmi bilan."""
+    senses = list(entry.senses.all())
+    first = senses[0]
+    return {
+        "id": entry.id, "headword": entry.headword, "word": first.word_display, "ipa": entry.ipa,
+        "frequency_rank": entry.frequency_rank, "frequency_band": entry.frequency_band, "level": first.level,
+        "sense_id": first.id, "pos": first.pos, "pos_short": memory.POS_SHORT.get(first.pos, first.pos),
+        "meaning_uz": first.meaning_uz_short, "image_url": ill_url(request, sense_image(first)),
+        "senses_count": len(senses), "saved": any(s.id in saved for s in senses),
+    }
 
 
 def word_row(uw: UserWord, user, request, cfg=None, now=None) -> dict:
@@ -150,7 +164,8 @@ def word_detail(sense: Sense, uw: UserWord | None, user, request, interest=None,
     scenarios.sort(key=lambda s: SCENARIO_ORDER.get(s.kind, 9))
     data = {
         "user_word_id": uw.id if uw else None, "sense_id": sense.id, "entry_id": sense.entry_id,
-        "word": sense.word_display, "ipa": sense.ipa_display, "pos": sense.pos,
+        "word": sense.word_display, "ipa": sense.ipa_display, "pos": sense.pos, "level": sense.level,
+        "frequency_rank": sense.entry.frequency_rank, "frequency_band": sense.entry.frequency_band,
         "pos_short": memory.POS_SHORT.get(sense.pos, sense.pos), "audio_url": None,
         "meaning_uz": sense.meaning_uz_full or sense.meaning_uz_short, "meaning_uz_short": sense.meaning_uz_short,
         "definition_en": sense.definition_en, "examples": sense.examples or [], "synonyms": sense.synonyms or [],

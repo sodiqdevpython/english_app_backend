@@ -12,6 +12,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from vocab.models import ContextScene, DictionaryEntry, Illustration, Scenario, Sense, Source, VocabSettings
+from vocab.services import frequency
 from vocab.services.svg import SVGRejected, sanitize_svg
 
 SEED_DIR = Path(__file__).resolve().parents[2] / "seed"
@@ -38,6 +39,7 @@ class Command(BaseCommand):
         for item in data["entries"]:
             with transaction.atomic():
                 self.load_entry(item, Source.CURATED if item["headword"] in design else Source.AI)
+        frequency.fill_missing()
         s = self.stats
         self.stdout.write(self.style.SUCCESS(
             f"Seed tayyor: {len(data['entries'])} ta so'z. Yangi: {s['entries']} yozuv, {s['senses']} ma'no, "

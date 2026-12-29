@@ -5,9 +5,10 @@ import re
 
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Count, F, Q
 from django.db.models.functions import Length
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 
 from vocab import errors
 from vocab.models import DictionaryEntry, GenerationJob, RecentSearch, Sense, Source, UserWord, VocabSettings
@@ -70,6 +71,70 @@ def search(user, raw_query: str, request) -> dict:
     record_recent(user, entry.headword, entry)
     return {"status": status, "query": q, "entry": data, "user_word_id": saved[0]["user_word_id"] if saved else None,
             "suggestions": suggestions}
+
+
+# --- chastota bo'yicha ko'rish --------------------------------------------------------------------------------
+
+def _published():
+    return DictionaryEntry.objects.filter(status=DictionaryEntry.Status.PUBLISHED, senses__isnull=False).distinct()
+
+
+def _choices(raw, allowed, name):
+    values = [v.strip() for v in (raw or "").split(",") if v.strip()]
+    if any(v not in allowed for v in values):
+        raise ValidationError({name: [", ".join(allowed)]})
+    return values
+
+
+def browse(user, params, request) -> dict:
+    """Lug'at ro'yxati: chastota guruhi, daraja, turkum, saqlangan-saqlanmagani bo'yicha filtr va sahifalash."""
+    senses = Sense.objects.all()
+    qs = _published()
+    bands = _choices(params.get("band"), [str(b) for b in DictionaryEntry.Band.values], "band")
+    levels = _choices(params.get("level"), ["A1", "A2", "B1", "B2", "C1", "C2"], "level")
+    pos = _choices(params.get("pos"), [p for p, _ in Sense.POS_CHOICES], "pos")
+    ordering = params.get("ordering") or "frequency"
+    if ordering not in ("frequency", "alphabet"):
+        raise ValidationError({"ordering": ["frequency, alphabet"]})
+    if bands:
+        qs = qs.filter(frequency_band__in=bands)
+    if levels:
+        qs = qs.filter(pk__in=senses.filter(level__in=levels).values("entry"))
+    if pos:
+        qs = qs.filter(pk__in=senses.filter(pos__in=pos).values("entry"))
+    mine = UserWord.objects.filter(user=user).values("sense__entry")
+    if params.get("saved") in ("true", "false"):
+        qs = qs.filter(pk__in=mine) if params["saved"] == "true" else qs.exclude(pk__in=mine)
+    q = matching.normalize(params.get("q") or "")
+    if q:
+        qs = qs.filter(Q(headword__startswith=q) | Q(pk__in=senses.filter(meaning_uz_short__icontains=q).values("entry")))
+
+    def number(name, default, high):
+        try:
+            return min(max(int(params.get(name, default)), 1), high)
+        except (TypeError, ValueError):
+            return default
+
+    size, page = number("page_size", 20, 100), number("page", 1, 100000)
+    order = [F("frequency_rank").asc(nulls_last=True), "headword"] if ordering == "frequency" else ["headword"]
+    count = qs.count()
+    rows = list(qs.order_by(*order).prefetch_related("senses__thumbnail", "senses__scenarios__illustration")
+                [(page - 1) * size:page * size])
+    saved = set(UserWord.objects.filter(user=user, sense__entry__in=rows).values_list("sense_id", flat=True))
+    return {"count": count, "page": page, "page_size": size, "has_next": page * size < count,
+            "items": [present.browse_row(e, saved, request) for e in rows]}
+
+
+def bands(user) -> list:
+    """Chastota guruhlari: nechta so'z bor va foydalanuvchi nechtasini saqlagan."""
+    totals = dict(_published().order_by().values_list("frequency_band").annotate(n=Count("id", distinct=True)))
+    mine = dict(DictionaryEntry.objects.filter(senses__user_words__user=user).order_by()
+                .values_list("frequency_band").annotate(n=Count("id", distinct=True)))
+    low, out = 1, []
+    for value in DictionaryEntry.Band.values:
+        out.append({"band": value, "from": low, "to": value, "words": totals.get(value, 0), "saved": mine.get(value, 0)})
+        low = value + 1
+    return out
 
 
 def record_recent(user, query: str, entry=None):

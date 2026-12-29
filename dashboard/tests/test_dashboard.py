@@ -293,6 +293,24 @@ class AnalyticsTests(Base):
         self.assertEqual(self.api.get(f"{API}/activity/?kinds=nope").status_code, 400)
         self.assertEqual(self.api.get(f"{API}/activity/?before=kecha").status_code, 400)
 
+    def test_dictionary_progress_and_frequency_filters(self):
+        cache.clear()
+        for word, level, source in (("time", "A1", "pack"), ("borrow", "A2", "curated"), ("zzword", "", "ai")):
+            Sense.objects.create(entry=DictionaryEntry.objects.create(headword=word, source=source), pos="noun",
+                                 word_display=word, meaning_uz_short="ma’no", level=level)
+        d = self.api.get(f"{API}/dictionary/progress/").json()
+        self.assertEqual((d["target"], d["added"], d["total"], d["last_hour"]), (3000, 1, 3, 1))
+        self.assertEqual((d["bands"][0]["band"], d["bands"][0]["added"]), (500, 1))
+        self.assertEqual(sum(b["target"] for b in d["bands"]), 3000)
+        self.assertEqual([w["word"] for w in d["latest"]], ["time"])
+        rows = self.api.get(f"{API}/resources/entries/").json()["results"]
+        self.assertEqual([r["headword"] for r in rows], ["time", "borrow", "zzword"])  # chastota tartibida
+        self.assertEqual((rows[0]["levels"], rows[0]["meanings"]), ("A1", "ma’no"))
+        for query, expected in (("frequency_band=500", ["time"]), ("senses__level=A2", ["borrow"]),
+                                ("source=pack", ["time"])):
+            found = self.api.get(f"{API}/resources/entries/?{query}").json()["results"]
+            self.assertEqual([r["headword"] for r in found], expected, query)
+
     def test_conversation_detail_regenerate_and_delete(self):
         url = f"{API}/conversations/{self.conv.pk}/"
         d = self.api.get(url).json()

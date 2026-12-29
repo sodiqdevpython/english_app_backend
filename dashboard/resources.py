@@ -9,7 +9,7 @@ from typing import Callable
 from django.contrib.admin.models import LogEntry
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
-from django.db.models import Count
+from django.db.models import Count, F
 
 from accounts.models import TelegramAccount
 from learning.models import (
@@ -23,8 +23,9 @@ from speaking.models import (
 )
 from vocab.models import (
     ContextScene, DictionaryEntry, GenerationJob, Illustration, RecentSearch, ReviewSession, Scenario, Sense, Story,
-    UserWord, VocabSettings,
+    UserWord, VocabPack, VocabSettings,
 )
+from vocab.services.present import sense_image
 
 from .errors import BadAction
 from .models import Message
@@ -53,6 +54,7 @@ class Resource:
     filters: list = field(default_factory=list)
     ordering: list = field(default_factory=lambda: ["-id"])
     select: list = field(default_factory=list)
+    prefetch: list = field(default_factory=list)
     base: dict = field(default_factory=dict)  # doimiy filtr: bo'limda faqat shu shartga mos yozuvlar ko'rinadi
     annotate: dict = field(default_factory=dict)
     extra: dict = field(default_factory=dict)  # nom -> (sarlavha, tur, funksiya(obj))
@@ -336,14 +338,27 @@ register(Resource(
 # ---------------------------------------------------------------- lug'at
 
 ENTRY = DictionaryEntry
+
+
+def _entry_picture(entry):
+    picture = next((ill for s in entry.senses.all() if (ill := sense_image(s))), None)
+    return picture.file.url if picture and picture.file else None
+
+
 register(Resource(
     "entries", ENTRY, "Lug'at",
-    list=["headword", "ipa", "n_senses", "n_learners", "source", "status", "created_by", "created_at"],
-    form=["headword", "ipa", "source", "status"], readonly=["created_by", "created_at", "updated_at"],
-    search=["headword", "senses__meaning_uz_short"], filters=["status", "source"], ordering=["headword"],
-    select=["created_by"],
+    list=["frequency_rank", "picture", "headword", "meanings", "levels", "ipa", "n_senses", "n_learners", "source", "status", "created_at"],
+    form=["headword", "ipa", "frequency_rank", "source", "status"],
+    readonly=["frequency_band", "frequency_pm", "created_by", "created_at", "updated_at"],
+    search=["headword", "senses__meaning_uz_short"],
+    filters=["frequency_band", "senses__level", "senses__pos", "source", "status"],
+    ordering=[F("frequency_rank").asc(nulls_last=True), "headword"], select=["created_by"],
+    prefetch=["senses__thumbnail", "senses__scenarios__illustration"],
     annotate={"n_senses": Count("senses", distinct=True), "n_learners": Count("senses__user_words", distinct=True)},
-    extra={"n_senses": ("Ma'nolar", "number", None), "n_learners": ("O'rganayotganlar", "number", None)},
+    extra={"n_senses": ("Ma'nolar", "number", None), "n_learners": ("O'rganayotganlar", "number", None),
+           "picture": ("Rasm", "image", _entry_picture),
+           "meanings": ("Ma'nosi", "text", lambda o: "; ".join(s.meaning_uz_short for s in o.senses.all())),
+           "levels": ("Daraja", "text", lambda o: ", ".join(sorted({s.level for s in o.senses.all() if s.level})))},
     chart=("top", "n_learners"), children=[("senses", "entry")],
     actions={
         "publish": Action("E'lon qilish", _set_flag("status", ENTRY.Status.PUBLISHED, "{n} ta so'z e'lon qilindi.")),
@@ -388,6 +403,11 @@ register(Resource(
     form=["file", "kind", "sense", "alt_uz", "prompt", "source"], readonly=["created_at"],
     search=["alt_uz", "prompt", "file", "sense__word_display"], filters=["kind", "source", "sense"],
     select=["sense"], clean=_clean_illustration,
+))
+register(Resource(
+    "packs", VocabPack, "Lug'at", list=["name", "n_words", "error", "updated_at"], search=["name", "words"],
+    ordering=["name"], create=False, delete=False,
+    extra={"n_words": ("So'zlar", "number", lambda o: len(o.words))},
 ))
 register(Resource(
     "user-words", UserWord, "Lug'at",

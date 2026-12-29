@@ -8,7 +8,7 @@ export interface Me {
   username: string
   name: string
   is_superuser: boolean
-  can: Record<'users' | 'add_users' | 'activity' | 'costs' | 'speaking' | 'messages' | 'send', boolean>
+  can: Record<'users' | 'add_users' | 'activity' | 'costs' | 'speaking' | 'dictionary' | 'messages' | 'send', boolean>
   options: { levels: string[]; interests: string[] }
 }
 export interface Page<T> {
@@ -380,4 +380,17 @@ export interface ConversationDetail {
     content: ReportContent
   } | null
   can: { change: boolean; delete: boolean }
+}
+
+/** 3000 ta eng zarur so'zning lug'atga qo'shilib borishi */
+export interface DictionaryProgress {
+  target: number
+  added: number
+  total: number
+  complete: boolean
+  last_hour: number
+  senses: number
+  images: number
+  bands: { band: number; label: string; target: number; added: number }[]
+  latest: { id: number; word: string; meaning: string; image: string | null }[]
 }

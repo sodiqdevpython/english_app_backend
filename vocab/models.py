@@ -40,6 +40,7 @@ class VocabSettings(models.Model):
 class Source(models.TextChoices):
     CURATED = "curated", "Qo'lda tayyorlangan"
     AI = "ai", "AI"
+    PACK = "pack", "3000 so'z to'plami"
 
 
 class Illustration(models.Model):
@@ -76,8 +77,24 @@ class DictionaryEntry(models.Model):
         DRAFT = "draft", "Qoralama"
         PUBLISHED = "published", "E'lon qilingan"
 
+    class Band(models.IntegerChoices):
+        """Chastota guruhi: qiymat — guruhdagi eng katta o'rin."""
+
+        TOP_500 = 500, "1–500 (eng ko'p uchraydigan)"
+        TOP_1000 = 1000, "501–1000"
+        TOP_2000 = 2000, "1001–2000"
+        TOP_3000 = 3000, "2001–3000"
+        TOP_5000 = 5000, "3001–5000"
+        TOP_10000 = 10000, "5001–10 000"
+
     headword = models.CharField("So'z", max_length=64, unique=True)
     ipa = models.CharField("Talaffuz (IPA)", max_length=64, blank=True)
+    frequency_rank = models.PositiveIntegerField(
+        "Chastota o'rni", null=True, blank=True, db_index=True,
+        help_text="1 — ingliz tilida eng ko'p uchraydigan so'z. Bo'sh qoldirilsa, ro'yxatdan o'zi topiladi.")
+    frequency_pm = models.FloatField("1 mln so'zda (marta)", null=True, blank=True)
+    frequency_band = models.PositiveIntegerField("Chastota", choices=Band.choices, null=True, blank=True, db_index=True,
+                                                 editable=False)
     source = models.CharField("Manba", max_length=16, choices=Source.choices, default=Source.CURATED)
     status = models.CharField("Holat", max_length=16, choices=Status.choices, default=Status.PUBLISHED)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="Yaratgan", null=True, blank=True,
@@ -94,7 +111,12 @@ class DictionaryEntry(models.Model):
         return self.headword
 
     def save(self, *args, **kwargs):
+        from .services import frequency
+
         self.headword = (self.headword or "").strip().lower()
+        if self.frequency_rank is None:
+            self.frequency_rank, self.frequency_pm = frequency.lookup(self.headword)
+        self.frequency_band = frequency.band(self.frequency_rank)
         super().save(*args, **kwargs)
 
 
@@ -184,6 +206,24 @@ class ContextScene(models.Model):
 
     def __str__(self):
         return f"{self.sense.word_display}: {self.narration_en[:50]}"
+
+
+class VocabPack(models.Model):
+    """Tayyor so'zlar to'plami (vocab/seed/packs/NNNN.json) qaysi holatda yuklangani."""
+
+    name = models.CharField("Fayl", max_length=64, unique=True)
+    sha1 = models.CharField("To'liq yuklangan nusxa (SHA-1)", max_length=40, blank=True)
+    words = models.JSONField("Yuklangan so'zlar {so'z: hash}", default=dict, blank=True)
+    error = models.TextField("Xatolar", blank=True)
+    updated_at = models.DateTimeField("Yangilangan", auto_now=True)
+
+    class Meta:
+        verbose_name = "So'zlar to'plami"
+        verbose_name_plural = "So'zlar to'plamlari"
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
 
 
 class UserWord(models.Model):

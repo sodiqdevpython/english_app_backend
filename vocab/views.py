@@ -80,6 +80,18 @@ class DictionarySearchView(APIView):
         return Response(dictionary.search(request.user, request.query_params.get("q", ""), request))
 
 
+class DictionaryWordsView(APIView):
+    """Lug'at ro'yxati: ?band=500,1000&level=A1&pos=noun&saved=false&q=&ordering=frequency|alphabet&page=&page_size="""
+
+    def get(self, request):
+        return Response(dictionary.browse(request.user, request.query_params, request))
+
+
+class DictionaryBandsView(APIView):
+    def get(self, request):
+        return Response(dictionary.bands(request.user))
+
+
 class RecentSearchesView(APIView):
     def get(self, request):
         try:

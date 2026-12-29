@@ -1,0 +1,31 @@
+import { Activity, BookOpen, Clapperboard, Database, Home, Languages, MessageSquareText, Mic, ServerCog, Settings, TrendingUp, Users, Wallet, } from 'lucide-react';
+export const MAIN = [
+    { label: 'Bosh sahifa', to: '/', icon: Home, show: () => true },
+    { label: 'Foydalanuvchilar', to: '/users', icon: Users, show: (me) => me.can.users },
+    { label: 'Speaking tahlili', to: '/speaking', icon: TrendingUp, show: (me) => me.can.speaking },
+    { label: 'Xabarlar', to: '/messages', icon: MessageSquareText, show: (me) => me.can.messages },
+    { label: 'Faollik', to: '/activity', icon: Activity, show: (me) => me.can.users && me.can.activity },
+    { label: 'Xarajatlar', to: '/costs', icon: Wallet, show: (me) => me.can.costs },
+];
+export const CONTENT = [
+    { label: 'Kurslar', icon: BookOpen, resources: ['courses', 'lessons', 'tasks', 'questions', 'categories'] },
+    {
+        label: 'Speaking',
+        icon: Mic,
+        resources: ['conversations', 'reports', 'practice-topics', 'practice-phrases', 'ielts-topics', 'ielts-questions', 'topics'],
+    },
+    { label: 'Lug‘at', icon: Languages, resources: ['entries', 'senses', 'scenarios', 'context-scenes', 'illustrations'] },
+    { label: 'Shadowing', icon: Clapperboard, resources: ['videos', 'segments'] },
+];
+export const SYSTEM = [
+    {
+        label: 'O‘quvchi yozuvlari',
+        icon: Database,
+        resources: [
+            'daily-activity', 'enrollments', 'lesson-progress', 'task-attempts', 'user-words', 'review-sessions', 'stories',
+            'generation-jobs', 'searches', 'shadowing-sessions', 'shadowing-progress',
+        ],
+    },
+    { label: 'Tizim', icon: ServerCog, resources: ['costs', 'daily-costs', 'messages', 'telegram', 'devices', 'audit'] },
+];
+export const SETTINGS = { label: 'Sozlamalar', to: '/settings', icon: Settings };
