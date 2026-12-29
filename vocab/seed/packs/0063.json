@@ -1,0 +1,2119 @@
+{
+ "words": [
+  {
+   "word": "ray",
+   "ipa": "/reɪ/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "ray",
+     "level": "A2",
+     "short": "nur, yorug‘lik nuri",
+     "full": "nur, yorug‘lik yoki issiqlik nuri (ingichka chiziq bo‘lib tushadigan)",
+     "def": "a thin line of light or heat that comes from the sun or another place",
+     "examples": [
+      [
+       "The first rays of the sun woke me up.",
+       "rays",
+       "Quyoshning ilk nurlari meni uyg‘otdi."
+      ],
+      [
+       "Not one ray of light came into the room.",
+       "ray",
+       "Xonaga birorta ham yorug‘lik nuri tushmasdi."
+      ]
+     ],
+     "synonyms": [
+      "beam"
+     ],
+     "general": {
+      "pic": [
+       "bg attic",
+       "dim o=.45",
+       "<circle cx=\"400\" cy=\"276\" r=\"54\" fill=\"#FFF8D2\"/><path d=\"M400 222V330M346 276H454\" stroke=\"#6B5A66\" stroke-width=\"7\"/><polygon points=\"436,236 366,318 470,560 730,560\" fill=\"#FFF2A8\" opacity=\".75\"/>",
+       "girl 225 545 point surprised look=right s=1.25",
+       "stars-fx 590 470 s=.5 c=gold"
+      ],
+      "alt": "Qorong‘i chordoqda qiz derazadan tushayotgan yorug‘likni ko‘rsatyapti.",
+      "en": "A ray of light comes through the small window.",
+      "hl": "ray",
+      "uz": "Kichkina derazadan yorug‘lik nuri tushib turibdi.",
+      "explain": "Rasmdagi vaziyat: chordoq qorong‘i, faqat derazadan ingichka yorug‘lik chizig‘i tushyapti.",
+      "clue": "Rasmga yana qarang: xona qorong‘i, faqat derazadan bitta sariq chiziq tushyapti. Bu yorug‘lik chizig‘i nima deyiladi?"
+     },
+     "funny": {
+      "pic": [
+       "bg cave",
+       "dim o=.45",
+       "<polygon points=\"600,0 690,0 520,470 250,470\" fill=\"#FFF2A8\" opacity=\".85\"/>",
+       "bat-animal 390 430 s=2.4",
+       "sunglasses 390 308 s=1.15 ns"
+      ],
+      "alt": "G‘orda qora ko‘zoynak taqqan ko‘rshapalakka quyosh nuri tushyapti.",
+      "en": "The bat wears sunglasses because of one ray of sunlight.",
+      "hl": "ray",
+      "uz": "Ko‘rshapalak bittagina quyosh nuri tufayli qora ko‘zoynak taqib olgan.",
+      "explain": "Rasmdagi vaziyat: qorong‘i g‘orga ingichka yorug‘lik chizig‘i tushgan, ko‘rshapalak esa undan ko‘zini yashiryapti.",
+      "clue": "Rasmga yana qarang: g‘or qorong‘i, tepadan bittagina yorug‘ chiziq tushyapti. Ko‘rshapalak nimadan qochib ko‘zoynak taqqan?"
+     },
+     "scene": {
+      "pic": [
+       "bg park c=grey",
+       "<polygon points=\"380,130 440,130 540,540 300,540\" fill=\"#FFE680\" opacity=\".75\"/>",
+       "cloud-dark 250 200 s=1.8",
+       "cloud-dark 570 200 s=1.8",
+       "sunflower 420 540 s=1.2",
+       "girl 170 550 happy point look=right s=1.15"
+      ],
+      "alt": "Bulutlar orasidan tushgan yorug‘lik bitta gulni yoritib turibdi.",
+      "story": "It was cloudy all day. Now there is a small hole in the clouds, and one flower is in the light.",
+      "answer": "A warm ray of sun falls on the flower.",
+      "hl": "ray",
+      "explain": "Bulutlar orasidan bitta yorug‘ chiziq tushyapti, shuning uchun “ray” mos: xuddi g‘ordagi ko‘rshapalakka tushgan yorug‘lik kabi.",
+      "hint": "Yordam: bu so‘zni avval g‘orda qora ko‘zoynak taqqan ko‘rshapalak rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "busy",
+   "ipa": "/ˈbɪz.i/",
+   "senses": [
+    {
+     "pos": "adjective",
+     "show": "busy",
+     "level": "A1",
+     "short": "band, ishi ko‘p",
+     "full": "band, ishi ko‘p, bo‘sh vaqti yo‘q",
+     "def": "having a lot of things to do; not free",
+     "examples": [
+      [
+       "I am busy today, but I am free tomorrow.",
+       "busy",
+       "Bugun bandman, lekin ertaga bo‘shman."
+      ],
+      [
+       "Mum is busy in the kitchen.",
+       "busy",
+       "Oyim oshxonada ish bilan band."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg room",
+       "office-chair 400 540 s=1.05",
+       "woman 400 540 sit call hold=phone*.8 rh=.68,-.2 worried suit hair=bun look=downright s=1.25 key=nodira",
+       "office-desk 410 565 s=1.4",
+       "laptop 535 392 s=1",
+       "paper-stack 270 392 s=1.4",
+       "paper-stack 270 344 s=1.3",
+       "paper-stack 270 300 s=1.2"
+      ],
+      "alt": "Nodiraning stolida qog‘ozlar uyulib yotibdi, o‘zi telefonda gaplashyapti.",
+      "en": "Nodira is very busy at work today.",
+      "hl": "busy",
+      "uz": "Nodira bugun ishda juda band.",
+      "explain": "Rasmdagi vaziyat: stolda qog‘oz ko‘p, noutbuk ochiq, Nodira esa telefonda ham gaplashyapti.",
+      "clue": "Rasmga yana qarang: qog‘ozlar uyulib yotibdi, noutbuk ochiq, telefonda ham gaplashish kerak. Nodira hozir dam ola oladimi?"
+     },
+     "funny": {
+      "pic": [
+       "bg kitchen",
+       "octopus 400 510 s=2.5",
+       "broom 150 550 s=1.05 r=-8",
+       "pan 250 250 s=1.1",
+       "phone-ringing 560 230 s=1",
+       "iron 250 560 s=1",
+       "watering-can 660 420 s=1",
+       "book-open 400 575 s=1.1",
+       "baby-bottle 560 560 s=.9",
+       "cup 160 330 s=1.2"
+      ],
+      "alt": "Sakkizoyoq oshxonada birdaniga sakkizta ish qilyapti.",
+      "en": "The octopus is busy with eight jobs at once.",
+      "hl": "busy",
+      "uz": "Sakkizoyoq birdaniga sakkizta ish bilan band.",
+      "explain": "Rasmdagi vaziyat: sakkizoyoqning har bir oyog‘i alohida ish qilyapti, dam olishga vaqti yo‘q.",
+      "clue": "Rasmga yana qarang: sakkizoyoqning birorta ham oyog‘i bo‘sh emas. Ishi shuncha ko‘p bo‘lsa, u qanday?"
+     },
+     "scene": {
+      "pic": [
+       "bg room c=mint",
+       "stove 610 540 s=1.35",
+       "pot-open 610 362 s=1.05",
+       "father 390 550 call hold=phone*.8 rh=.68,-.2 worried apron look=left s=1.2 skin=2 hair=short:brown",
+       "baby 185 550 stand cry s=1.45 skin=2",
+       "drop 118 450 s=.36 ns r=25",
+       "drop 252 450 s=.36 ns r=-25"
+      ],
+      "alt": "Dada telefonda gaplashyapti, qozon qaynayapti, chaqaloq esa yig‘layapti.",
+      "story": "Dad is cooking lunch and talking on the phone. The baby is crying, too.",
+      "answer": "Dad is very busy now.",
+      "hl": "busy",
+      "explain": "Dadaning birdaniga uchta ishi bor, shuning uchun “busy” mos: xuddi sakkizta ish qilayotgan sakkizoyoq kabi.",
+      "hint": "Yordam: bu so‘zni avval sakkizta ish qilayotgan sakkizoyoq rasmi bilan o‘rgangansiz."
+     }
+    },
+    {
+     "pos": "adjective",
+     "show": "busy",
+     "level": "A2",
+     "short": "gavjum, serqatnov",
+     "full": "gavjum, serqatnov (odam yoki mashina ko‘p bo‘lgan joy haqida)",
+     "def": "(of a place) full of people or cars",
+     "examples": [
+      [
+       "The shops are always busy on Saturdays.",
+       "busy",
+       "Shanba kunlari do‘konlar doim gavjum bo‘ladi."
+      ],
+      [
+       "Be careful, this is a busy road.",
+       "busy",
+       "Ehtiyot bo‘ling, bu serqatnov yo‘l."
+      ]
+     ],
+     "synonyms": [
+      "crowded"
+     ],
+     "general": {
+      "pic": [
+       "bg city",
+       "bus 230 440 s=.72",
+       "taxi 590 440 s=.72",
+       "car 180 510 s=.8 c=blue",
+       "van 520 512 s=.8",
+       "crowd 400 590 n=5 w=640 s=.62 who=man+woman"
+      ],
+      "alt": "Ko‘chada mashinalar va odamlar juda ko‘p.",
+      "en": "This street is always busy in the morning.",
+      "hl": "busy",
+      "uz": "Bu ko‘cha ertalab doim gavjum bo‘ladi.",
+      "explain": "Rasmdagi vaziyat: yo‘l avtobus va mashinalarga, chekkasi esa odamlarga to‘la.",
+      "clue": "Rasmga yana qarang: yo‘l mashinalarga to‘la, chekkada odamlar ham ko‘p. Ertalab bu ko‘cha qanday bo‘ladi?"
+     },
+     "funny": {
+      "pic": [
+       "bg desert",
+       "<rect x=\"0\" y=\"470\" width=\"800\" height=\"110\" fill=\"#6B6A78\"/><path d=\"M0 525H800\" stroke=\"#FFFFFF\" stroke-width=\"7\" stroke-dasharray=\"46 34\"/>",
+       "camel 110 545 s=1.05 bored hat=cap:red",
+       "camel 330 545 s=1.05 angry",
+       "camel 550 545 s=1.05 sleepy hat=headphones",
+       "traffic-light-red 730 560 s=1.25"
+      ],
+      "alt": "Cho‘ldagi yo‘lda tuyalar svetofor oldida tizilib turibdi.",
+      "en": "The desert road is busy with camels today.",
+      "hl": "busy",
+      "uz": "Bugun cho‘ldagi yo‘l tuyalar bilan gavjum.",
+      "explain": "Rasmdagi vaziyat: cho‘ldagi yo‘l tuyalarga to‘lib ketgan, ular svetofor oldida navbat kutyapti.",
+      "clue": "Rasmga yana qarang: cho‘lda bitta yo‘l bor, unda esa tuyalar tizilishib turibdi. Yo‘l bugun qanday?"
+     },
+     "scene": {
+      "pic": [
+       "bg station",
+       "crowd 400 500 n=5 w=600 s=.8 who=businessman+woman",
+       "man 200 565 run worried hold=briefcase s=1.05",
+       "woman 560 565 run worried coat s=1.05"
+      ],
+      "alt": "Vokzalda ko‘p odam poyezdga shoshilyapti.",
+      "story": "It is Monday morning. Hundreds of people are running to their trains.",
+      "answer": "The station is very busy.",
+      "hl": "busy",
+      "explain": "Vokzal odamlarga to‘la, shuning uchun “busy” mos: xuddi tuyalarga to‘lgan cho‘ldagi yo‘l kabi.",
+      "hint": "Yordam: bu so‘zni avval cho‘ldagi svetofor oldida turgan tuyalar rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "medicine",
+   "ipa": "/ˈmed.ɪ.sən/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "medicine",
+     "level": "A1",
+     "short": "dori, dori-darmon",
+     "full": "dori, dori-darmon (kasallikni davolash uchun ichiladigan)",
+     "def": "something that you take when you are ill to feel better",
+     "examples": [
+      [
+       "Take this medicine twice a day.",
+       "medicine",
+       "Bu dorini kuniga ikki mahal iching."
+      ],
+      [
+       "Keep all medicine away from children.",
+       "medicine",
+       "Hamma dorilarni bolalardan uzoqda saqlang."
+      ]
+     ],
+     "synonyms": [
+      "drug"
+     ],
+     "general": {
+      "pic": [
+       "bg doctor-room",
+       "doctor 280 545 give hold=medicine-bottle:red*1.4 happy look=right s=1.15",
+       "girl 540 550 flip sick offer look=left s=1.3 key=anna"
+      ],
+      "alt": "Shifokor kasal qizga dori shishasini uzatyapti.",
+      "en": "The doctor gives Anna medicine for her cough.",
+      "hl": "medicine",
+      "uz": "Shifokor Annaga yo‘talga qarshi dori beryapti.",
+      "explain": "Rasmdagi vaziyat: Anna kasal, shifokor esa uni tuzatadigan shishani uzatyapti.",
+      "clue": "Rasmga yana qarang: Anna yo‘talyapti, shifokor unga kichkina shisha uzatyapti. Shishaning ichida nima bor?"
+     },
+     "funny": {
+      "pic": [
+       "bg hospital",
+       "medicine-bottle 135 560 s=2.6 c=red",
+       "mr-giraffe 400 560 sick s=1.3 side look=right",
+       "nurse 695 555 flip hold=spoon*1.8@88 rh=1.0,.36 look=left happy s=1.12"
+      ],
+      "alt": "Hamshira tomog‘i og‘rigan jirafaga katta qoshiqda dori beryapti.",
+      "en": "The giraffe needs a lot of medicine for its long throat.",
+      "hl": "medicine",
+      "uz": "Jirafaning uzun tomog‘i uchun juda ko‘p dori kerak.",
+      "explain": "Rasmdagi vaziyat: jirafaning tomog‘i og‘riyapti, bo‘yni uzun, shuning uchun unga ulkan shisha olib kelishgan.",
+      "clue": "Rasmga yana qarang: jirafaning tomog‘i og‘riyapti, yonida esa ulkan shisha turibdi. Hamshira unga nima ichiryapti?"
+     },
+     "scene": {
+      "pic": [
+       "bg bedroom",
+       "armchair 540 545 s=1.2",
+       "grandpa 540 545 sit sick seat=90 s=1.1 look=left",
+       "nurse 250 550 hold hold=tray happy look=right s=1.15",
+       "glass-water 215 395 s=1",
+       "pills 285 397 s=.8"
+      ],
+      "alt": "Hamshira kasal boboga suv va dori olib keldi.",
+      "story": "Grandpa has a high temperature. The nurse brings him a glass of water and some pills.",
+      "answer": "Grandpa must take his medicine.",
+      "hl": "medicine",
+      "explain": "Bobo tuzalishi uchun shuni ichishi kerak, shuning uchun “medicine” mos: xuddi tomog‘i og‘rigan jirafa ichgan narsa kabi.",
+      "hint": "Yordam: bu so‘zni avval tomog‘i og‘rigan jirafa rasmi bilan o‘rgangansiz."
+     }
+    },
+    {
+     "pos": "noun",
+     "show": "medicine",
+     "level": "B1",
+     "short": "tibbiyot",
+     "full": "tibbiyot (kasalliklarni o‘rganish va davolash ilmi)",
+     "def": "the study of illnesses and how to treat sick people",
+     "examples": [
+      [
+       "My sister studies medicine in Tashkent.",
+       "medicine",
+       "Singlim Toshkentda tibbiyot sohasida o‘qiydi."
+      ],
+      [
+       "Modern medicine saves many lives.",
+       "medicine",
+       "Zamonaviy tibbiyot ko‘p odamlarning hayotini saqlab qoladi."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg classroom",
+       "brain 300 210 s=.95 ns",
+       "heart-organ 400 220 s=.95 ns",
+       "lungs 505 220 s=.95 ns",
+       "skeleton 600 550 s=1.08",
+       "man 330 555 labcoat hold2=book*1.1 lh=-.6,.6 happy point look=right s=1.1 hair=short:black"
+      ],
+      "alt": "Oq xalatli talaba skeletni ko‘rsatyapti, doskada yurak, miya va o‘pka rasmi bor.",
+      "en": "Jasur studies medicine at university.",
+      "hl": "medicine",
+      "uz": "Jasur universitetda tibbiyot sohasida o‘qiydi.",
+      "explain": "Rasmdagi vaziyat: Jasur oq xalatda, u odam tanasi va kasalliklarni o‘rganib, shifokor bo‘ladi.",
+      "clue": "Rasmga yana qarang: doskada yurak va miya, yonida skelet, talaba esa oq xalatda. U qaysi fanni o‘qiyapti?"
+     },
+     "funny": {
+      "pic": [
+       "bg plain-mint",
+       "skeleton 540 550 s=1.25",
+       "mr-dog 260 555 labcoat stetho love look=right s=1.5 hold=bone*1",
+       "books 690 555 s=1.2",
+       "hearts 400 200 s=1"
+      ],
+      "alt": "Oq xalatli it skeletga mehr bilan qarab turibdi.",
+      "en": "The dog studies medicine because it loves bones.",
+      "hl": "medicine",
+      "uz": "It suyaklarni yaxshi ko‘rgani uchun tibbiyot sohasida o‘qiyapti.",
+      "explain": "Rasmdagi vaziyat: it oq xalat kiyib, stetoskop taqib olgan, lekin uni faqat skeletning suyaklari qiziqtiradi.",
+      "clue": "Rasmga yana qarang: it oq xalat va stetoskopda, u shifokor bo‘lmoqchi. Buning uchun u qaysi sohada o‘qiyapti?"
+     },
+     "scene": {
+      "pic": [
+       "bg room c=lilac",
+       "think 590 230 item=heart-organ+brain w=250 to=440,300",
+       "chair 340 545 s=1.1",
+       "woman 340 545 sit read hold=book-open*.8 rh=.25,.75 lh=-.25,.75 hair=long:black s=1.2 look=down key=laylo",
+       "books 560 550 s=1.4"
+      ],
+      "alt": "Laylo kitob o‘qib, yurak va miya haqida o‘ylayapti.",
+      "story": "Laylo wants to be a doctor. Every evening she reads about the heart and the brain.",
+      "answer": "Laylo is studying medicine.",
+      "hl": "medicine",
+      "explain": "Laylo shifokor bo‘lish uchun o‘qiyapti, shuning uchun “medicine” mos: xuddi oq xalat kiygan it kabi.",
+      "hint": "Yordam: bu so‘zni avval skeletga mehr bilan qaragan oq xalatli it rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "shirt",
+   "ipa": "/ʃɜːt/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "shirt",
+     "level": "A1",
+     "short": "ko‘ylak (erkaklarniki)",
+     "full": "ko‘ylak (yoqali, oldi tugmali; asosan erkaklarniki)",
+     "def": "a piece of clothing for the top part of the body, with buttons and a collar",
+     "examples": [
+      [
+       "He wears a white shirt to work.",
+       "shirt",
+       "U ishga oq ko‘ylak kiyib boradi."
+      ],
+      [
+       "This shirt is too big for me.",
+       "shirt",
+       "Bu ko‘ylak menga juda katta."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg clothes-shop",
+       "woman 540 550 hold hold=shirt:blue*1.1 rh=.3,.95 lh=-.3,.95 happy look=left s=1.2 top=cream hair=bun",
+       "man 250 550 give hold=money*1.2 happy look=right s=1.2 top=grey"
+      ],
+      "alt": "Sotuvchi ko‘k ko‘ylakni ushlab turibdi, Sardor esa pul uzatyapti.",
+      "en": "Sardor is buying a blue shirt.",
+      "hl": "shirt",
+      "uz": "Sardor ko‘k ko‘ylak sotib olyapti.",
+      "explain": "Rasmdagi vaziyat: sotuvchi ayol tugmali ko‘k kiyimni ko‘rsatyapti, Sardor unga pul beryapti.",
+      "clue": "Rasmga yana qarang: sotuvchining qo‘lidagi ko‘k kiyimning yoqasi va tugmalari bor. Sardor nima sotib olyapti?"
+     },
+     "funny": {
+      "pic": [
+       "bg plain-peach",
+       "<path d=\"M400 300 V500 C400 580 470 575 540 560 S660 520 720 560\" fill=\"none\" stroke=\"#4FA85B\" stroke-width=\"46\" stroke-linecap=\"round\"/>",
+       "shirt 400 540 s=2.5 c=sky",
+       "<path d=\"M400 262 C385 215 425 200 412 150\" fill=\"none\" stroke=\"#4FA85B\" stroke-width=\"50\" stroke-linecap=\"round\"/><ellipse cx=\"418\" cy=\"130\" rx=\"66\" ry=\"44\" fill=\"#4FA85B\"/><circle cx=\"396\" cy=\"112\" r=\"15\" fill=\"#FFFFFF\"/><circle cx=\"440\" cy=\"112\" r=\"15\" fill=\"#FFFFFF\"/><circle cx=\"392\" cy=\"116\" r=\"7\" fill=\"#2C2844\"/><circle cx=\"436\" cy=\"116\" r=\"7\" fill=\"#2C2844\"/><path d=\"M398 148 Q418 136 440 148\" fill=\"none\" stroke=\"#2C2844\" stroke-width=\"5\" stroke-linecap=\"round\"/>",
+       "question 600 220 s=1"
+      ],
+      "alt": "Ilon yengli ko‘ylak kiyib olgan, yenglari bo‘sh osilib turibdi.",
+      "en": "The snake is wearing a shirt, but it has no arms.",
+      "hl": "shirt",
+      "uz": "Ilon ko‘ylak kiyib olgan, lekin uning qo‘llari yo‘q.",
+      "explain": "Rasmdagi vaziyat: ilon yengli kiyim kiygan, yenglari esa bo‘sh osilib turibdi.",
+      "clue": "Rasmga yana qarang: ilonning ustida yoqali, tugmali kiyim bor, yenglari esa bo‘sh. Ilon nima kiyib olgan?"
+     },
+     "scene": {
+      "pic": [
+       "bg restaurant",
+       "man 400 565 worried look=down shirt top=white bottom=navy hold=hot-dog*1.1 rh=.95,.1 lh=-.75,.45 s=1.4 key=bobur",
+       "<path d=\"M385 326 q18 -14 34 2 q14 18 -4 30 q-8 14 -20 4 q-26 -10 -10 -36z\" fill=\"#D9342B\"/>"
+      ],
+      "alt": "Boburning oq kiyimiga ketchup tomgan.",
+      "story": "Bobur has dropped ketchup on himself. There is a big red spot on his chest.",
+      "answer": "Bobur needs a clean shirt.",
+      "hl": "shirt",
+      "explain": "Dog‘ yoqali, tugmali kiyimga tushgan, shuning uchun “shirt” mos: xuddi qo‘lsiz ilon kiygan kiyim kabi.",
+      "hint": "Yordam: bu so‘zni avval yenglari bo‘sh osilgan ilon rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "liberal",
+   "ipa": "/ˈlɪb.ər.əl/",
+   "senses": [
+    {
+     "pos": "adjective",
+     "show": "liberal",
+     "level": "B2",
+     "short": "erkin fikrli, liberal",
+     "full": "erkin fikrli, liberal (yangi va boshqacha qarashlarni qabul qiladigan)",
+     "def": "happy to accept new ideas and other ways of living; not strict",
+     "examples": [
+      [
+       "My parents are liberal and let me choose.",
+       "liberal",
+       "Ota-onam erkin fikrli, tanlashni o‘zimga qo‘yib berishadi."
+      ],
+      [
+       "She has liberal ideas about education.",
+       "liberal",
+       "Uning ta’lim haqidagi qarashlari erkin."
+      ]
+     ],
+     "synonyms": [
+      "open-minded",
+      "tolerant"
+     ],
+     "general": {
+      "pic": [
+       "bg living-room",
+       "grandma 290 550 clap laugh look=right s=1.2",
+       "teen 520 550 happy proud hair=spiky:green hips look=left s=1.15 hoodie top=black"
+      ],
+      "alt": "Buvi yashil sochli Semga qarab quvonib qarsak chalyapti.",
+      "en": "Our liberal grandma likes Sam's green hair.",
+      "hl": "liberal",
+      "uz": "Erkin fikrli buvimizga Semning yashil sochi yoqadi.",
+      "explain": "Rasmdagi vaziyat: buvi yoshlarning g‘alati soch rangiga jahl qilmayapti, aksincha, quvonyapti.",
+      "clue": "Rasmga yana qarang: buvi yashil sochni ko‘rib urishmadi, qarsak chaldi. U qanday buvi ekan?"
+     },
+     "funny": {
+      "pic": [
+       "bg castle-hall",
+       "throne 500 540 s=1.25",
+       "mr-goat 500 540 sit seat=105 proud s=1.3",
+       "king 230 550 laugh clap look=right s=1.15"
+      ],
+      "alt": "Echki taxtda o‘tiribdi, qirol esa kulib qarsak chalyapti.",
+      "en": "The liberal king lets a goat sit on his throne.",
+      "hl": "liberal",
+      "uz": "Erkin fikrli qirol echkiga o‘z taxtiga o‘tirishga ruxsat beryapti.",
+      "explain": "Rasmdagi vaziyat: qirol qattiqqo‘l emas, taxtiga echki o‘tirib olsa ham, xursand bo‘lib kulyapti.",
+      "clue": "Rasmga yana qarang: echki taxtni egallab olgan, qirol esa jahl qilish o‘rniga kulyapti. Bu qanday qirol?"
+     },
+     "scene": {
+      "pic": [
+       "bg schoolyard",
+       "teacher 640 540 happy clap look=left s=1.1",
+       "boy 140 555 wave happy pajamas s=1.15",
+       "girl 300 555 happy cape hat=witch s=1.15",
+       "boy 460 555 cheer happy hair=afro:blonde hat=flowers s=1.15"
+      ],
+      "alt": "Maktab hovlisida bolalar har xil g‘alati kiyimda, o‘qituvchi esa xursand.",
+      "story": "At this school children can wear any clothes, and teachers listen to all ideas.",
+      "answer": "The school has liberal rules.",
+      "hl": "liberal",
+      "explain": "Bu maktabda har kim o‘zi istagandek yura oladi, shuning uchun “liberal” mos: xuddi taxtini echkiga bergan qirol kabi.",
+      "hint": "Yordam: bu so‘zni avval taxtda o‘tirgan echki rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "reflect",
+   "ipa": "/rɪˈflekt/",
+   "senses": [
+    {
+     "pos": "verb",
+     "show": "reflect",
+     "level": "A2",
+     "short": "aks ettirmoq",
+     "full": "aks ettirmoq, (yorug‘likni) qaytarmoq; yana bir ma’nosi: chuqur o‘ylab ko‘rmoq",
+     "def": "to send back light, or to show a picture of something, like a mirror does",
+     "examples": [
+      [
+       "The windows reflect the evening sun.",
+       "reflect",
+       "Derazalar kechki quyosh nurini qaytaradi."
+      ],
+      [
+       "White clothes reflect light and heat.",
+       "reflect",
+       "Oq kiyim yorug‘lik va issiqlikni qaytaradi."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg #BFE3F7",
+       "<g><rect x=\"0\" y=\"330\" width=\"800\" height=\"270\" fill=\"#5FAEDB\"/><polygon points=\"40,330 220,110 400,330\" fill=\"#7C86B8\"/><polygon points=\"290,330 500,70 710,330\" fill=\"#636EA8\"/><polygon points=\"570,330 700,180 830,330\" fill=\"#7C86B8\"/><polygon points=\"220,110 262,162 236,152 218,172 200,150 177,162\" fill=\"#FFFFFF\"/><polygon points=\"500,70 552,134 520,122 498,146 474,122 448,134\" fill=\"#FFFFFF\"/><g opacity=\".6\"><polygon points=\"40,330 220,550 400,330\" fill=\"#7C86B8\"/><polygon points=\"290,330 500,590 710,330\" fill=\"#636EA8\"/><polygon points=\"570,330 700,480 830,330\" fill=\"#7C86B8\"/><polygon points=\"220,550 262,498 236,508 218,488 200,510 177,498\" fill=\"#FFFFFF\"/><polygon points=\"500,590 552,526 520,538 498,514 474,538 448,526\" fill=\"#FFFFFF\"/></g><rect x=\"0\" y=\"322\" width=\"800\" height=\"14\" fill=\"#5DA35B\"/><path d=\"M60 400h90M330 450h110M620 420h90M120 480h70M560 500h90\" stroke=\"#FFFFFF\" stroke-width=\"5\" stroke-linecap=\"round\" opacity=\".7\"/></g>",
+       "cloud 110 120 s=.8 ns",
+       "swan 640 500 s=.9 ns"
+      ],
+      "alt": "Tinch ko‘l yuzida qorli tog‘larning aksi ko‘rinib turibdi.",
+      "en": "The calm lake reflects the mountains.",
+      "hl": "reflects",
+      "uz": "Tinch ko‘l tog‘larni aks ettiradi.",
+      "explain": "Rasmdagi vaziyat: suv ko‘zgudek tinch, unda tog‘lar teskari ko‘rinib turibdi.",
+      "clue": "Rasmga yana qarang: suvda xuddi o‘sha tog‘lar teskari ko‘rinyapti. Ko‘l tog‘larni nima qilyapti?"
+     },
+     "funny": {
+      "pic": [
+       "bg plain-sky",
+       "<polygon points=\"590,60 650,150 275,235 262,212\" fill=\"#FFE46B\" opacity=\".9\"/><polygon points=\"262,212 270,245 600,455 680,345\" fill=\"#FFE46B\" opacity=\".9\"/>",
+       "sun 640 190 s=1.2",
+       "grandpa 225 570 happy hair=bald proud hips look=right s=1.3",
+       "sparkles 285 205 s=.7 ns",
+       "boy 640 570 cool shrug look=left s=1.25"
+      ],
+      "alt": "Quyosh nuri boboning yaltiroq boshidan qaytib, bolaga tushyapti.",
+      "en": "Grandpa's shiny head reflects the sunlight.",
+      "hl": "reflects",
+      "uz": "Bobomning yaltiroq boshi quyosh nurini qaytaradi.",
+      "explain": "Rasmdagi vaziyat: quyosh nuri boboning kal boshiga tushib, xuddi ko‘zgudan qaytgandek bolaning yuziga boryapti.",
+      "clue": "Rasmga yana qarang: nur quyoshdan boboning boshiga tushyapti, keyin bolaga boryapti. Yaltiroq bosh nurni nima qilyapti?"
+     },
+     "scene": {
+      "pic": [
+       "bg room c=peach",
+       "standing-mirror 520 545 s=1.6",
+       "cat-sitting 520 474 s=1.02 flip c=orange ns",
+       "cat-sitting 260 560 s=1.7 c=orange"
+      ],
+      "alt": "Mushuk katta ko‘zgu oldida o‘tiribdi, ko‘zguda uning aksi ko‘rinyapti.",
+      "story": "The cat sits in front of a big mirror. It thinks there is another cat inside.",
+      "answer": "The mirror reflects the cat.",
+      "hl": "reflects",
+      "explain": "Ko‘zguda mushukning o‘zi ko‘rinyapti, shuning uchun “reflect” mos: xuddi boboning yaltiroq boshi kabi.",
+      "hint": "Yordam: bu so‘zni avval quyosh nurini qaytarayotgan kal boshli bobo rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "planet",
+   "ipa": "/ˈplæn.ɪt/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "planet",
+     "level": "A2",
+     "short": "sayyora",
+     "full": "sayyora (quyosh yoki boshqa yulduz atrofida aylanadigan katta osmon jismi)",
+     "def": "a very large round thing in space that moves around the sun or another star",
+     "examples": [
+      [
+       "Mars is a small red planet.",
+       "planet",
+       "Mars — kichkina qizil sayyora."
+      ],
+      [
+       "Which planet is closest to the sun?",
+       "planet",
+       "Quyoshga eng yaqin sayyora qaysi?"
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg plain-night",
+       "saturn 540 330 s=1.9 ns",
+       "telescope 370 560 s=1.05",
+       "boy 210 560 surprised point look=upright s=1.25"
+      ],
+      "alt": "Bola teleskop yonida turib, halqali Saturnni ko‘rsatyapti.",
+      "en": "Saturn is a planet with beautiful rings.",
+      "hl": "planet",
+      "uz": "Saturn — chiroyli halqalari bor sayyora.",
+      "explain": "Rasmdagi vaziyat: bola osmondagi ulkan dumaloq Saturnni ko‘ryapti, uning atrofida halqalar bor.",
+      "clue": "Rasmga yana qarang: osmonda halqali ulkan shar ko‘rinyapti, u quyosh atrofida aylanadi. Saturn nima?"
+     },
+     "funny": {
+      "pic": [
+       "bg space",
+       "planet 400 590 s=2.2 ns",
+       "mr-duck 390 330 happy wave s=1.05",
+       "small-house 520 370 s=.38 r=22 ns",
+       "flower 285 370 s=.6 r=-22 ns"
+      ],
+      "alt": "O‘rdak kichkina sayyora ustida yolg‘iz turibdi.",
+      "en": "The duck lives alone on a tiny planet.",
+      "hl": "planet",
+      "uz": "O‘rdak kichkinagina sayyorada yolg‘iz yashaydi.",
+      "explain": "Rasmdagi vaziyat: koinotda jajji shar uchib yuribdi, uning ustida faqat o‘rdak, uycha va bitta gul bor.",
+      "clue": "Rasmga yana qarang: koinotdagi kichkina sharda faqat o‘rdak va uning uychasi bor. O‘rdak qayerda yashaydi?"
+     },
+     "scene": {
+      "pic": [
+       "bg moon-surface",
+       "astronaut 270 560 point look=upright s=1.3",
+       "earth 640 300 s=2 ns"
+      ],
+      "alt": "Kosmonavt Oyda turib, moviy Yerga qarayapti.",
+      "story": "An astronaut stands on the Moon and looks at the Earth. It is round, blue and beautiful.",
+      "answer": "The Earth is our home planet.",
+      "hl": "planet",
+      "explain": "Yer quyosh atrofida aylanadi va biz unda yashaymiz, shuning uchun “planet” mos: xuddi o‘rdak yashaydigan jajji shar kabi.",
+      "hint": "Yordam: bu so‘zni avval koinotda yolg‘iz yashaydigan o‘rdak rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "entry",
+   "ipa": "/ˈen.tri/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "entry",
+     "level": "B1",
+     "short": "kirish, kirish huquqi",
+     "full": "kirish; kirish huquqi (biror joyga kirish mumkinligi)",
+     "def": "the act of going into a place, or the right to go in",
+     "examples": [
+      [
+       "The sign on the door said “No entry”.",
+       "entry",
+       "Eshikdagi yozuvda “Kirish taqiqlanadi” deyilgan edi."
+      ],
+      [
+       "Entry to the park costs five dollars.",
+       "Entry",
+       "Bog‘ga kirish besh dollar turadi."
+      ]
+     ],
+     "synonyms": [
+      "entrance",
+      "admission"
+     ],
+     "general": {
+      "pic": [
+       "bg street",
+       "car 200 550 s=.95 c=red",
+       "no-entry-sign 470 550 s=1.35",
+       "policeman 680 555 stop flip look=left s=1.15"
+      ],
+      "alt": "Mashina taqiq belgisi oldida to‘xtagan, politsiyachi qo‘li bilan to‘xtatyapti.",
+      "en": "There is no entry for cars on this street.",
+      "hl": "entry",
+      "uz": "Bu ko‘chaga mashinalarning kirishi taqiqlangan.",
+      "explain": "Rasmdagi vaziyat: ko‘cha boshida taqiq belgisi turibdi, politsiyachi mashinani ichkariga o‘tkazmayapti.",
+      "clue": "Rasmga yana qarang: belgi va politsiyachi mashinani ko‘chaga qo‘ymayapti. Mashinalarga bu yerda nima mumkin emas?"
+     },
+     "funny": {
+      "pic": [
+       "bg library",
+       "dragon 200 560 s=.95",
+       "woman 440 555 stop angry glasses hair=bun:grey look=left s=1.1 dress",
+       "sign-blank 640 560 s=1.5",
+       "dragon 640 355 s=.3 ns",
+       "no-sign 640 372 s=1.1 ns"
+      ],
+      "alt": "Kutubxonachi ajdahoni to‘xtatyapti, yonida ajdaho rasmi tushirilgan taqiq belgisi bor.",
+      "en": "There is no entry for dragons at the library.",
+      "hl": "entry",
+      "uz": "Ajdaholarga kutubxonaga kirish mumkin emas.",
+      "explain": "Rasmdagi vaziyat: belgida ajdahoning ustiga qizil chiziq tortilgan, kutubxonachi uni ichkariga qo‘ymayapti.",
+      "clue": "Rasmga yana qarang: belgida ajdahoning ustiga qizil chiziq tortilgan, kutubxonachi yo‘lni to‘sgan. Ajdahoga nima taqiqlangan?"
+     },
+     "scene": {
+      "pic": [
+       "bg park",
+       "elephant 545 505 s=.5",
+       "arch 540 530 s=1.15",
+       "girl 150 555 run happy look=right s=1.2",
+       "boy 310 555 run happy look=right s=1.2"
+      ],
+      "alt": "Ikki bola hayvonot bog‘i darvozasi tomon yugurib ketyapti.",
+      "story": "The zoo is open today. Children do not have to pay.",
+      "answer": "Entry is free for children.",
+      "hl": "Entry",
+      "explain": "Gap ichkariga o‘tish haqida, shuning uchun “entry” mos: xuddi kutubxonaga qo‘yilmagan ajdaho voqeasidagi kabi, faqat bu yerda yo‘l ochiq.",
+      "hint": "Yordam: bu so‘zni avval kutubxonaga qo‘yilmagan ajdaho rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "museum",
+   "ipa": "/mjuːˈziː.əm/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "museum",
+     "level": "A2",
+     "short": "muzey",
+     "full": "muzey (qadimiy va qimmatli narsalar ko‘rsatiladigan joy)",
+     "def": "a building where people can look at old, valuable or interesting things",
+     "examples": [
+      [
+       "The museum is closed on Mondays.",
+       "museum",
+       "Muzey dushanba kunlari yopiq bo‘ladi."
+      ],
+      [
+       "We saw old coins in the museum.",
+       "museum",
+       "Biz muzeyda qadimiy tangalarni ko‘rdik."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg museum",
+       "girl 290 550 point-up happy look=upleft s=1.3 key=anna",
+       "man 510 555 back happy look=upleft s=1.15 glasses hair=short:black"
+      ],
+      "alt": "Qiz va erkak muzeydagi rasmlarni tomosha qilyapti.",
+      "en": "Anna and her dad are looking at old pictures in the museum.",
+      "hl": "museum",
+      "uz": "Anna dadasi bilan muzeyda qadimiy rasmlarni tomosha qilyapti.",
+      "explain": "Rasmdagi vaziyat: devorda qadimiy rasmlar osilgan, yonda haykal va ko‘za turibdi, odamlar ularni tomosha qilyapti.",
+      "clue": "Rasmga yana qarang: bu yerda qadimiy rasmlar, haykal va ko‘za bor, ularga qo‘l tekkizib bo‘lmaydi. Anna dadasi bilan qayerga kelgan?"
+     },
+     "funny": {
+      "pic": [
+       "bg museum",
+       "robot 190 555 s=1.45",
+       "bouquet 295 480 s=1",
+       "rect 400 400 210 155 c=beige",
+       "rect 386 386 238 26 c=brown",
+       "<g><rect x=\"395\" y=\"346\" width=\"220\" height=\"42\" rx=\"8\" fill=\"#CDBE9B\"/><rect x=\"520\" y=\"360\" width=\"76\" height=\"8\" rx=\"4\" fill=\"#6B6350\"/><circle cx=\"420\" cy=\"366\" r=\"7\" fill=\"#5FBF7A\"/><rect x=\"410\" y=\"190\" width=\"190\" height=\"158\" rx=\"16\" fill=\"#E6DABD\"/><rect x=\"428\" y=\"208\" width=\"154\" height=\"112\" rx=\"20\" fill=\"#223B36\"/><g fill=\"none\" stroke=\"#7CF0A0\" stroke-width=\"6\" stroke-linecap=\"round\"><circle cx=\"478\" cy=\"250\" r=\"16\"/><circle cx=\"532\" cy=\"250\" r=\"16\"/><path d=\"M494 250h22M478 286q27 20 54 0\"/></g><circle cx=\"575\" cy=\"334\" r=\"5\" fill=\"#8D8266\"/></g>",
+       "hearts 340 250 s=.8 ns"
+      ],
+      "alt": "Robot muzeyda eski kompyuterga gul olib kelgan.",
+      "en": "The robot visits its grandfather, an old computer, in the museum.",
+      "hl": "museum",
+      "uz": "Robot muzeyga bobosi — eski kompyuterni ko‘rgani kelgan.",
+      "explain": "Rasmdagi vaziyat: eski kompyuter noyob buyumdek tagkursiga qo‘yilgan, robot esa unga gul olib kelgan.",
+      "clue": "Rasmga yana qarang: eski kompyuter haykal kabi tagkursida turibdi, atrofda qadimiy rasmlar. Robot bobosini ko‘rgani qayerga kelgan?"
+     },
+     "scene": {
+      "pic": [
+       "bg room c=cream c2=tan",
+       "armour 650 545 s=1.12",
+       "rect 400 400 130 145 c=beige",
+       "rect 388 386 154 24 c=brown",
+       "king-crown 465 388 s=1.35",
+       "queue-rope 540 590 s=1.4",
+       "schoolgirl 130 555 surprised point look=right s=1.2",
+       "schoolboy 285 555 happy look=right s=1.2"
+      ],
+      "alt": "Bolalar qirol toji va ritsar sovutini tomosha qilyapti.",
+      "story": "Sara's class can see a king's crown and a knight's old armour here. They must not touch them.",
+      "answer": "The class is visiting a museum.",
+      "hl": "museum",
+      "explain": "Bu yerda qadimiy narsalar ko‘rsatiladi, shuning uchun “museum” mos: xuddi robot bobosini ko‘rgani kelgan joy kabi.",
+      "hint": "Yordam: bu so‘zni avval eski kompyuterga gul olib kelgan robot rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "leadership",
+   "ipa": "/ˈliː.də.ʃɪp/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "leadership",
+     "level": "B1",
+     "short": "yetakchilik, rahbarlik",
+     "full": "yetakchilik, rahbarlik (odamlarni boshqarish va ortidan ergashtirish qobiliyati)",
+     "def": "the job or skill of showing a group what to do and helping it",
+     "examples": [
+      [
+       "The team needs strong leadership.",
+       "leadership",
+       "Jamoaga kuchli rahbarlik kerak."
+      ],
+      [
+       "She learned leadership at a summer camp.",
+       "leadership",
+       "U yetakchilikni yozgi lagerda o‘rgangan."
+      ]
+     ],
+     "synonyms": [
+      "management"
+     ],
+     "general": {
+      "pic": [
+       "bg factory",
+       "worker 170 550 happy cheer look=right s=1.02",
+       "worker 640 550 happy clap look=left s=1.02 hair=curly",
+       "businesswoman 400 560 proud point hold2=clipboard lh=-.8,.6 s=1.25 key=nigora"
+      ],
+      "alt": "Zavodda Nigora ishchilarga yo‘l-yo‘riq ko‘rsatyapti, ishchilar xursand.",
+      "en": "The factory works well under Nigora's leadership.",
+      "hl": "leadership",
+      "uz": "Nigora rahbarligida zavod yaxshi ishlayapti.",
+      "explain": "Rasmdagi vaziyat: Nigora ishchilarga nima qilishni ko‘rsatadi, ular esa unga ishonib, xursand ishlaydi.",
+      "clue": "Rasmga yana qarang: Nigora hammaga nima qilishni ko‘rsatyapti, ishchilar unga ishonadi. Zavod uning nimasi tufayli yaxshi ishlayapti?"
+     },
+     "funny": {
+      "pic": [
+       "bg jungle",
+       "elephant 125 520 s=1.08 happy look=right",
+       "elephant 345 550 s=1.12 happy look=right",
+       "mr-mouse 600 555 walk proud hat=soldier hold=flag-red*.85 rh=.95,-.35 s=.85"
+      ],
+      "alt": "Bayroq ko‘targan kichkina sichqon oldinda, ikki fil uning ortidan ketyapti.",
+      "en": "The elephants trust the little mouse's leadership.",
+      "hl": "leadership",
+      "uz": "Fillar kichkina sichqonning yetakchiligiga ishonadi.",
+      "explain": "Rasmdagi vaziyat: jajji sichqon bayroq bilan oldinda boryapti, ulkan fillar esa unga ergashyapti.",
+      "clue": "Rasmga yana qarang: sichqon bayroq bilan oldinda, ulkan fillar uning ortidan yuryapti. Fillar sichqonning nimasiga ishonadi?"
+     },
+     "scene": {
+      "pic": [
+       "bg night-forest",
+       "boy 160 555 happy look=right s=1.15",
+       "girl 300 555 happy look=right s=1.15",
+       "scout 500 560 point happy hold2=lantern*.75 lh=-.75,.2 hair=long:black s=1.2"
+      ],
+      "alt": "Tungi o‘rmonda fonar ushlagan qiz bolalarga yo‘l ko‘rsatyapti.",
+      "story": "The group is lost in the forest at night. Dilnoza stays calm, takes a light and shows the way.",
+      "answer": "Dilnoza has strong leadership skills.",
+      "hl": "leadership",
+      "explain": "Dilnoza hammani ortidan ergashtirib, yo‘l ko‘rsatyapti, shuning uchun “leadership” mos: xuddi fillarni boshlab ketgan sichqon kabi.",
+      "hint": "Yordam: bu so‘zni avval fillarni ortidan ergashtirgan sichqon rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "neither",
+   "ipa": "/ˈnaɪ.ðə/",
+   "senses": [
+    {
+     "pos": "determiner",
+     "show": "neither",
+     "level": "B2",
+     "short": "ikkisidan hech biri",
+     "full": "ikkisidan hech biri, ikkalasi ham … emas; “neither … nor …”: na …, na …",
+     "def": "not one and not the other of two people or things",
+     "examples": [
+      [
+       "Neither answer is correct.",
+       "Neither",
+       "Ikkala javob ham noto‘g‘ri."
+      ],
+      [
+       "Neither of my parents speaks English.",
+       "Neither",
+       "Ota-onamning ikkalasi ham inglizcha gapirmaydi."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg wall-door",
+       "man 330 555 sad hold=key:gold*1.4 hold2=key:grey*1.4@180 rh=.95,.15 lh=-.95,.15 look=right s=1.25",
+       "cross 180 270 s=.85 ns",
+       "cross 480 270 s=.85 ns",
+       "lock 610 345 s=.9"
+      ],
+      "alt": "Erkakning ikki qo‘lida ikkita kalit bor, lekin eshik yopiq.",
+      "en": "Neither key opens the door.",
+      "hl": "Neither",
+      "uz": "Ikkala kalit ham eshikni ochmayapti.",
+      "explain": "Rasmdagi vaziyat: erkak ikkita kalitni sinab ko‘rdi, unisi ham, bunisi ham mos kelmadi.",
+      "clue": "Rasmga yana qarang: kalit ikkita, lekin unisining ham, bunisining ham ustida qizil belgi bor. Eshikni nechta kalit ochadi?"
+     },
+     "funny": {
+      "pic": [
+       "bg clothes-shop",
+       "mr-hippo 400 560 sad hold=hat:red*.75 hold2=cap:blue*.75 rh=1.15,.1 lh=-1.15,.1 s=1.75",
+       "cross 200 210 s=.95 ns",
+       "cross 600 210 s=.95 ns"
+      ],
+      "alt": "Begemot ikki qo‘lida ikkita jajji bosh kiyim ushlab, xafa bo‘lib turibdi.",
+      "en": "Neither hat is big enough for the hippo.",
+      "hl": "Neither",
+      "uz": "Ikkala bosh kiyim ham begemotga kichkina.",
+      "explain": "Rasmdagi vaziyat: begemotning boshi juda katta, qizil shlyapa ham, ko‘k kepka ham unga kirmaydi.",
+      "clue": "Rasmga yana qarang: qizil shlyapa ham, ko‘k kepka ham begemotning boshiga kirmaydi. Ikki bosh kiyimdan nechtasi unga mos?"
+     },
+     "scene": {
+      "pic": [
+       "bg room c=sky",
+       "boy 400 520 sad look=down s=1.55",
+       "table 400 570 s=1.55",
+       "glass-empty 270 380 s=1.5",
+       "glass-empty 530 380 s=1.5"
+      ],
+      "alt": "Bola stoldagi ikkita bo‘sh stakanga xafa bo‘lib qarayapti.",
+      "story": "There are two glasses on the table. Sam is very thirsty, but he cannot drink.",
+      "answer": "Neither glass has water in it.",
+      "hl": "Neither",
+      "explain": "Stakanlarning unisi ham, bunisi ham bo‘sh, shuning uchun “neither” mos: xuddi begemotning boshiga sig‘magan ikki bosh kiyim kabi.",
+      "hint": "Yordam: bu so‘zni avval ikkita kichkina bosh kiyim ushlagan begemot rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "onto",
+   "ipa": "/ˈɒn.tuː/",
+   "senses": [
+    {
+     "pos": "preposition",
+     "show": "onto",
+     "level": "B1",
+     "short": "ustiga",
+     "full": "ustiga (harakat bilan: biror narsaning ustiga chiqish, qo‘yish)",
+     "def": "moving to a place on the top of something",
+     "examples": [
+      [
+       "The boy climbed onto the wall.",
+       "onto",
+       "Bola devorning ustiga chiqib oldi."
+      ],
+      [
+       "She put the plates onto the table.",
+       "onto",
+       "U likopchalarni stol ustiga qo‘ydi."
+      ]
+     ],
+     "synonyms": [
+      "on"
+     ],
+     "general": {
+      "pic": [
+       "bg room",
+       "table 560 550 s=1.35",
+       "<ellipse cx=\"270\" cy=\"552\" rx=\"80\" ry=\"10\" fill=\"#2C2844\" opacity=\".12\"/>",
+       "cat 300 400 jump s=1.1 c=orange r=-15 ns",
+       "arrow 150 520 520 370 c=red bend=-150 dash"
+      ],
+      "alt": "Mushuk poldan stol tomonga sakrayapti.",
+      "en": "The cat jumps onto the table.",
+      "hl": "onto",
+      "uz": "Mushuk stolning ustiga sakrayapti.",
+      "explain": "Rasmdagi vaziyat: mushuk poldan sakradi, o‘q belgisi uning stolga tushishini ko‘rsatyapti.",
+      "clue": "Rasmga yana qarang: qizil o‘q poldan boshlanib, stolda tugaydi. Mushuk stolning qayeriga sakrayapti?"
+     },
+     "funny": {
+      "pic": [
+       "bg living-room",
+       "chair 500 555 s=1.6",
+       "mr-tiger 490 428 scared ears look=downleft s=1.2",
+       "mr-mouse 190 555 wave happy look=right s=.75",
+       "arrow 330 540 420 400 c=red bend=-70 dash"
+      ],
+      "alt": "Yo‘lbars sichqondan qo‘rqib stulga chiqib olgan.",
+      "en": "The tiger jumps onto a chair because of a mouse.",
+      "hl": "onto",
+      "uz": "Yo‘lbars sichqondan qo‘rqib, stulning ustiga sakraydi.",
+      "explain": "Rasmdagi vaziyat: yo‘lbars polda edi, sichqonni ko‘rib, bir sakrab stulga chiqib oldi.",
+      "clue": "Rasmga yana qarang: sichqon polda, yo‘lbars esa undan qochib balandga chiqib olgan. Yo‘lbars stulning qayeriga sakradi?"
+     },
+     "scene": {
+      "pic": [
+       "bg farm",
+       "hand-cart 540 560 s=1.7",
+       "farmer 215 555 carry hold=crate*1.1 happy look=right s=1.2",
+       "arrow 300 330 520 400 c=red bend=-80 dash"
+      ],
+      "alt": "Fermer og‘ir yashikni arava tomon ko‘tarib boryapti.",
+      "story": "The farmer has a heavy box in his hands. His cart is still empty.",
+      "answer": "He puts the box onto the cart.",
+      "hl": "onto",
+      "explain": "Yashik aravaga qo‘yilyapti, shuning uchun “onto” mos: xuddi stulga sakrab chiqqan yo‘lbars kabi.",
+      "hint": "Yordam: bu so‘zni avval sichqondan qochib stulga chiqqan yo‘lbars rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "possibly",
+   "ipa": "/ˈpɒs.ə.bli/",
+   "senses": [
+    {
+     "pos": "adverb",
+     "show": "possibly",
+     "level": "A2",
+     "short": "ehtimol, balki",
+     "full": "ehtimol, balki, bo‘lishi mumkin",
+     "def": "used when something may be true or may happen, but you are not sure",
+     "examples": [
+      [
+       "We will possibly be late tonight.",
+       "possibly",
+       "Bugun kechqurun, ehtimol, kechikib qolarmiz."
+      ],
+      [
+       "This is possibly the best pizza in town.",
+       "possibly",
+       "Bu, ehtimol, shahardagi eng mazali pitsadir."
+      ]
+     ],
+     "synonyms": [
+      "maybe",
+      "perhaps"
+     ],
+     "general": {
+      "pic": [
+       "bg park",
+       "sun 610 200 s=1.1",
+       "cloud-dark 540 240 s=1.6",
+       "question 700 330 s=.9",
+       "woman 270 555 think look=upright hold2=umbrella-closed*1 lh=-.6,.75 s=1.2"
+      ],
+      "alt": "Ayol yopiq soyabonini ushlab, osmondagi bulutga qarab o‘ylanyapti.",
+      "en": "It will possibly rain this afternoon.",
+      "hl": "possibly",
+      "uz": "Bugun tushdan keyin, ehtimol, yomg‘ir yog‘adi.",
+      "explain": "Rasmdagi vaziyat: osmonda quyosh ham, qora bulut ham bor, shuning uchun ayol yomg‘ir yog‘ishini aniq bilmaydi.",
+      "clue": "Rasmga yana qarang: quyosh ham bor, qora bulut ham bor, ayol esa ikkilanib turibdi. Yomg‘ir yog‘ishi aniqmi?"
+     },
+     "funny": {
+      "pic": [
+       "bg farm",
+       "egg 580 565 s=5 c=ivory",
+       "mr-chicken 230 555 surprised think look=right s=1.35",
+       "think 450 125 item=dinosaur+question w=270 to=300,265"
+      ],
+      "alt": "Tovuq ulkan tuxum oldida turib, ichida nima borligini o‘ylayapti.",
+      "en": "There is possibly a dinosaur in this egg.",
+      "hl": "possibly",
+      "uz": "Bu tuxumning ichida, ehtimol, dinozavr bordir.",
+      "explain": "Rasmdagi vaziyat: tuxum haddan tashqari katta, tovuq uning ichida nima borligini aniq bilmaydi, faqat taxmin qilyapti.",
+      "clue": "Rasmga yana qarang: tuxum juda katta, pufakda dinozavr va so‘roq belgisi bor. Tovuq buni aniq biladimi?"
+     },
+     "scene": {
+      "pic": [
+       "bg snow",
+       "paw-print 330 580 n=4 dx=95 dy=-22 s=1",
+       "man 200 550 think worried look=right s=1.2 coat hat=beanie",
+       "think 590 200 item=bear+question w=270 to=290,290"
+      ],
+      "alt": "Erkak qordagi katta izlarga qarab, bu ayiqmikan deb o‘ylayapti.",
+      "story": "There are big footprints in the snow. Nobody saw the animal.",
+      "answer": "It was possibly a bear.",
+      "hl": "possibly",
+      "explain": "Hayvonni hech kim ko‘rmagan, bu faqat taxmin, shuning uchun “possibly” mos: xuddi ulkan tuxumga qarab o‘ylangan tovuq kabi.",
+      "hint": "Yordam: bu so‘zni avval ulkan tuxum oldidagi tovuq rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "software",
+   "ipa": "/ˈsɒft.weə/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "software",
+     "level": "A2",
+     "short": "dasturiy ta’minot, dasturlar",
+     "full": "dasturiy ta’minot (kompyuter yoki telefon uchun dasturlar)",
+     "def": "the programs that tell a computer or phone what to do",
+     "examples": [
+      [
+       "We need new software for this computer.",
+       "software",
+       "Bu kompyuterga yangi dasturiy ta’minot kerak."
+      ],
+      [
+       "This software helps you learn languages.",
+       "software",
+       "Bu dastur til o‘rganishga yordam beradi."
+      ]
+     ],
+     "synonyms": [
+      "programs",
+      "apps"
+     ],
+     "general": {
+      "pic": [
+       "bg office",
+       "table 540 570 s=1.45",
+       "<g><rect x=\"350\" y=\"120\" width=\"380\" height=\"240\" rx=\"14\" fill=\"#2C2844\"/><rect x=\"364\" y=\"134\" width=\"352\" height=\"212\" rx=\"6\" fill=\"#EAF2FF\"/><rect x=\"510\" y=\"360\" width=\"60\" height=\"26\" fill=\"#2C2844\"/><rect x=\"460\" y=\"382\" width=\"160\" height=\"12\" rx=\"6\" fill=\"#2C2844\"/></g>",
+       "gears 540 265 s=1.05 ns",
+       "progress-bar-half 540 325 s=1.2 ns",
+       "woman 230 555 point happy look=right s=1.2 key=kamola"
+      ],
+      "alt": "Kompyuter ekranida dastur o‘rnatilyapti, Kamola ekranni ko‘rsatyapti.",
+      "en": "Kamola is installing new software on her computer.",
+      "hl": "software",
+      "uz": "Kamola kompyuteriga yangi dasturiy ta’minot o‘rnatyapti.",
+      "explain": "Rasmdagi vaziyat: ekrandagi chiziq dastur yarmigacha o‘rnatilganini ko‘rsatyapti.",
+      "clue": "Rasmga yana qarang: ekranda tishli g‘ildiraklar va yarmi to‘lgan chiziq bor. Kamola kompyuterga nima o‘rnatyapti?"
+     },
+     "funny": {
+      "pic": [
+       "bg jungle",
+       "table 270 570 s=1.45",
+       "<g><rect x=\"80\" y=\"120\" width=\"380\" height=\"240\" rx=\"14\" fill=\"#2C2844\"/><rect x=\"94\" y=\"134\" width=\"352\" height=\"212\" rx=\"6\" fill=\"#EAF2FF\"/><rect x=\"240\" y=\"360\" width=\"60\" height=\"26\" fill=\"#2C2844\"/><rect x=\"190\" y=\"382\" width=\"160\" height=\"12\" rx=\"6\" fill=\"#2C2844\"/></g>",
+       "banana 170 225 n=3 dx=95 s=1.15 ns",
+       "banana 170 315 n=3 dx=95 s=1.15 ns",
+       "mr-monkey 590 560 proud point flip glasses look=left s=1.45",
+       "banana 700 570 s=1.1"
+      ],
+      "alt": "Ko‘zoynakli maymun ekrani bananlarga to‘la kompyuterni ko‘rsatyapti.",
+      "en": "The monkey has made software that only counts bananas.",
+      "hl": "software",
+      "uz": "Maymun faqat banan sanaydigan dastur yaratibdi.",
+      "explain": "Rasmdagi vaziyat: maymun dasturchi bo‘lib olgan, uning kompyuteri esa banandan boshqa narsani bilmaydi.",
+      "clue": "Rasmga yana qarang: maymun dasturchi bo‘lgan, kompyuteri endi faqat banan sanaydi. Maymun kompyuter uchun nima yaratgan?"
+     },
+     "scene": {
+      "pic": [
+       "bg factory",
+       "robot 560 555 s=1.45",
+       "question 690 330 s=.9",
+       "woman 260 555 think look=right hat=hardhat hold2=laptop*.9 lh=-.5,.6 s=1.2 overalls"
+      ],
+      "alt": "Zavodda robot to‘xtab qolgan, noutbukli muhandis unga qarab o‘ylanyapti.",
+      "story": "The robot in the factory has stopped. It is not broken, but it does not know what to do.",
+      "answer": "The robot needs new software.",
+      "hl": "software",
+      "explain": "Robotga nima qilishni aytadigan narsa kerak, shuning uchun “software” mos: xuddi maymunning banan sanaydigan kompyuteridagi kabi.",
+      "hint": "Yordam: bu so‘zni avval banan sanaydigan kompyuter yonidagi maymun rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "threat",
+   "ipa": "/θret/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "threat",
+     "level": "B1",
+     "short": "xavf, tahdid",
+     "full": "xavf, tahdid (zarar yetkazishi mumkin bo‘lgan narsa yoki gap)",
+     "def": "something that can hurt or damage people or things",
+     "examples": [
+      [
+       "This small dog is no threat to children.",
+       "threat",
+       "Bu kichkina it bolalarga xavf solmaydi."
+      ],
+      [
+       "Dirty air is a serious threat to our health.",
+       "threat",
+       "Iflos havo sog‘lig‘imizga jiddiy xavf soladi."
+      ]
+     ],
+     "synonyms": [
+      "danger"
+     ],
+     "general": {
+      "pic": [
+       "bg hills-soft",
+       "volcano 440 470 s=1.3",
+       "village-houses 420 575 s=1.05",
+       "smoke 440 130 s=.6 ns"
+      ],
+      "alt": "Kichkina qishloq orqasida vulqon otilyapti.",
+      "en": "The volcano is a threat to the village.",
+      "hl": "threat",
+      "uz": "Vulqon qishloqqa xavf solyapti.",
+      "explain": "Rasmdagi vaziyat: vulqondan lava oqyapti, pastda esa uylar bor, ularga zarar yetishi mumkin.",
+      "clue": "Rasmga yana qarang: vulqondan lava oqyapti, pastda esa uylar turibdi. Vulqon qishloq uchun nima?"
+     },
+     "funny": {
+      "pic": [
+       "bg snow",
+       "puddle 560 565 s=1.5",
+       "snowman 560 555 s=1.45",
+       "girl 200 555 give hold=hairdryer*1.15 rh=1.35,.2 laugh look=right s=1.35 coat hat=beanie",
+       "wind 440 400 s=.65 c=orange ns",
+       "drop 480 470 s=.5",
+       "drop 650 480 s=.5",
+       "exclamation 690 260 s=.9"
+      ],
+      "alt": "Qiz qorboboga fen tutyapti, qorbobo eriy boshlagan.",
+      "en": "The hairdryer is a real threat to the snowman.",
+      "hl": "threat",
+      "uz": "Fen qorbobo uchun haqiqiy xavf.",
+      "explain": "Rasmdagi vaziyat: fendan issiq havo chiqyapti, qorbobo esa issiqdan erib ketishi mumkin.",
+      "clue": "Rasmga yana qarang: fen issiq havo puflayapti, qorboboning tagida ko‘lmak paydo bo‘ldi. Fen qorbobo uchun nima?"
+     },
+     "scene": {
+      "pic": [
+       "bg underwater",
+       "turtle 300 400 s=2",
+       "trash-bag 560 350 s=1 r=15 ns",
+       "water-bottle 470 250 s=1 r=50 ns",
+       "soda-can 640 540 s=1 r=-30",
+       "water-bottle 170 550 s=1 r=80"
+      ],
+      "alt": "Dengiz ostida toshbaqa atrofida plastik chiqindilar suzib yuribdi.",
+      "story": "Turtles eat plastic bags because they look like food. There is more and more plastic in the sea.",
+      "answer": "Plastic is a threat to sea animals.",
+      "hl": "threat",
+      "explain": "Plastik dengiz hayvonlariga zarar yetkazadi, shuning uchun “threat” mos: xuddi qorbobo uchun fen kabi.",
+      "hint": "Yordam: bu so‘zni avval fendan eriyotgan qorbobo rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "debt",
+   "ipa": "/det/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "debt",
+     "level": "B1",
+     "short": "qarz",
+     "full": "qarz (birovga qaytarilishi kerak bo‘lgan pul)",
+     "def": "money that you must give back to someone",
+     "examples": [
+      [
+       "He has finally paid all his debts.",
+       "debts",
+       "U nihoyat hamma qarzini to‘ladi."
+      ],
+      [
+       "My brother is in debt again.",
+       "debt",
+       "Akam yana qarzga botib qoldi."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg yard",
+       "man 260 555 give hold=money*1.3 happy look=right s=1.2 top=blue key=bekzod",
+       "man 540 555 flip offer happy look=left hold2=notebook lh=-.8,.5 s=1.2 beard top=green key=olim"
+      ],
+      "alt": "Bekzod qo‘shnisiga pul qaytaryapti, qo‘shnisi daftar ushlab turibdi.",
+      "en": "Bekzod is paying his debt to his neighbour.",
+      "hl": "debt",
+      "uz": "Bekzod qo‘shnisiga qarzini to‘layapti.",
+      "explain": "Rasmdagi vaziyat: Bekzod avval qo‘shnisidan pul olgan edi, endi uni qaytaryapti.",
+      "clue": "Rasmga yana qarang: Bekzod o‘tgan oy qo‘shnisidan pul olgan edi, bugun uni qaytaryapti. U qo‘shnisiga nimasini to‘layapti?"
+     },
+     "funny": {
+      "pic": [
+       "bg forest",
+       "mr-bear 240 555 sad shrug s=1.6",
+       "jar-empty 400 565 s=1.1",
+       "jar-empty 330 575 s=1.1 r=80",
+       "receipt 580 540 s=3.1",
+       "bee 460 230 s=1.1",
+       "bee 700 230 s=1.1 flip",
+       "anger 585 175 s=1.1"
+      ],
+      "alt": "Asalarilar ayiqqa uzun hisob ko‘rsatyapti, ayiqning esa hech narsasi yo‘q.",
+      "en": "The bear has a big debt to the bees.",
+      "hl": "debt",
+      "uz": "Ayiqning asalarilardan katta qarzi bor.",
+      "explain": "Rasmdagi vaziyat: ayiq asalarilarning asalini yeb qo‘ygan, endi uni qaytarishi kerak, bankalar esa bo‘sh.",
+      "clue": "Rasmga yana qarang: ayiq birovning asalini yeb qo‘ygan, asalarilar uzun hisob keltirgan. Ayiqning asalarilardan nimasi bor?"
+     },
+     "scene": {
+      "pic": [
+       "bg bank",
+       "woman 130 555 happy give hold=money*1 look=right s=1.15 key=lola",
+       "money-stack 415 550 s=1.15",
+       "money-stack 415 492 s=1.15",
+       "money-stack 415 434 s=1.15",
+       "money-stack 415 376 s=1.15",
+       "money-stack 560 550 s=1.15",
+       "money-stack 560 492 s=1.15",
+       "money-stack 705 550 s=1.15",
+       "arrow 440 250 715 430 c=green w=14"
+      ],
+      "alt": "Lola pul to‘layapti, yonidagi pul uyumlari borgan sari kichrayyapti.",
+      "story": "Lola took money from the bank to buy a car. Every month she gives some of it back.",
+      "answer": "Lola's debt is getting smaller.",
+      "hl": "debt",
+      "explain": "Lola bankdan olgan pulini qaytaryapti, shuning uchun “debt” mos: xuddi ayiqning asalarilarga qaytarishi kerak bo‘lgan asali kabi.",
+      "hint": "Yordam: bu so‘zni avval asalarilar oldida turgan xafa ayiq rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "beauty",
+   "ipa": "/ˈbjuː.ti/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "beauty",
+     "level": "A2",
+     "short": "go‘zallik, chiroy",
+     "full": "go‘zallik, chiroy, husn",
+     "def": "the quality of being very nice to look at",
+     "examples": [
+      [
+       "We love the beauty of our mountains.",
+       "beauty",
+       "Biz tog‘larimizning go‘zalligini yaxshi ko‘ramiz."
+      ],
+      [
+       "Everyone talks about the beauty of this old city.",
+       "beauty",
+       "Hamma bu qadimiy shaharning go‘zalligi haqida gapiradi."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg samarkand",
+       "man 260 555 hold=camera*1.1 both surprised look=upright s=1.15 bag hat=cap",
+       "woman 520 555 love clap look=upleft s=1.15 hair=long:blonde"
+      ],
+      "alt": "Ikki sayyoh Samarqandning moviy gumbazlariga maftun bo‘lib qarayapti.",
+      "en": "The tourists love the beauty of Samarkand.",
+      "hl": "beauty",
+      "uz": "Sayyohlar Samarqandning go‘zalligiga maftun bo‘lishdi.",
+      "explain": "Rasmdagi vaziyat: sayyohlar moviy gumbaz va naqshli binolardan ko‘z uzolmayapti.",
+      "clue": "Rasmga yana qarang: sayyohlar moviy gumbazlardan ko‘z uzolmayapti, suratga ham olyapti. Ularga Samarqandning nimasi yoqadi?"
+     },
+     "funny": {
+      "pic": [
+       "bg plain-rose",
+       "standing-mirror 560 550 s=1.75",
+       "mr-pig 560 462 flip dress top=pink hat=flowers love s=.9 ns",
+       "mr-pig 260 560 love dress top=pink hat=flowers look=right hold=lipstick*1.2 rh=.85,.1 s=1.6",
+       "sparkles 400 210 s=.8 ns"
+      ],
+      "alt": "Ko‘ylak kiygan cho‘chqa ko‘zguga mahliyo bo‘lib qarab turibdi.",
+      "en": "The pig loves its own beauty.",
+      "hl": "beauty",
+      "uz": "Cho‘chqa o‘zining chiroyiga mahliyo bo‘lib qolgan.",
+      "explain": "Rasmdagi vaziyat: cho‘chqa ko‘zguda o‘zini ko‘rib, juda chiroyliman deb o‘ylayapti.",
+      "clue": "Rasmga yana qarang: cho‘chqa gulchambar taqib, ko‘zguga mahliyo bo‘lib qarayapti. U o‘zining nimasini yaxshi ko‘radi?"
+     },
+     "scene": {
+      "pic": [
+       "bg park",
+       "peacock 410 550 s=1.5",
+       "boy 130 555 love clap look=right s=1.2",
+       "woman 690 560 flip hold=camera*.9 rh=.7,.25 lh=-.5,.6 happy look=left s=1.05"
+      ],
+      "alt": "Tovus dumini yoygan, odamlar uni suratga olyapti.",
+      "story": "A peacock opens its big blue and green tail in the park. Everyone stops to take photos.",
+      "answer": "People love the beauty of this bird.",
+      "hl": "beauty",
+      "explain": "Tovus juda chiroyli, hamma unga qarab to‘ymayapti, shuning uchun “beauty” mos: xuddi ko‘zguga mahliyo bo‘lgan cho‘chqa kabi.",
+      "hint": "Yordam: bu so‘zni avval ko‘zguga mahliyo bo‘lib qarayotgan cho‘chqa rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "crowd",
+   "ipa": "/kraʊd/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "crowd",
+     "level": "A2",
+     "short": "olomon, xaloyiq",
+     "full": "olomon, xaloyiq (bir joyga to‘plangan ko‘p odam)",
+     "def": "a large number of people together in one place",
+     "examples": [
+      [
+       "He lost his bag in the crowd.",
+       "crowd",
+       "U olomon ichida sumkasini yo‘qotib qo‘ydi."
+      ],
+      [
+       "A big crowd was waiting outside the theatre.",
+       "crowd",
+       "Teatr oldida katta olomon kutib turardi."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg street",
+       "bakery 400 430 s=.95",
+       "crowd 400 500 n=3 w=440 s=.75 who=man",
+       "crowd 400 575 n=5 w=680 s=.85 who=woman+man"
+      ],
+      "alt": "Nonvoyxona oldiga juda ko‘p odam to‘plangan.",
+      "en": "A big crowd is waiting in front of the bakery.",
+      "hl": "crowd",
+      "uz": "Nonvoyxona oldida katta olomon kutib turibdi.",
+      "explain": "Rasmdagi vaziyat: nonvoyxona oldiga shuncha ko‘p odam yig‘ilganki, eshik ham ko‘rinmayapti.",
+      "clue": "Rasmga yana qarang: nonvoyxona oldida bitta-ikkita emas, juda ko‘p odam turibdi. Bir joyga to‘plangan shuncha odam nima deyiladi?"
+     },
+     "funny": {
+      "pic": [
+       "bg stage",
+       "mr-wolf 400 450 laugh hold=microphone*.9 rh=.5,.25 lh=-.95,-.3 hat=headphones s=1.4",
+       "music-notes 200 230 s=1",
+       "music-notes 600 220 s=1",
+       "crowd 400 600 n=5 w=680 s=.85 who=mr-sheep cheer"
+      ],
+      "alt": "Bo‘ri sahnada qo‘shiq aytyapti, sahna oldida esa bir talay qo‘y shodlanyapti.",
+      "en": "A crowd of sheep is listening to the wolf's song.",
+      "hl": "crowd",
+      "uz": "Bir olomon qo‘y bo‘rining qo‘shig‘ini tinglayapti.",
+      "explain": "Rasmdagi vaziyat: qo‘ylar shunchalik ko‘pki, sahna oldi to‘lib ketgan, bo‘ri esa mashhur xonanda.",
+      "clue": "Rasmga yana qarang: sahna oldiga juda ko‘p qo‘y yig‘ilgan, hammasi bo‘rini tinglayapti. Shuncha ko‘p tomoshabin bir so‘z bilan nima deyiladi?"
+     },
+     "scene": {
+      "pic": [
+       "bg night-city",
+       "crowd 400 500 n=5 w=660 s=.78 who=man+woman cheer",
+       "boy 330 570 worried gasp look=left s=1.35 key=timur",
+       "think 600 170 item=girl+question w=230 to=400,290"
+      ],
+      "alt": "Bayramda Timur ko‘p odam orasida singlisini qidiryapti.",
+      "story": "Timur is at a festival. There are hundreds of people around him, and he cannot find his little sister.",
+      "answer": "His sister is lost in the crowd.",
+      "hl": "crowd",
+      "explain": "Atrofda juda ko‘p odam bor, shuning uchun “crowd” mos: xuddi bo‘rini tinglagan bir talay qo‘y kabi.",
+      "hint": "Yordam: bu so‘zni avval bo‘rining qo‘shig‘ini tinglayotgan qo‘ylar rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "bind",
+   "ipa": "/baɪnd/",
+   "senses": [
+    {
+     "pos": "verb",
+     "show": "bind",
+     "level": "B2",
+     "short": "bog‘lamoq, boylamoq",
+     "full": "bog‘lamoq, boylamoq (arqon yoki ip bilan mahkam qilib)",
+     "def": "to tie people or things together with a rope or string",
+     "examples": [
+      [
+       "Bind the old papers with a piece of string.",
+       "Bind",
+       "Eski qog‘ozlarni ip bilan bog‘lab qo‘ying."
+      ],
+      [
+       "They bound the thief's hands with a rope.",
+       "bound",
+       "Ular o‘g‘rining qo‘llarini arqon bilan bog‘lashdi."
+      ]
+     ],
+     "synonyms": [
+      "tie",
+      "fasten"
+     ],
+     "general": {
+      "pic": [
+       "bg field",
+       "wheat 455 560 n=6 dx=26 s=1.75",
+       "<path d=\"M440 425 Q520 450 600 425 M440 443 Q520 468 600 443\" fill=\"none\" stroke=\"#8A5A2B\" stroke-width=\"13\" stroke-linecap=\"round\"/><path d=\"M440 434 Q395 425 345 358\" fill=\"none\" stroke=\"#8A5A2B\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"440\" cy=\"434\" r=\"15\" fill=\"#8A5A2B\"/>",
+       "farmer 255 560 happy look=right rh=.78,.5 lh=-.6,.7 s=1.25"
+      ],
+      "alt": "Fermer bug‘doy poyalarini arqon bilan bitta bog‘ qilyapti.",
+      "en": "The farmer binds the wheat with a rope.",
+      "hl": "binds",
+      "uz": "Fermer bug‘doyni arqon bilan bog‘layapti.",
+      "explain": "Rasmdagi vaziyat: fermer bug‘doy poyalarini yig‘ib, atrofidan arqon o‘tkazib tortyapti.",
+      "clue": "Rasmga yana qarang: bug‘doy poyalari atrofidan arqon o‘tgan, uchi fermerning qo‘lida. Fermer bug‘doyni nima qilyapti?"
+     },
+     "funny": {
+      "pic": [
+       "bg park",
+       "man 400 500 sleep s=1.75 top=orange bottom=navy",
+       "<g fill=\"none\" stroke=\"#8A5A2B\" stroke-width=\"11\" stroke-linecap=\"round\"><path d=\"M300 342 Q255 440 222 552\"/><path d=\"M375 342 Q345 450 400 556\"/><path d=\"M500 366 Q520 460 462 556\"/><path d=\"M590 348 Q632 450 622 552\"/></g>",
+       "ant 160 585 s=1.05",
+       "ant 340 588 s=1.05",
+       "ant 520 588 s=1.05 flip",
+       "ant 685 585 s=1.05 flip",
+       "zzz 150 320"
+      ],
+      "alt": "Chumolilar o‘tloqda uxlab yotgan devni arqon bilan bog‘lab tashlagan.",
+      "en": "The ants bind the sleeping giant with ropes.",
+      "hl": "bind",
+      "uz": "Chumolilar uxlayotgan devni arqon bilan bog‘lashyapti.",
+      "explain": "Rasmdagi vaziyat: jajji chumolilar devning ustidan arqon tashlab, uni qimirlolmaydigan qilib qo‘yyapti.",
+      "clue": "Rasmga yana qarang: dev uxlab yotibdi, ustidan arqonlar o‘tgan, uchlarini chumolilar tortyapti. Chumolilar uni nima qilyapti?"
+     },
+     "scene": {
+      "pic": [
+       "bg room c=peach",
+       "books 500 555 s=3",
+       "<path d=\"M512 312 V552 M314 408 L352 470 Q500 492 648 470\" fill=\"none\" stroke=\"#C0392B\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M512 318 q-60 -60 -70 -10 q0 30 70 10 q60 -60 70 -10 q0 30 -70 10\" fill=\"none\" stroke=\"#C0392B\" stroke-width=\"11\"/>",
+       "girl 210 560 happy look=right offer s=1.45 key=zuhra"
+      ],
+      "alt": "Zuhraning kitoblari qizil ip bilan tang‘ib qo‘yilgan.",
+      "story": "Zuhra wants to carry all her old books at once, but they keep falling. She takes a red string.",
+      "answer": "She binds the books together with it.",
+      "hl": "binds",
+      "explain": "Ip kitoblarni birga ushlab turadi, shuning uchun “bind” mos: xuddi devga arqon tashlagan chumolilar kabi.",
+      "hint": "Yordam: bu so‘zni avval uxlayotgan dev va chumolilar rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "declare",
+   "ipa": "/dɪˈkleə/",
+   "senses": [
+    {
+     "pos": "verb",
+     "show": "declare",
+     "level": "B1",
+     "short": "e’lon qilmoq",
+     "full": "e’lon qilmoq, hammaga rasman bildirmoq",
+     "def": "to say something officially, so that everybody knows it",
+     "examples": [
+      [
+       "The president declared a national holiday.",
+       "declared",
+       "Prezident umumxalq bayramini e’lon qildi."
+      ],
+      [
+       "The judge declared him innocent.",
+       "declared",
+       "Sudya uni aybsiz deb e’lon qildi."
+      ]
+     ],
+     "synonyms": [
+      "announce"
+     ],
+     "general": {
+      "pic": [
+       "bg stadium",
+       "coach 338 560 laugh rh=.62,-.95 lh=-.35,.75 look=right s=1.2 stripes top=black hat=cap:black key=ref",
+       "athlete 484 560 happy laugh lh=-.68,-.9 hold=medal*1.1 rh=.7,.3 s=1.2 top=red key=timur",
+       "confetti 400 140 s=1"
+      ],
+      "alt": "Hakam Timurning qo‘lini baland ko‘tarib turibdi.",
+      "en": "The referee declares Timur the winner.",
+      "hl": "declares",
+      "uz": "Hakam Timurni g‘olib deb e’lon qilyapti.",
+      "explain": "Rasmdagi vaziyat: hakam Timurning qo‘lini ko‘tarib, butun stadionga uning yutganini aytyapti.",
+      "clue": "Rasmga yana qarang: hakam Timurning qo‘lini ko‘tarib, butun stadionga baland ovozda gapiryapti. U Timurni g‘olib deb nima qilyapti?"
+     },
+     "funny": {
+      "pic": [
+       "bg lake",
+       "rock 330 575 s=2.2",
+       "mr-frog 330 425 proud shout hold=megaphone*1.1 rh=.85,.1 hat=crown cape s=1.35",
+       "<path d=\"M545 160q28 42 0 84M575 140q40 62 0 124M605 120q52 82 0 164\" fill=\"none\" stroke=\"#6542F5\" stroke-width=\"9\" stroke-linecap=\"round\"/>",
+       "turtle 640 575 s=1.2 flip",
+       "duckling 500 580 s=1.2"
+      ],
+      "alt": "Toj kiygan qurbaqa tosh ustida karnayga baqiryapti.",
+      "en": "The frog declares itself king of the lake.",
+      "hl": "declares",
+      "uz": "Qurbaqa o‘zini ko‘lning qiroli deb e’lon qilyapti.",
+      "explain": "Rasmdagi vaziyat: qurbaqa toj kiyib olib, karnay bilan hammaga endi qirol ekanini aytyapti.",
+      "clue": "Rasmga yana qarang: qurbaqa toj kiyib, karnayga baqiryapti, hamma uni eshityapti. U o‘zini qirol deb nima qilyapti?"
+     },
+     "scene": {
+      "pic": [
+       "bg park",
+       "<g><rect x=\"60\" y=\"380\" width=\"16\" height=\"190\" fill=\"#8A6BD8\"/><rect x=\"724\" y=\"380\" width=\"16\" height=\"190\" fill=\"#8A6BD8\"/><path d=\"M76 420 Q400 470 724 420\" fill=\"none\" stroke=\"#E0344A\" stroke-width=\"22\"/></g>",
+       "businesswoman 330 565 laugh hold=scissors*1.4 rh=.8,.55 look=right s=1.25",
+       "mic-stand 210 565 s=1 flip",
+       "man 570 565 clap happy look=left s=1.1",
+       "balloons 690 380 s=.9"
+      ],
+      "alt": "Shahar hokimi qizil lentani kesish uchun qaychi ushlab turibdi.",
+      "story": "The new park is ready. The mayor has scissors for the red ribbon and speaks to everybody.",
+      "answer": "She declares the park open.",
+      "hl": "declares",
+      "explain": "Hokim bog‘ ochilganini hammaga rasman aytyapti, shuning uchun “declare” mos: xuddi karnayga baqirgan tojli qurbaqa kabi.",
+      "hint": "Yordam: bu so‘zni avval karnayga baqirayotgan tojli qurbaqa rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "studio",
+   "ipa": "/ˈstjuː.di.əʊ/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "studio",
+     "level": "B1",
+     "short": "studiya",
+     "full": "studiya (ko‘rsatuv, musiqa yoki film yaratiladigan joy); rassom ustaxonasi",
+     "def": "a room where people make TV programmes, music or art",
+     "examples": [
+      [
+       "The band is in the studio today.",
+       "studio",
+       "Guruh bugun studiyada."
+      ],
+      [
+       "My uncle has a small photo studio.",
+       "studio",
+       "Amakimning kichkina fotostudiyasi bor."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg studio-tv",
+       "man 440 500 happy suit side s=1.2 key=aziz",
+       "tv-news-desk 440 560 s=1.05",
+       "paper-stack 440 428 s=.9"
+      ],
+      "alt": "Boshlovchi telekamera oldida yangiliklarni o‘qiyapti.",
+      "en": "Aziz reads the news in a TV studio.",
+      "hl": "studio",
+      "uz": "Aziz telestudiyada yangiliklarni o‘qiyapti.",
+      "explain": "Rasmdagi vaziyat: bu xonada kamera va chiroqlar bor, shu yerda yangiliklar suratga olinadi.",
+      "clue": "Rasmga yana qarang: bu xonada telekamera, ekran va kuchli chiroqlar bor. Aziz yangiliklarni qayerda o‘qiyapti?"
+     },
+     "funny": {
+      "pic": [
+       "bg plain-teal",
+       "mr-donkey 270 560 laugh wave2 hat=headphones look=right s=1.6",
+       "mic-stand 420 560 s=1.15",
+       "music-notes 460 190 s=1",
+       "mr-rabbit 640 530 ears pain s=1.4",
+       "control-panel 640 570 s=1.15"
+      ],
+      "alt": "Eshak mikrofonga baqirib qo‘shiq aytyapti, quyon esa quloqlarini berkityapti.",
+      "en": "The donkey is recording a song in the studio.",
+      "hl": "studio",
+      "uz": "Eshak studiyada qo‘shiq yozdiryapti.",
+      "explain": "Rasmdagi vaziyat: mikrofon, quloqchin va boshqaruv pulti bor xonada eshak qo‘shiq aytyapti, ovoz rejissyori quyon esa zo‘rg‘a chidayapti.",
+      "clue": "Rasmga yana qarang: xonada mikrofon, quloqchin va ovoz yozadigan pult bor. Eshak qo‘shig‘ini qayerda yozdiryapti?"
+     },
+     "scene": {
+      "pic": [
+       "bg window-big",
+       "easel-painting 520 560 s=1.35",
+       "artist 270 560 happy hold=paintbrush*.9 rh=.95,.05 hold2=paint-palette*.8 lh=-.7,.55 look=right s=1.25 hair=long:black key=malika",
+       "paint-bucket 690 565 s=1 c=red"
+      ],
+      "alt": "Rassom Malika keng, yorug‘ xonada rasm chizyapti.",
+      "story": "Malika is a painter. She works in a big, light room full of paints and pictures.",
+      "answer": "This room is her studio.",
+      "hl": "studio",
+      "explain": "Rassom shu xonada ishlaydi, shuning uchun “studio” mos: xuddi eshak qo‘shiq yozdirgan xona kabi.",
+      "hint": "Yordam: bu so‘zni avval mikrofonga baqirib qo‘shiq aytayotgan eshak rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "teaching",
+   "ipa": "/ˈtiː.tʃɪŋ/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "teaching",
+     "level": "B1",
+     "short": "o‘qituvchilik, dars berish",
+     "full": "o‘qituvchilik (kasb), dars berish, o‘rgatish",
+     "def": "the job of helping people to learn, for example in a school",
+     "examples": [
+      [
+       "She left teaching after thirty years.",
+       "teaching",
+       "U o‘ttiz yildan keyin o‘qituvchilikni tashladi."
+      ],
+      [
+       "Good teaching makes lessons interesting.",
+       "teaching",
+       "Yaxshi o‘qitish darsni qiziqarli qiladi."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg classroom",
+       "man 400 550 happy point look=right s=1.1 key=karimov beard suit hair=short:grey glasses",
+       "schoolboy 180 570 happy point-up look=right s=1.15",
+       "schoolgirl 620 570 happy look=left point-up s=1.15"
+      ],
+      "alt": "O‘qituvchi doska oldida ikki o‘quvchiga dars beryapti.",
+      "en": "Mr Karimov loves teaching children.",
+      "hl": "teaching",
+      "uz": "Karimov domla bolalarga dars berishni yaxshi ko‘radi.",
+      "explain": "Rasmdagi vaziyat: Karimov domla doskada yangi mavzuni tushuntiryapti, bolalar esa qo‘l ko‘taryapti.",
+      "clue": "Rasmga yana qarang: Karimov domla doska oldida tushuntiryapti, bolalar qo‘l ko‘taryapti. U qaysi ishni yaxshi ko‘radi?"
+     },
+     "funny": {
+      "pic": [
+       "bg snow",
+       "flipchart 170 565 s=1.15",
+       "bird-flying 170 405 s=1.1 ns",
+       "mr-owl 370 560 shout point flip s=1.25 glasses",
+       "mr-penguin 540 480 fly scared s=.85 r=-10",
+       "mr-penguin 665 565 wave2 jump happy s=.95"
+      ],
+      "alt": "Boyqush doskadagi qush rasmini ko‘rsatib, pingvinlarni uchishga o‘rgatyapti.",
+      "en": "Teaching penguins to fly is hard work.",
+      "hl": "Teaching",
+      "uz": "Pingvinlarni uchishga o‘rgatish mashaqqatli ish.",
+      "explain": "Rasmdagi vaziyat: boyqush domla uchishni tushuntiryapti, pingvinlar esa qanot qoqadi-yu, ucholmaydi.",
+      "clue": "Rasmga yana qarang: boyqush doskada qush rasmini ko‘rsatyapti, pingvinlar esa qanot qoqyapti. Boyqushning qiyin ishi nima?"
+     },
+     "scene": {
+      "pic": [
+       "bg kindergarten",
+       "whiteboard 400 330 s=1",
+       "number 330 210 v=1 s=1.1",
+       "number 410 210 v=2 s=1.1",
+       "number 490 210 v=3 s=1.1",
+       "girl 190 560 happy glasses point look=right s=1.4 key=malika",
+       "teddy 400 570 s=1.3",
+       "doll 530 570 s=1.15",
+       "robot 660 570 s=.8"
+      ],
+      "alt": "Qizcha doska oldida o‘yinchoqlariga sonlarni tushuntiryapti.",
+      "story": "Little Laylo puts her toys in a row and explains numbers to them. She wants to work at a school.",
+      "answer": "Laylo's dream job is teaching.",
+      "hl": "teaching",
+      "explain": "Laylo o‘yinchoqlariga dars o‘tyapti, shuning uchun “teaching” mos: xuddi pingvinlar bilan ishlayotgan boyqush kabi.",
+      "hint": "Yordam: bu so‘zni avval doska oldidagi boyqush va pingvinlar rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "mount",
+   "ipa": "/maʊnt/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "Mount",
+     "level": "B1",
+     "short": "tog‘ (nomlar oldida)",
+     "full": "tog‘ (tog‘ nomi oldida keladi: Everest tog‘i)",
+     "def": "a word that comes before the name of a very high place, like Everest",
+     "examples": [
+      [
+       "Mount Everest is 8,849 metres high.",
+       "Mount",
+       "Everest tog‘ining balandligi 8849 metr."
+      ],
+      [
+       "We could see Mount Fuji from the train.",
+       "Mount",
+       "Poyezddan Fudzi tog‘i ko‘rinib turardi."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg clouds-soft",
+       "mountain 500 590 s=1.85",
+       "flag-red 500 105 s=.5 ns",
+       "man 130 560 point look=upright happy bag coat top=orange hat=beanie:red s=1.15",
+       "woman 330 575 happy bag coat top=teal hat=beanie:yellow look=upright s=1.1"
+      ],
+      "alt": "Ikki alpinist cho‘qqisida bayroq turgan baland tog‘ga qarayapti.",
+      "en": "They want to climb Mount Everest.",
+      "hl": "Mount",
+      "uz": "Ular Everest tog‘iga chiqishmoqchi.",
+      "explain": "Rasmdagi vaziyat: alpinistlar qor bosgan eng baland cho‘qqini ko‘rsatyapti, uning nomi Everest.",
+      "clue": "Rasmga yana qarang: alpinistlar qor bosgan baland cho‘qqini ko‘rsatyapti. Everest so‘zi oldida qaysi so‘z turadi?"
+     },
+     "funny": {
+      "pic": [
+       "bg sky",
+       "mountain 400 725 s=1.75",
+       "snow-pile 400 300 s=1.15 ns",
+       "armchair 400 288 s=.95 c=red",
+       "grandma 400 288 sit seat=76 happy hold=cup*1.3 s=.95 hat=beanie",
+       "cloud 130 450 s=1 ns",
+       "cloud 680 420 s=1 ns"
+      ],
+      "alt": "Buvi eng baland tog‘ cho‘qqisida kresloda o‘tirib, choy ichyapti.",
+      "en": "Grandma drinks tea on the top of Mount Everest.",
+      "hl": "Mount",
+      "uz": "Buvim Everest tog‘ining cho‘qqisida choy ichyapti.",
+      "explain": "Rasmdagi vaziyat: buvi dunyodagi eng baland cho‘qqiga kreslo olib chiqib, bemalol choy ichyapti.",
+      "clue": "Rasmga yana qarang: buvi bulutlardan ham balandda, qorli cho‘qqida choy ichyapti. Everest nomi oldida qaysi so‘z keladi?"
+     },
+     "scene": {
+      "pic": [
+       "bg spring",
+       "mountain 480 480 s=1.45 c=periwinkle",
+       "man 210 560 hold=camera*1.1 both happy look=right s=1.2 bag"
+      ],
+      "alt": "Sayyoh bahorda qorli cho‘qqini suratga olyapti.",
+      "story": "This famous place in Japan is 3,776 metres high, and there is snow on the top.",
+      "answer": "It is Mount Fuji.",
+      "hl": "Mount",
+      "explain": "Fudzi — Yaponiyadagi baland cho‘qqi, shuning uchun nomidan oldin “Mount” keladi: xuddi buvi choy ichgan Everest kabi.",
+      "hint": "Yordam: bu so‘zni avval qorli cho‘qqida choy ichayotgan buvi rasmi bilan o‘rgangansiz."
+     }
+    },
+    {
+     "pos": "verb",
+     "show": "mount",
+     "level": "B2",
+     "short": "minmoq",
+     "full": "minmoq (otga yoki velosipedga)",
+     "def": "to get on a horse or a bicycle",
+     "examples": [
+      [
+       "He mounted his horse and rode away.",
+       "mounted",
+       "U otiga minib, jo‘nab ketdi."
+      ],
+      [
+       "She mounted her bike and left.",
+       "mounted",
+       "U velosipediga mindi-yu, ketdi."
+      ]
+     ],
+     "synonyms": [
+      "get on"
+     ],
+     "general": {
+      "pic": [
+       "bg farm",
+       "horse 490 560 s=1.35",
+       "saddle 470 372 s=.8 ns",
+       "woman 310 540 climb happy look=right hat=cowboy rh=.95,.1 lh=.55,.45 s=1.15",
+       "arrow 330 180 465 255 c=red bend=-45 dash"
+      ],
+      "alt": "Qiz oyog‘ini ko‘tarib, otning ustiga chiqyapti.",
+      "en": "Madina mounts her brown horse.",
+      "hl": "mounts",
+      "uz": "Madina jigarrang otiga minyapti.",
+      "explain": "Rasmdagi vaziyat: Madina hozir yerdan ko‘tarilib, otning ustiga o‘tiradi.",
+      "clue": "Rasmga yana qarang: o‘q otning ustini ko‘rsatyapti, Madina esa oyog‘ini ko‘tardi. U otini nima qilyapti?"
+     },
+     "funny": {
+      "pic": [
+       "bg castle-hall",
+       "snail 510 560 s=3.3",
+       "saddle 470 345 s=.9 ns",
+       "knight 215 555 climb happy look=right rh=.95,.05 lh=.5,.45 s=1.25",
+       "arrow 260 170 440 205 c=red bend=-45 dash"
+      ],
+      "alt": "Ritsar egar urilgan ulkan shilliqqurtga chiqyapti.",
+      "en": "The knight mounts his giant snail.",
+      "hl": "mounts",
+      "uz": "Ritsar ulkan shilliqqurtiga minyapti.",
+      "explain": "Rasmdagi vaziyat: ritsarning oti yo‘q, shuning uchun u shilliqqurtga egar urib, ustiga chiqyapti.",
+      "clue": "Rasmga yana qarang: shilliqqurtning ustida egar bor, ritsar oyog‘ini ko‘tardi. U shilliqqurtni nima qilyapti?"
+     },
+     "scene": {
+      "pic": [
+       "bg road",
+       "bicycle 490 560 s=1.5",
+       "boy 280 555 climb happy look=right hat=bike rh=1.05,.25 lh=.6,.5 s=1.35 key=ali",
+       "arrow 320 235 425 335 c=red bend=-50 dash"
+      ],
+      "alt": "Shlem kiygan bola velosiped yonida turib, egarga chiqyapti.",
+      "story": "Ali puts on his helmet and stands next to his bicycle. The race starts in one minute.",
+      "answer": "He mounts his bicycle.",
+      "hl": "mounts",
+      "explain": "Ali velosipedning ustiga chiqyapti, shuning uchun “mount” mos: xuddi shilliqqurtga chiqqan ritsar kabi.",
+      "hint": "Yordam: bu so‘zni avval ulkan shilliqqurtga chiqayotgan ritsar rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "regard",
+   "ipa": "/rɪˈɡɑːd/",
+   "senses": [
+    {
+     "pos": "verb",
+     "show": "regard",
+     "level": "B1",
+     "short": "deb hisoblamoq, deb bilmoq",
+     "full": "(kimnidir yoki nimanidir shunday) deb hisoblamoq, deb bilmoq",
+     "def": "to think of someone or something in a certain way",
+     "examples": [
+      [
+       "I regard her as my best friend.",
+       "regard",
+       "Men uni eng yaqin do‘stim deb bilaman."
+      ],
+      [
+       "Many people regard him as a hero.",
+       "regard",
+       "Ko‘pchilik uni qahramon deb hisoblaydi."
+      ]
+     ],
+     "synonyms": [
+      "consider",
+      "see",
+      "view"
+     ],
+     "general": {
+      "pic": [
+       "bg room c=mint",
+       "sofa 400 540 s=1.6",
+       "father 235 540 sit seat=125 love look=right s=1.1 hold=baby-bottle*.95@80 rh=.85,.12",
+       "mother 555 540 sit seat=125 love look=left s=1.1 side",
+       "dog 445 420 flip sit happy look=left s=1.05",
+       "heart 400 190 s=.8 ns"
+      ],
+      "alt": "Er-xotin divanda o‘tirib, itiga chaqaloqdek shishada sut beryapti.",
+      "en": "They regard their dog as their child.",
+      "hl": "regard",
+      "uz": "Ular itini o‘z farzandi deb bilishadi.",
+      "explain": "Rasmdagi vaziyat: er-xotin itni o‘rtaga o‘tqazib, xuddi chaqaloqdek shishada sut ichiryapti.",
+      "clue": "Rasmga yana qarang: it er-xotinning o‘rtasida o‘tiribdi, unga shishada sut berishyapti. Ular itni kimning o‘rnida ko‘rishadi?"
+     },
+     "funny": {
+      "pic": [
+       "bg plain-lemon",
+       "think 590 190 w=320 to=430,300",
+       "mr-lion 590 275 proud hips s=.8 ns",
+       "mr-cat 270 560 proud hips hat=crown c=orange s=1.7"
+      ],
+      "alt": "Toj kiygan mushuk g‘urur bilan turib, o‘zini sher deb xayol qilyapti.",
+      "en": "The cat regards itself as a lion.",
+      "hl": "regards",
+      "uz": "Mushuk o‘zini sher deb hisoblaydi.",
+      "explain": "Rasmdagi vaziyat: bu oddiy mushuk, lekin uning xayolida u dahshatli sher.",
+      "clue": "Rasmga yana qarang: bu oddiy mushuk, lekin pufakda sher bor. Mushuk o‘zi haqida qanday fikrda?"
+     },
+     "scene": {
+      "pic": [
+       "bg library",
+       "boy 400 530 proud hips look=down s=1.65 key=umid glasses",
+       "table 400 580 s=1.2",
+       "chess-board 400 436 s=.72",
+       "man 150 560 surprised clap look=right s=1.1",
+       "woman 650 560 surprised clap look=left s=1.1"
+      ],
+      "alt": "Bola shaxmatda yutgan, kattalar unga hayrat bilan qarayapti.",
+      "story": "Umid is only ten, but he wins every chess game in the city.",
+      "answer": "People regard him as a genius.",
+      "hl": "regard",
+      "explain": "Odamlar Umid haqida shunday fikrda, shuning uchun “regard” mos: xuddi o‘zini sherdek ko‘rgan mushuk kabi.",
+      "hint": "Yordam: bu so‘zni avval toj kiyib, xayolida sherga aylangan mushuk rasmi bilan o‘rgangansiz."
+     }
+    },
+    {
+     "pos": "noun",
+     "show": "regard",
+     "level": "B1",
+     "short": "salom (birovga yo‘llangan)",
+     "full": "ko‘plikda, “regards”: salom (birov orqali yuborilgan); xat oxirida: hurmat bilan",
+     "def": "kind wishes that you send to someone, often at the end of a letter",
+     "examples": [
+      [
+       "Give my regards to your parents.",
+       "regards",
+       "Ota-onangizga mendan salom ayting."
+      ],
+      [
+       "My uncle sends you his regards.",
+       "regards",
+       "Amakim sizga salom yo‘lladi."
+      ]
+     ],
+     "synonyms": [
+      "greetings",
+      "wishes"
+     ],
+     "general": {
+      "pic": [
+       "bg village",
+       "uzbek-man 190 565 wave happy look=right s=1.15 beard",
+       "say 460 140 item=mother+father+heart w=310 to=285,250",
+       "girl 600 565 happy wave bag look=left s=1.3 key=nodira"
+      ],
+      "alt": "Qo‘shni kishi qiz bilan xayrlashib, uning ota-onasini eslayapti.",
+      "en": "Our neighbour sends his regards to Nodira's parents.",
+      "hl": "regards",
+      "uz": "Qo‘shnimiz Nodiraning ota-onasiga salom aytib yuboryapti.",
+      "explain": "Rasmdagi vaziyat: qo‘shni qizga ota-onasi haqida iliq gap aytyapti, qiz buni ularga yetkazadi.",
+      "clue": "Rasmga yana qarang: qo‘shni Nodiraga ota-onasini eslab, iliq gap aytyapti. Nodira uyga nima yetkazadi?"
+     },
+     "funny": {
+      "pic": [
+       "bg moon-surface",
+       "astronaut 260 560 wave laugh look=right s=1.4",
+       "arrow 370 420 600 230 c=white bend=-40 dash",
+       "envelope 480 350 s=1.5 r=-20 ns"
+      ],
+      "alt": "Kosmonavt Oydan Yerga xat jo‘natyapti.",
+      "en": "The astronaut sends his regards from the Moon.",
+      "hl": "regards",
+      "uz": "Kosmonavt Oydan salom yo‘llayapti.",
+      "explain": "Rasmdagi vaziyat: kosmonavt juda uzoqda, lekin Yerdagi yaqinlarini unutmay, iliq xat jo‘natyapti.",
+      "clue": "Rasmga yana qarang: kosmonavt qo‘l silkityapti, xati esa Yerga uchyapti. U yaqinlariga Oydan nima yo‘llayapti?"
+     },
+     "scene": {
+      "pic": [
+       "bg office",
+       "table 550 570 s=1.45",
+       "<g><rect x=\"350\" y=\"110\" width=\"400\" height=\"258\" rx=\"14\" fill=\"#2C2844\"/><rect x=\"364\" y=\"124\" width=\"372\" height=\"230\" rx=\"6\" fill=\"#FFFFFF\"/><rect x=\"520\" y=\"366\" width=\"60\" height=\"22\" fill=\"#2C2844\"/><rect x=\"470\" y=\"382\" width=\"160\" height=\"12\" rx=\"6\" fill=\"#2C2844\"/><path d=\"M390 160H520M390 195H700M390 222H680M390 249H600\" stroke=\"#B9B7D0\" stroke-width=\"12\" stroke-linecap=\"round\"/><rect x=\"380\" y=\"282\" width=\"210\" height=\"52\" rx=\"12\" fill=\"#FFF1B8\" stroke=\"#F2A93B\" stroke-width=\"5\"/><path d=\"M398 308H560\" stroke=\"#6542F5\" stroke-width=\"13\" stroke-linecap=\"round\"/></g>",
+       "woman 210 560 think look=right s=1.2 key=nilufar"
+      ],
+      "alt": "Nilufar kompyuterda xatning oxirgi qatorini yozyapti.",
+      "story": "Nilufar is writing an email to her teacher. She needs polite words for the last line, before her name.",
+      "answer": "She writes “Best regards”.",
+      "hl": "regards",
+      "explain": "Xat iliq tilak bilan tugaydi, shuning uchun “regards” mos: xuddi Oydan xat yo‘llagan kosmonavt kabi.",
+      "hint": "Yordam: bu so‘zni avval Oydan xat jo‘natgan kosmonavt rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "schedule",
+   "ipa": "/ˈʃedʒ.uːl/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "schedule",
+     "level": "A2",
+     "short": "jadval, kun tartibi",
+     "full": "jadval, kun yoki ish tartibi (nima qachon bo‘lishi yozilgan); fe’l bo‘lib kelganda: vaqtini belgilamoq",
+     "def": "a plan that shows what will happen and at what time",
+     "examples": [
+      [
+       "What is your schedule for tomorrow?",
+       "schedule",
+       "Ertangi kun tartibingiz qanday?"
+      ],
+      [
+       "The bus schedule is on the wall.",
+       "schedule",
+       "Avtobuslar jadvali devorda osilib turibdi."
+      ]
+     ],
+     "synonyms": [
+      "timetable",
+      "plan"
+     ],
+     "general": {
+      "pic": [
+       "bg plain-cream",
+       "<g><rect x=\"225\" y=\"60\" width=\"320\" height=\"280\" rx=\"12\" fill=\"#8A6BD8\"/><rect x=\"235\" y=\"70\" width=\"300\" height=\"260\" fill=\"#FFFFFF\"/><rect x=\"235\" y=\"70\" width=\"300\" height=\"40\" fill=\"#FFD166\"/><rect x=\"241\" y=\"116\" width=\"48\" height=\"43\" rx=\"6\" fill=\"#8EC5FF\"/><rect x=\"301\" y=\"116\" width=\"48\" height=\"43\" rx=\"6\" fill=\"#8FD9A8\"/><rect x=\"361\" y=\"116\" width=\"48\" height=\"43\" rx=\"6\" fill=\"#FF9C8F\"/><rect x=\"421\" y=\"116\" width=\"48\" height=\"43\" rx=\"6\" fill=\"#FFE08A\"/><rect x=\"481\" y=\"116\" width=\"48\" height=\"43\" rx=\"6\" fill=\"#C9B6FF\"/><rect x=\"241\" y=\"171\" width=\"48\" height=\"43\" rx=\"6\" fill=\"#FF9C8F\"/><rect x=\"301\" y=\"171\" width=\"48\" height=\"43\" rx=\"6\" fill=\"#C9B6FF\"/><rect x=\"361\" y=\"171\" width=\"48\" height=\"43\" rx=\"6\" fill=\"#8EC5FF\"/><rect x=\"421\" y=\"171\" width=\"48\" height=\"43\" rx=\"6\" fill=\"#8FD9A8\"/><rect x=\"481\" y=\"171\" width=\"48\" height=\"43\" rx=\"6\" fill=\"#FFE08A\"/><rect x=\"241\" y=\"226\" width=\"48\" height=\"43\" rx=\"6\" fill=\"#8FD9A8\"/><rect x=\"301\" y=\"226\" width=\"48\" height=\"43\" rx=\"6\" fill=\"#FFE08A\"/><rect x=\"421\" y=\"226\" width=\"48\" height=\"43\" rx=\"6\" fill=\"#FF9C8F\"/><rect x=\"481\" y=\"226\" width=\"48\" height=\"43\" rx=\"6\" fill=\"#8EC5FF\"/><rect x=\"241\" y=\"281\" width=\"48\" height=\"43\" rx=\"6\" fill=\"#C9B6FF\"/><rect x=\"361\" y=\"281\" width=\"48\" height=\"43\" rx=\"6\" fill=\"#FFE08A\"/><rect x=\"421\" y=\"281\" width=\"48\" height=\"43\" rx=\"6\" fill=\"#8EC5FF\"/><path d=\"M295 70V330M355 70V330M415 70V330M475 70V330M235 110H535M235 165H535M235 220H535M235 275H535\" stroke=\"#B9B7D0\" stroke-width=\"4\"/></g>",
+       "teacher 130 560 happy point look=right s=1.2 hair=bun",
+       "schoolboy 470 580 happy look=upleft s=1.1",
+       "schoolgirl 650 575 think look=upleft s=1.25"
+      ],
+      "alt": "O‘qituvchi devordagi dars jadvalini bolalarga ko‘rsatyapti.",
+      "en": "The teacher shows the class the new lesson schedule.",
+      "hl": "schedule",
+      "uz": "O‘qituvchi sinfga yangi dars jadvalini ko‘rsatyapti.",
+      "explain": "Rasmdagi vaziyat: devordagi katakchalarda har kuni qaysi dars bo‘lishi ko‘rsatilgan.",
+      "clue": "Rasmga yana qarang: devorda beshta ustun bor, har bir kunning darslari alohida rangda. O‘qituvchi bolalarga nimani ko‘rsatyapti?"
+     },
+     "funny": {
+      "pic": [
+       "bg room c=sky",
+       "<g><rect x=\"320\" y=\"70\" width=\"440\" height=\"190\" rx=\"12\" fill=\"#8A6BD8\"/><rect x=\"330\" y=\"80\" width=\"420\" height=\"170\" fill=\"#FFFFFF\"/><rect x=\"330\" y=\"80\" width=\"420\" height=\"40\" fill=\"#FFD166\"/><path d=\"M414 80V250M498 80V250M582 80V250M666 80V250M330 120H750\" stroke=\"#B9B7D0\" stroke-width=\"4\"/></g>",
+       "baby-bottle 372 240 s=.85 ns",
+       "moon 456 240 s=.9 ns",
+       "baby-bottle 540 240 s=.85 ns",
+       "diaper 624 225 s=.55 ns",
+       "moon 708 240 s=.9 ns",
+       "baby 280 560 point proud suit look=right s=2",
+       "<g><circle cx=\"279\" cy=\"416\" r=\"15\" fill=\"none\" stroke=\"#FF8A73\" stroke-width=\"7\"/><ellipse cx=\"279\" cy=\"394\" rx=\"30\" ry=\"19\" fill=\"#7CC8F5\"/><circle cx=\"279\" cy=\"394\" r=\"8\" fill=\"#FF8A73\"/></g>",
+       "father 640 575 sleepy slump look=left s=1.08"
+      ],
+      "alt": "Kostyum kiygan chaqaloq charchagan dadasiga kun tartibini ko‘rsatyapti.",
+      "en": "The baby shows Dad its daily schedule.",
+      "hl": "schedule",
+      "uz": "Chaqaloq dadasiga o‘zining kun tartibini ko‘rsatyapti.",
+      "explain": "Rasmdagi vaziyat: chaqaloq boshliqdek kostyum kiyib olgan, kuni esa sut, uyqu, yana sut deb bo‘lib qo‘yilgan.",
+      "clue": "Rasmga yana qarang: taxtada tartib bilan sut, uyqu, yana sut, taglik va uyqu turibdi. Chaqaloq dadasiga nimani ko‘rsatyapti?"
+     },
+     "scene": {
+      "pic": [
+       "bg room c=lilac",
+       "<g><rect x=\"320\" y=\"80\" width=\"440\" height=\"230\" rx=\"12\" fill=\"#8A6BD8\"/><rect x=\"330\" y=\"90\" width=\"420\" height=\"210\" fill=\"#FFFFFF\"/><rect x=\"330\" y=\"90\" width=\"420\" height=\"40\" fill=\"#FFD166\"/><path d=\"M414 90V300M498 90V300M582 90V300M666 90V300M330 130H750\" stroke=\"#B9B7D0\" stroke-width=\"4\"/></g>",
+       "football 372 260 s=1.1 ns",
+       "book-open 540 255 s=.68 ns",
+       "guitar 708 292 s=.6 ns",
+       "boy 200 560 happy point look=right s=1.4 key=kamil"
+      ],
+      "alt": "Kamil devordagi haftalik jadvalini ko‘rsatyapti.",
+      "story": "Kamil has football on Monday, English on Wednesday and guitar on Friday. Everything is on his wall.",
+      "answer": "This is his weekly schedule.",
+      "hl": "schedule",
+      "explain": "Qaysi kuni nima bo‘lishi tartib bilan ko‘rsatilgan, shuning uchun “schedule” mos: xuddi chaqaloqning sut va uyqu taxtasi kabi.",
+      "hint": "Yordam: bu so‘zni avval kostyum kiygan boshliq chaqaloq rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  }
+ ]
+}
