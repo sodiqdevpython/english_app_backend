@@ -72,19 +72,18 @@ class LanguageTests(SimpleTestCase):
                              vocab.errors.GENERATION_ERRORS_EN["failed"])
 
     def test_review_labels_in_both_languages(self):
-        cases = [(timedelta(minutes=5), "tez orada yana", "again soon"),
-                 (timedelta(hours=5), "bugun yana", "again today"),
-                 (timedelta(days=1), "ertaga", "tomorrow"),
-                 (timedelta(days=3), "3 kundan so‘ng", "in 3 days"),
-                 (timedelta(days=7), "1 haftadan so‘ng", "in 1 week"),
-                 (timedelta(days=20), "3 haftadan so‘ng", "in 3 weeks"),
-                 (timedelta(days=30), "1 oydan so‘ng", "in 1 month"),
-                 (timedelta(days=200), "7 oydan so‘ng", "in 7 months"),
-                 (timedelta(days=800), "2 yildan so‘ng", "in 2 years")]
-        for delta, uz, en in cases:
-            self.assertEqual(memory.interval_label(delta), uz)
+        # takrorlash zinapoyasi oraliqlari (kun)
+        cases = [(1, "ertaga", "tomorrow"),
+                 (2, "2 kundan so‘ng", "in 2 days"),
+                 (4, "4 kundan so‘ng", "in 4 days"),
+                 (7, "1 haftadan so‘ng", "in 1 week"),
+                 (15, "2 haftadan so‘ng", "in 2 weeks"),
+                 (30, "1 oydan so‘ng", "in 1 month"),
+                 (60, "2 oydan so‘ng", "in 2 months")]
+        for days, uz, en in cases:
+            self.assertEqual(memory.interval_label(days), uz)
             with lang.use("en"):
-                self.assertEqual(memory.interval_label(delta), en)
+                self.assertEqual(memory.interval_label(days), en)
 
     def test_report_note_follows_the_language(self):
         stored = {"overall": 6.0, "summary_uz": "Yaxshi", "disclaimer_uz": report.DISCLAIMER_UZ}

@@ -14,6 +14,7 @@ from .models import (
     Device,
     IeltsQuestion,
     IeltsTopic,
+    NotificationTemplate,
     PracticePhrase,
     PracticeTopic,
     Report,
@@ -323,5 +324,12 @@ class ServiceStatusAdmin(admin.ModelAdmin):
 
 @admin.register(Device)
 class DeviceAdmin(admin.ModelAdmin):
-    list_display = ["user", "platform", "created_at"]
+    list_display = ["user", "platform", "lang", "created_at"]
     search_fields = ["user__username"]
+
+
+@admin.register(NotificationTemplate)
+class NotificationTemplateAdmin(admin.ModelAdmin):
+    list_display = ["kind", "title_uz", "title_en", "is_active"]
+    list_filter = ["kind", "is_active"]
+    search_fields = ["title_uz", "title_en", "body_uz", "body_en"]

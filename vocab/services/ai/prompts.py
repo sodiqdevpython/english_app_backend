@@ -11,11 +11,6 @@ STYLE_REFERENCE_FILES = [
 POS_ENUM = ["noun", "verb", "adjective", "adverb", "phrasal verb", "phrase", "idiom", "preposition",
             "conjunction", "pronoun", "determiner", "interjection"]
 LEVEL_ENUM = ["A1", "A2", "B1", "B2", "C1", "C2"]
-INTERESTS = ["IT", "Gaming", "Futbol", "Sayohat", "Biznes", "Kino", "Musiqa"]
-INTEREST_EN = {"IT": "software, computers and programming", "Gaming": "video games", "Futbol": "football (soccer)",
-               "Sayohat": "travel", "Biznes": "business and work", "Kino": "movies and cinema",
-               "Musiqa": "music"}
-
 UZBEK_RULES = """UZBEK LANGUAGE RULES (very important):
 - Write natural, modern literary Uzbek in the Latin script, the way an educated native speaker from Tashkent writes for a mobile app.
 - The letters o‘ and g‘ are written with the character ‘ (U+2018): so‘z, o‘rganmoq, g‘alaba, bo‘ldi. The tutuq belgisi is ’ (U+2019): ma’no, e’lon, ta’rif, san’at. Never use ' ` ʻ ʼ for these.

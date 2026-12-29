@@ -205,9 +205,9 @@ prop("soldier-helmet", 120, 80, """
 """, c="olive")
 
 prop("sandbag-wall", 320, 122, """
-<g fill="{c-}"><rect x="-80" y="-122" width="82" height="42" rx="16"/><rect x="0" y="-118" width="80" height="40" rx="16"/><rect x="-122" y="-82" width="84" height="44" rx="16"/><rect x="-40" y="-82" width="82" height="44" rx="16"/><rect x="40" y="-80" width="84" height="42" rx="16"/><rect x="-160" y="-42" width="82" height="42" rx="16"/><rect x="-80" y="-42" width="82" height="42" rx="16"/><rect x="0" y="-42" width="82" height="42" rx="16"/><rect x="80" y="-42" width="80" height="42" rx="16"/></g>
-<g fill="{c}"><rect x="-80" y="-122" width="80" height="33" rx="15"/><rect x="-40" y="-82" width="80" height="34" rx="15"/><rect x="40" y="-80" width="80" height="32" rx="15"/><rect x="-160" y="-42" width="80" height="33" rx="15"/><rect x="0" y="-42" width="80" height="33" rx="15"/></g>
-<g fill="{c+}"><rect x="0" y="-118" width="77" height="30" rx="15"/><rect x="-122" y="-82" width="82" height="34" rx="15"/><rect x="-80" y="-42" width="79" height="33" rx="15"/><rect x="80" y="-42" width="77" height="33" rx="15"/></g>
+<g fill="{c-}"><rect x="-80" y="-122" width="82" height="42" rx="13"/><rect x="0" y="-118" width="80" height="40" rx="13"/><rect x="-122" y="-82" width="84" height="44" rx="13"/><rect x="-40" y="-82" width="82" height="44" rx="13"/><rect x="40" y="-80" width="84" height="42" rx="13"/><rect x="-160" y="-42" width="82" height="42" rx="13"/><rect x="-80" y="-42" width="82" height="42" rx="13"/><rect x="0" y="-42" width="82" height="42" rx="13"/><rect x="80" y="-42" width="80" height="42" rx="13"/></g>
+<g fill="{c}"><rect x="-80" y="-122" width="80" height="33" rx="12"/><rect x="-40" y="-82" width="80" height="34" rx="12"/><rect x="40" y="-80" width="80" height="32" rx="12"/><rect x="-160" y="-42" width="80" height="33" rx="12"/><rect x="0" y="-42" width="80" height="33" rx="12"/></g>
+<g fill="{c+}"><rect x="0" y="-118" width="77" height="30" rx="12"/><rect x="-122" y="-82" width="82" height="34" rx="12"/><rect x="-80" y="-42" width="79" height="33" rx="12"/><rect x="80" y="-42" width="77" height="33" rx="12"/></g>
 <path d="M-66 -114V-92M66 -110V-88M-108 -74V-50M28 -74V-50M54 -72V-48M-146 -34V-10M-66 -34V-10M68 -34V-10M94 -34V-10" stroke="{c--}" stroke-width="3" stroke-dasharray="5 4"/>
 <path d="M-52 -110H-26M16 -106H38M-94 -70H-66M-26 -70H0M-132 -30H-106M14 -30H40M108 -30H132" stroke="{c++}" stroke-width="4" stroke-linecap="round" opacity=".7"/>
 """, shadow=1, c="tan")
@@ -668,7 +668,7 @@ prop("siren", 156, 118, """
 <rect x="-44" y="-30" width="88" height="14" rx="5" fill="#6E6B8E"/><path d="M-52 -18H52L56 0H-56Z" fill="#4A4763"/><path d="M-42 -12H-6" stroke="#8E90AB" stroke-width="4" stroke-linecap="round"/>
 """, c="red", c2="amber", desc="aylanma signal chirog'i")
 
-prop("camera-cctv", 150, 118, """
+prop("camera-cctv", 164, 118, """
 <rect x="52" y="-118" width="20" height="58" rx="6" fill="{c-}"/><rect x="52" y="-118" width="8" height="58" rx="4" fill="{c}"/><path d="M56 -92H20V-66" stroke="{c--}" stroke-width="10" stroke-linejoin="round" fill="none"/><circle cx="20" cy="-66" r="9" fill="{c--}"/>
 <g transform="rotate(-18 0 -40)"><rect x="-58" y="-62" width="112" height="44" rx="10" fill="{c}"/><path d="M-50 -30H54V-28C54 -22 50 -18 44 -18H-48C-54 -18 -58 -22 -58 -28Z" fill="{c-}"/>
 <path d="M-74 -72H50C56 -72 60 -68 60 -62V-56H-74Z" fill="{c2}"/><path d="M-74 -72H50C54 -72 57 -70 59 -67H-74Z" fill="{c2+}"/>
@@ -871,7 +871,7 @@ prop("message-bottle", 176, 116, """
 <path d="M-88 -18C-72 -30 -56 -30 -40 -18C-22 -30 -4 -30 12 -18C30 -30 50 -30 66 -18C74 -24 82 -25 88 -23V-8C88 -3 84 0 78 0H-78C-84 0 -88 -3 -88 -8Z" fill="{c3}"/><path d="M-60 -10H-36M10 -8H40M56 -12H70" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".7"/>
 """, c="#9BD6C4", c2="red", c3="#6DB8EA", desc="to'lqin ustidagi xatli shisha")
 
-prop("time-capsule", 190, 170, """
+prop("time-capsule", 198, 170, """
 <path d="M-92 -8C-84 -34 -60 -44 -40 -40C-20 -48 24 -48 42 -40C64 -46 86 -32 92 -8C92 2 -92 2 -92 -8Z" fill="#8A5A3C"/><path d="M-44 -36C-44 -48 44 -48 44 -36C44 -26 -44 -26 -44 -36Z" fill="#5C3A2B"/>
 <rect x="-30" y="-150" width="26" height="42" rx="3" fill="#FFFFFF" transform="rotate(-10 -17 -128)"/><rect x="-27" y="-146" width="20" height="24" rx="2" fill="#9FD3F5" transform="rotate(-10 -17 -128)"/><rect x="0" y="-146" width="30" height="40" rx="3" fill="#FFE7BE" transform="rotate(9 14 -126)"/><path d="M8 -138L26 -135M7 -131L24 -128M6 -124L18 -122" stroke="#B08A5E" stroke-width="3" stroke-linecap="round"/>
 <path d="M-38 -108H38V-30C24 -22 -24 -22 -38 -30Z" fill="{c}"/><path d="M16 -108H38V-30C30 -26 20 -25 8 -24C20 -48 22 -80 16 -108Z" fill="{c-}"/><path d="M-43 -112H43V-98H-43Z" fill="{c-}"/><path d="M-43 -112H43V-107H-43Z" fill="{c++}"/><path d="M-30 -92V-40" stroke="{c++}" stroke-width="5" stroke-linecap="round"/>

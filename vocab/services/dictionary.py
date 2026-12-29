@@ -306,6 +306,12 @@ def _succeed(job):
     job.status = GenerationJob.Status.SUCCEEDED
     job.finished_at = timezone.now()
     _set_steps(job)
+    try:  # telefonga «so'z tayyor» bildirishnomasi; uning xatosi tayyor bo'lgan vazifani buzmasin
+        from speaking.services.notify import notify_word_ready
+
+        notify_word_ready(job)
+    except Exception:
+        logger.exception("So'z tayyor bildirishnomasi yuborilmadi (job=%s)", job.pk)
     return job
 
 

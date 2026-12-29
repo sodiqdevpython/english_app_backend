@@ -1,4 +1,4 @@
-"""Lug'at: vizual so'zlar, FSRS takrorlash va AI kontent."""
+"""Lug'at: vizual so'zlar, oraliqli takrorlash va AI kontent."""
 from django.conf import settings
 from django.db import models
 
@@ -6,18 +6,24 @@ from django.db import models
 class VocabSettings(models.Model):
     """Lug'at moduli sozlamalari (yagona yozuv, pk=1)."""
 
-    new_words_per_day = models.PositiveSmallIntegerField("Kuniga yangi so'zlar", default=6)
-    session_max_steps = models.PositiveSmallIntegerField("Mashqdagi maksimal qadamlar", default=12)
-    mastered_threshold_days = models.FloatField("O'zlashtirilgan chegarasi (kun, eslash barqarorligi)", default=21)
-    desired_retention = models.FloatField("Kerakli eslab qolish ehtimoli (FSRS)", default=0.9)
+    new_words_per_day = models.PositiveSmallIntegerField(
+        "Kuniga yangi so'zlar", default=10,
+        help_text="Foydalanuvchi profilida o'z tezligini tanlamagan bo'lsa ishlatiladi.")
+    session_new_words = models.PositiveSmallIntegerField("Bir mashqdagi yangi so'zlar", default=5)
+    session_max_reviews = models.PositiveSmallIntegerField("Bir mashqdagi takrorlar (eng ko'pi)", default=20)
+    mastered_threshold_days = models.FloatField(
+        "O'zlashtirilgan chegarasi (kun)", default=60,
+        help_text="So'zning takrorlash oralig'i shu kunga yetganda o'zlashtirilgan hisoblanadi.")
     seconds_per_word = models.PositiveSmallIntegerField("Bir so'zga taxminiy vaqt (soniya)", default=20)
     ai_generations_per_day = models.PositiveSmallIntegerField("Kuniga AI bilan yaratish limiti (foydalanuvchi)",
-                                                              default=20)
+                                                              default=5)
     auto_publish_ai = models.BooleanField(
         "AI yaratgan so'zlarni darhol e'lon qilish", default=True,
         help_text="O'chirilsa, AI yozuvlari qoralama bo'lib qoladi va faqat so'ragan foydalanuvchiga ko'rinadi.",
     )
-    story_enabled = models.BooleanField("Mashq oxirida hikoya", default=True)
+    story_enabled = models.BooleanField(
+        "Mashq oxirida hikoya", default=False,
+        help_text="Yoqilsa, har bir mashq uchun AI hikoya yozadi (har foydalanuvchiga alohida so'rov).")
     updated_at = models.DateTimeField("Yangilangan", auto_now=True)
 
     class Meta:
@@ -234,6 +240,7 @@ class UserWord(models.Model):
         SHADOWING = "shadowing", "Shadowing"
         AI = "ai_generated", "AI yaratgan"
         STORY = "story", "Hikoya"
+        SUGGESTED = "suggested", "Tayyor lug'atdan"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="Foydalanuvchi", on_delete=models.CASCADE,
                              related_name="vocab_words")
@@ -243,9 +250,9 @@ class UserWord(models.Model):
     context_ref = models.JSONField("Kontekst manbasi", null=True, blank=True)
     saved_at = models.DateTimeField("Saqlangan", auto_now_add=True)
     introduced_at = models.DateTimeField("Tanishtirilgan", null=True, blank=True)
-    # Tez filtrlash uchun takrorlanadigan (denormalizatsiya) maydonlar: MemoryTrack o'zgarganda yangilanadi.
+    # Takrorlash zinapoyasi (services/memory.py): keyingi sana va hozirgi oraliq; 0 — hali o'rganilmagan.
     next_due_at = models.DateTimeField("Keyingi takrorlash", null=True, blank=True, db_index=True)
-    recall_stability = models.FloatField("Eslash barqarorligi (kun)", default=0)
+    recall_stability = models.FloatField("Takrorlash oralig'i (kun)", default=0)
 
     class Meta:
         verbose_name = "Foydalanuvchi so'zi"
@@ -258,6 +265,9 @@ class UserWord(models.Model):
 
 
 class MemoryTrack(models.Model):
+    """ESKI: FSRS davridagi xotira holati. Endi yozilmaydi va o'qilmaydi (zinapoya UserWord'da saqlanadi);
+    eski ma'lumot yo'qolmasligi uchun jadval qoldirilgan."""
+
     class Track(models.TextChoices):
         RECOGNITION = "recognition", "So'z ma'nosini tushunish"
         RECALL = "recall", "So'zni mustaqil eslash"
@@ -372,6 +382,7 @@ class ReviewStep(models.Model):
         ACTIVE_RECALL = "active_recall", "So'z → ma'no"
         REVERSE_RECALL = "reverse_recall", "Rasm → so'z"
         CONTEXT_TRANSFER = "context_transfer", "Yangi vaziyat"
+        SENTENCE = "sentence", "Gap tuzish"
         STORY = "story", "Hikoya"
 
     session = models.ForeignKey(ReviewSession, verbose_name="Mashq", on_delete=models.CASCADE, related_name="steps")
@@ -379,10 +390,10 @@ class ReviewStep(models.Model):
     type = models.CharField("Turi", max_length=20, choices=Type.choices)
     user_word = models.ForeignKey(UserWord, verbose_name="So'z", null=True, blank=True, on_delete=models.SET_NULL,
                                   related_name="steps")
-    counted = models.BooleanField("N/12 hisobiga kiradi", default=True)
+    counted = models.BooleanField("Qadamlar hisobiga kiradi", default=True)
     payload = models.JSONField("Kontent", default=dict)
     result = models.JSONField("Natija", null=True, blank=True)
-    rating = models.PositiveSmallIntegerField("FSRS bahosi", null=True, blank=True)
+    rating = models.PositiveSmallIntegerField("Baho (1 — xato, 3 — to'g'ri)", null=True, blank=True)
     outcome = models.CharField("Natija turi", max_length=24, blank=True)
     requeue_of = models.ForeignKey("self", verbose_name="Qayta berilgan qadam", null=True, blank=True,
                                    on_delete=models.SET_NULL, related_name="requeues")

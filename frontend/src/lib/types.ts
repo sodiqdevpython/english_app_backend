@@ -8,7 +8,7 @@ export interface Me {
   username: string
   name: string
   is_superuser: boolean
-  can: Record<'users' | 'add_users' | 'activity' | 'costs' | 'speaking' | 'dictionary' | 'messages' | 'send', boolean>
+  can: Record<'users' | 'add_users' | 'activity' | 'costs' | 'speaking' | 'dictionary' | 'messages' | 'send' | 'notify', boolean>
   options: { levels: string[]; interests: string[] }
 }
 export interface Page<T> {
@@ -393,4 +393,28 @@ export interface DictionaryProgress {
   images: number
   bands: { band: number; label: string; target: number; added: number }[]
   latest: { id: number; word: string; meaning: string; image: string | null }[]
+}
+
+export type NotifyKind = 'vocab_due' | 'word_ready' | 'report_first' | 'report_up' | 'report_same' | 'report_down'
+export interface NotifyText {
+  title: string
+  body: string
+}
+export interface NotifyPreview {
+  user: Ref
+  kind: NotifyKind
+  kind_label: string
+  template_id: Id | null
+  uz: NotifyText
+  en: NotifyText
+  sample: boolean
+  data: Record<string, string>
+  devices: { count: number; langs: ('uz' | 'en')[] }
+  fcm_configured: boolean
+}
+export interface NotifyResult {
+  sent: number
+  failed: number
+  devices: number
+  reason: '' | 'no_devices' | 'fcm_not_configured' | 'fcm_error' | 'send_failed'
 }

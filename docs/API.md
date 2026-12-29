@@ -294,7 +294,26 @@ istalgan holatdagi suhbat o'chiriladi, boshqa odamniki — 404. Bugungi gaplar v
 ## Qurilma (bildirishnoma)
 
 `POST /speaking/devices/` `{"token": "<FCM token>", "platform": "android"|"ios"}` → 201.
-Hisobot tayyor bo'lganda FCM data: `{"type": "report_ready", "conversation_id": "12"}`.
+Qurilma tili so'rovning `Accept-Language` sarlavhasidan olinadi va saqlanadi (`uz` yoki `en`): bildirishnoma matni
+shu tilda keladi. Ilova tili o'zgarsa, tokenni qayta yuborish kerak (aynan shu so'rov).
+
+Bildirishnoma matni (`notification.title` / `body`) serverda yasaladi: har tur uchun bir nechta variant bor
+(paneldagi «Bildirishnoma matnlari»), har safar tasodifiy bittasi tanlanadi. FCM `data` (hamma qiymat — matn):
+
+| Qachon | `data` |
+|---|---|
+| Hisobot tayyor bo'ldi | `{"type": "report_ready", "conversation_id": "12"}` |
+| Lug'at takrorlash vaqti keldi (kunlik eslatma) | `{"type": "vocab_due"}` |
+| AI so'zni yaratib bo'ldi | `{"type": "word_ready", "entry_id": "345", "word": "resilient"}` |
+
+- **Hisobot** matni o'quvchining oldingi (ko'pi bilan 5 ta) natijasi o'rtachasiga qarab tanlanadi: oldingi natija
+  yo'q — «birinchi natija»; ball 0.5 va undan ko'p yuqori — tabrik; 0.5 va undan ko'p past — dalda; qolgan holda —
+  «barqaror». `data` to'rttala holatda ham bir xil.
+- **Kunlik eslatma** `PATCH /me/settings` dagi `vocab_reminder_time` dan keyin (o'quvchining vaqt mintaqasida, 10
+  daqiqa aniqlikda), kuniga bir marta ketadi — faqat bugun takrorlanadigan so'zi bor va bugun hali lug'at mashqini
+  tugatmagan bo'lsa. `vocab_reminder_enabled: false` — umuman ketmaydi.
+- **So'z tayyor** — `POST /vocab/dictionary/generate` bilan boshlangan AI yaratish vazifasi muvaffaqiyatli tugaganda; `entry_id` —
+  lug'at yozuvi.
 
 ## B rejim — qo'llarsiz chat (amaldagi)
 

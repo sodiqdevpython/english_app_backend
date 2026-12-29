@@ -18,7 +18,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from learning.models import CEFR, INTERESTS, Course, DailyActivity, Lesson
 from shadowing.models import ShadowingVideo
-from speaking.models import Conversation, CostLog, Turn
+from speaking.models import Conversation, CostLog, NotificationTemplate, Turn
 from vocab.models import DictionaryEntry
 
 from . import errors
@@ -58,7 +58,8 @@ def me(user):
                     "activity": can(user, "view", DailyActivity), "costs": can(user, "view", CostLog),
                     "speaking": can(user, "view", User) and can(user, "view", Conversation),
                     "dictionary": can(user, "view", DictionaryEntry),
-                    "messages": can(user, "view", Message), "send": can(user, "add", Message)},
+                    "messages": can(user, "view", Message), "send": can(user, "add", Message),
+                    "notify": can(user, "view", User) and can(user, "change", NotificationTemplate)},
             "options": {"levels": CEFR.values, "interests": INTERESTS}}
 
 

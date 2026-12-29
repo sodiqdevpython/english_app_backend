@@ -220,6 +220,7 @@ CELERY_BEAT_SCHEDULE = {
     "daily-cost-nightly": {"task": "speaking.tasks.compute_daily_costs", "schedule": crontab(hour=0, minute=10)},
     "sync-vocab-packs-1m": {"task": "vocab.tasks.sync_packs", "schedule": 60.0, "options": {"expires": 55}},
     "daily-cost-hourly": {"task": "speaking.tasks.compute_today_costs", "schedule": crontab(minute=5)},
+    "vocab-reminders-every-10m": {"task": "learning.tasks.send_vocab_reminders", "schedule": 600.0},
 }
 
 LOGGING = {

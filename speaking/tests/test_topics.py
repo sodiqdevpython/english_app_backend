@@ -381,6 +381,40 @@ class LearnerWordsTests(TestCase):
         self.assertIn("hectic", block)
         self.assertIn("cosy", block)
 
+    @mock.patch("speaking.services.llm.claude.ClaudeLLM.chat_reply", return_value=("Nice! Tell me more.", 600))
+    def test_saying_an_own_word_counts_as_a_review(self, chat):
+        """Suhbatda o'z lug'atidagi so'zni ishlatish — lug'atda bitta to'g'ri takror (kuniga bir marta)."""
+        from datetime import timedelta
+
+        now = timezone.now()
+        due = learn(self.user, "hectic", "tig'iz", stability=2)
+        UserWord.objects.filter(pk=due.pk).update(next_due_at=now - timedelta(hours=3))   # muddati kelgan
+        later = learn(self.user, "cosy", "shinam", stability=7)
+        UserWord.objects.filter(pk=later.pk).update(next_due_at=now + timedelta(days=2))  # muddati hali kelmagan
+        fresh = learn(self.user, "reluctant", "istamay", stability=0, introduced=False)   # hali o'rganilmagan
+        body = self.client.post(URL, {"kind": "free"}, format="json").json()
+        turns = f"{URL}{body['id']}/turns/"
+
+        resp = self.client.post(turns, {"text": "My week was hectic, but my flat is cosy. I was reluctant."},
+                                format="json")
+        self.assertEqual(resp.status_code, 201, resp.content)
+        self.assertEqual([v["text"] for v in resp.json()["user_turn"]["vocab"]], ["hectic", "cosy", "reluctant"])
+        due.refresh_from_db(), later.refresh_from_db(), fresh.refresh_from_db()
+        self.assertEqual(due.recall_stability, 4)       # zinapoyada bir pog'ona yuqoriga
+        self.assertGreater(due.next_due_at, now + timedelta(days=3))
+        self.assertEqual(later.recall_stability, 7)     # pog'ona o'sha, sanoq bugundan
+        self.assertGreater(later.next_due_at, now + timedelta(days=6))
+        self.assertIsNone(fresh.next_due_at)            # o'rganilmagan so'z hisoblanmaydi
+
+        # shu kuni yana aytilsa — ikkinchi marta hisoblanmaydi
+        self.client.post(turns, {"text": "It was a really hectic and busy day for me."}, format="json")
+        due.refresh_from_db()
+        self.assertEqual(due.recall_stability, 4)
+        # boshqa odamning shu nomli so'zi tegilmaydi
+        other = get_user_model().objects.create_user("vali", password="secret123")
+        self.assertEqual(hints.credit_mine(other, "hectic", {"mine": [{"text": "hectic", "meaning_uz": "x"}]}), [])
+        self.assertEqual(hints.credit_mine(self.user, "hectic", None), [])
+
     def test_no_words_no_instruction(self):
         body = self.client.post(URL, {"kind": "free"}, format="json").json()
         self.assertEqual(body["hints"], {"words": [], "collocations": [], "mine": []})

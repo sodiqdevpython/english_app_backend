@@ -124,15 +124,6 @@ def generate_sense_content(sense: dict, user=None) -> dict:
             "context_scene": scene}
 
 
-def generate_personal_scenario(sense: dict, interest: str, user=None) -> dict:
-    area = prompts.INTEREST_EN.get(interest, interest)
-    prompt = (_sense_block(sense) + f"\nWrite ONE personal scenario for a learner interested in {area}. "
-              "Return it in the same format as a general scenario.")
-    res = call(purpose="vocab_personal", system=prompts.SCENARIO_SYSTEM, prompt=prompt,
-               schema=prompts.SCENARIO_SCHEMA, max_tokens=4000, timeout=90, user=user)
-    return _clean_scenario(res.data, sense["word"])
-
-
 # --- SVG rasmlar ---------------------------------------------------------------------------------------------
 
 def generate_svg(description: str, word: str = "", user=None, attempts: int = 2, defer_log=False):

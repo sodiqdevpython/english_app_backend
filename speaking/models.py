@@ -481,8 +481,47 @@ class Device(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="devices")
     token = models.CharField(max_length=512, unique=True)
     platform = models.CharField(max_length=16, default="android")
+    lang = models.CharField(
+        "Ilova tili", max_length=2, choices=[("uz", "O'zbekcha"), ("en", "Inglizcha")], default="en",
+        help_text="Bildirishnoma shu tilda yuboriladi. Token ro'yxatdan o'tganda so'rov tilidan olinadi.",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         verbose_name = "Qurilma"
         verbose_name_plural = "Qurilmalar"
+
+
+class NotificationTemplate(models.Model):
+    """Bildirishnoma matni. Bir tur uchun bir nechta variant bo'lishi mumkin: yuborishda faollaridan tasodifiy
+    bittasi tanlanadi (speaking.services.notify)."""
+
+    class Kind(models.TextChoices):
+        VOCAB_DUE = "vocab_due", "Lug'at: takrorlash vaqti keldi"
+        WORD_READY = "word_ready", "Lug'at: so'z tayyor bo'ldi"
+        REPORT_FIRST = "report_first", "Hisobot: birinchi natija"
+        REPORT_UP = "report_up", "Hisobot: ball oshdi"
+        REPORT_SAME = "report_same", "Hisobot: ball o'sha darajada"
+        REPORT_DOWN = "report_down", "Hisobot: ball pasaydi"
+
+    PLACEHOLDERS = (
+        "Matnga qo'yish mumkin: {name} — ism; {count} — takrorlanadigan so'zlar soni; {word} — inglizcha so'z; "
+        "{band} — ball; {diff} — ball farqi (ishorasiz); {title} — suhbat nomi. Qiymati yo'q o'rin bo'sh qoladi."
+    )
+
+    kind = models.CharField("Turi", max_length=16, choices=Kind.choices, db_index=True)
+    title_uz = models.CharField("Sarlavha (o'zbekcha)", max_length=120, help_text=PLACEHOLDERS)
+    title_en = models.CharField("Sarlavha (inglizcha)", max_length=120)
+    body_uz = models.TextField("Matn (o'zbekcha)", max_length=300, help_text=PLACEHOLDERS)
+    body_en = models.TextField("Matn (inglizcha)", max_length=300)
+    is_active = models.BooleanField("Faol", default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["kind", "id"]
+        verbose_name = "Bildirishnoma matni"
+        verbose_name_plural = "Bildirishnoma matnlari"
+
+    def __str__(self):
+        return f"{self.get_kind_display()}: {self.title_uz}"

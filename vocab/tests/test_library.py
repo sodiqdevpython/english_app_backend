@@ -3,7 +3,7 @@ from unittest import mock
 
 from django.utils import timezone
 
-from vocab.models import DictionaryEntry, MemoryTrack, RecentSearch, Scenario, UserWord
+from vocab.models import DictionaryEntry, RecentSearch, Scenario, UserWord
 from vocab.services import home, memory
 
 from .helpers import VocabTestCase, illustration, make_sense, save_word, set_due
@@ -68,7 +68,7 @@ class LibraryTests(VocabTestCase):
         super().setUp()
         self.obvious = make_sense("obvious")
 
-    def test_save_is_idempotent_and_creates_two_tracks(self):
+    def test_save_is_idempotent(self):
         body = {"sense_id": self.obvious.id, "source": "lesson", "context_sentence": "It was obvious.",
                 "context_ref": {"type": "lesson", "id": 9}}
         resp = self.api.post("/api/v1/me/words", body, format="json")
@@ -78,7 +78,7 @@ class LibraryTests(VocabTestCase):
                          ("obvious", "adj.", "learning", 0))
         self.assertTrue(row["image_url"].startswith("http://testserver/media/vocab/img/"))
         uw = UserWord.objects.get(pk=row["id"])
-        self.assertEqual(set(uw.tracks.values_list("track", flat=True)), {"recognition", "recall"})
+        self.assertEqual((uw.next_due_at, uw.recall_stability), (None, 0))  # hali o'rganilmagan
         again = self.api.post("/api/v1/me/words", body, format="json")
         self.assertEqual((again.status_code, again.json()["user_word"]["id"]), (200, row["id"]))
 
@@ -102,12 +102,8 @@ class LibraryTests(VocabTestCase):
 
     def test_list_counts_filters_and_cursor(self):
         words = [save_word(self.user, make_sense(f"word{i}", meaning=f"ma’no {i}")) for i in range(5)]
-        set_due(words[0], memory.RECALL, days_ago=1)
-        mastered = words[1]
-        t = memory.ensure_tracks(mastered)[memory.RECALL]
-        t.state, t.stability, t.reps, t.due_at = MemoryTrack.State.REVIEW, 30, 3, timezone.now() + timedelta(days=30)
-        t.save()
-        memory.refresh_denormalized(mastered)
+        set_due(words[0], days_ago=1)
+        set_due(words[1], days_ago=-60, interval=60)  # 30 kunlik takrordan o'tgan: o'zlashtirilgan
         data = self.api.get("/api/v1/me/words", {"limit": 2}).json()
         self.assertEqual(data["counts"], {"saved": 5, "mastered": 1, "learning": 4, "due": 1, "mastered_ratio": 0.2})
         self.assertEqual([i["word"] for i in data["items"]], ["word4", "word3"])
@@ -126,18 +122,20 @@ class LibraryTests(VocabTestCase):
                          ["word3"])
 
     def test_summary_and_home(self):
+        self.user.profile.vocab_new_per_day = 5  # o'quvchi profilda tanlagan tezlik
+        self.user.profile.save(update_fields=["vocab_new_per_day"])
         new = [save_word(self.user, make_sense(f"new{i}")) for i in range(8)]
         due = save_word(self.user, make_sense("dueword"))
-        set_due(due, memory.RECALL)
+        set_due(due)
         data = self.api.get("/api/v1/me/words/summary").json()
-        self.assertEqual((data["due_count"], data["new_count"], data["review_count"]), (7, 6, 1))
-        self.assertEqual(data["estimated_minutes"], 3)  # 7 * 20 s
+        self.assertEqual((data["due_count"], data["new_count"], data["review_count"]), (6, 5, 1))
+        self.assertEqual(data["estimated_minutes"], 2)  # 6 * 20 s
         self.assertEqual(len(data["preview_images"]), 3)
         self.assertEqual(data["counts"], {"saved": 9, "mastered": 0, "learning": 9, "due": 1})
         h = home.home_summary(self.user)
         self.assertEqual(set(h), {"due_count", "new_count", "review_count", "estimated_minutes", "preview_images"})
-        # bugun 6 ta yangi so'z tanishtirildi -> yangi kvota tugadi
-        UserWord.objects.filter(id__in=[w.id for w in new[:6]]).update(introduced_at=timezone.now())
+        # bugun 5 ta yangi so'z tanishtirildi -> yangi kvota tugadi
+        UserWord.objects.filter(id__in=[w.id for w in new[:5]]).update(introduced_at=timezone.now())
         self.assertEqual(home.home_summary(self.user)["new_count"], 0)
 
 
@@ -158,35 +156,12 @@ class WordDetailTests(VocabTestCase):
                                                                                      "adjective"))
         self.assertEqual(data["meaning_uz"], "yaqqol, ayon, aniq")
 
-    def test_detail_with_interest_picks_personal(self):
+    def test_detail_has_no_personal_scenario(self):
+        """Qiziqish bo'yicha misol endi yaratilmaydi: tayyor ikki misol qaytadi, AI vazifasi navbatga qo'yilmaydi."""
         uw = save_word(self.user, self.sense)
-        with mock.patch("vocab.services.present.user_interests", return_value=["Gaming", "IT"]):
-            data = self.api.get(f"/api/v1/me/words/{uw.id}").json()
-        self.assertEqual([s["kind"] for s in data["scenarios"]], ["general", "personal", "funny"])
-        self.assertEqual(data["scenarios"][1]["interest"], "Gaming")
-        self.assertEqual(data["personal"]["status"], "ready")
-
-    def test_missing_personal_is_generated_lazily(self):
-        with mock.patch("vocab.services.present.user_interests", return_value=["Futbol"]), \
-                mock.patch("vocab.tasks.generate_personal_scenario.delay") as delay, \
-                self.captureOnCommitCallbacks(execute=True):
-            data = self.api.get(f"/api/v1/senses/{self.sense.id}").json()
-        self.assertEqual(data["personal"], {"interest": "Futbol", "status": "generating", "interests": ["Futbol"]})
-        self.assertFalse(data["saved"])
-        self.assertIsNone(data["status"])
-        delay.assert_called_once_with(self.sense.id, "Futbol", self.user.id)
-
-    def test_profile_interests_read_defensively(self):
-        from vocab.services.present import user_interests
-
-        class P:
-            interests = ["Gaming", "Unknown"]
-
-        user = mock.Mock(profile=P())
-        self.assertEqual(user_interests(user), ["Gaming"])
-        self.assertEqual(user_interests(self.user), [])
-        user2 = mock.Mock(profile=mock.Mock(interests="IT, Kino"))
-        self.assertEqual(user_interests(user2), ["IT", "Kino"])
+        data = self.api.get(f"/api/v1/me/words/{uw.id}").json()
+        self.assertEqual([s["kind"] for s in data["scenarios"]], ["general", "funny"])
+        self.assertEqual(data["personal"], {"interest": None, "status": "no_interest", "interests": []})
 
     def test_other_users_word_is_404(self):
         from django.contrib.auth import get_user_model

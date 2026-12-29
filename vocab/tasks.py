@@ -44,19 +44,6 @@ def ensure_sense_content(sense_id, user_id=None):
         logger.warning("Ma'no kontenti yaratilmadi (sense=%s): %s", sense_id, exc)
 
 
-@shared_task(acks_late=True, soft_time_limit=300, time_limit=360)
-def generate_personal_scenario(sense_id, interest, user_id=None):
-    from django.contrib.auth import get_user_model
-
-    from vocab.models import Sense
-    from vocab.services import content
-
-    sense = Sense.objects.filter(pk=sense_id).first()
-    if sense is not None:
-        user = get_user_model().objects.filter(pk=user_id).first() if user_id else None
-        content.ensure_personal_scenario(sense, interest, user=user)
-
-
 @shared_task(soft_time_limit=300, time_limit=360)
 def sync_packs():
     """Har daqiqada: yangi tayyor so'zlar bo'lsa, lug'atga qo'shadi (rasmlarni o'zi chizadi, AI chaqirilmaydi)."""

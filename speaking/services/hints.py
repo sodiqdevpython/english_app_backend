@@ -140,6 +140,27 @@ def used_in_turns(turns, hints) -> list:
     return used
 
 
+def credit_mine(user, text, hints) -> list:
+    """O'quvchi javobida o'z lug'atidagi so'zni ishlatgan bo'lsa, bu lug'at bo'limida bitta to'g'ri takror
+    hisoblanadi (`vocab.services.memory.credit_use`: so'z boshiga kuniga bir marta, faqat o'rganilgan so'z).
+    Hisoblangan so'zlar ro'yxatini qaytaradi."""
+    used = find_used(text, {"mine": (hints or {}).get("mine") or []} if isinstance(hints, dict) else None)
+    if not used:
+        return []
+    try:
+        from vocab.models import UserWord
+        from vocab.services import memory
+    except Exception:  # lug'at bo'limi o'chirilgan bo'lsa suhbat buzilmasin
+        return []
+    credited = []
+    for item in used:
+        words = UserWord.objects.filter(user=user, sense__word_display__iexact=item["text"],
+                                        next_due_at__isnull=False).order_by("next_due_at")[:1]
+        if any(memory.credit_use(user_word) for user_word in words):
+            credited.append(item["text"])
+    return credited
+
+
 def total(hints) -> int:
     return sum(len((hints or {}).get(group) or []) for group in GROUPS)
 

@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.utils.html import format_html
 
 from .models import (
-    ContextScene, DictionaryEntry, GenerationJob, Illustration, MemoryTrack, RecentSearch, ReviewSession, ReviewStep,
+    ContextScene, DictionaryEntry, GenerationJob, Illustration, RecentSearch, ReviewSession, ReviewStep,
     Scenario, Sense, Story, UserWord, VocabSettings,
 )
 from .services.svg import SVGRejected, sanitize_svg
@@ -28,8 +28,8 @@ def image_preview(illustration, height=64):
 class VocabSettingsAdmin(admin.ModelAdmin):
     readonly_fields = ["updated_at"]
     fieldsets = [
-        ("Takrorlash", {"fields": ["new_words_per_day", "session_max_steps", "mastered_threshold_days",
-                                   "desired_retention", "seconds_per_word", "story_enabled"]}),
+        ("Takrorlash", {"fields": ["new_words_per_day", "session_new_words", "session_max_reviews",
+                                   "mastered_threshold_days", "seconds_per_word", "story_enabled"]}),
         ("AI", {"fields": ["ai_generations_per_day", "auto_publish_ai"]}),
         (None, {"fields": ["updated_at"]}),
     ]
@@ -267,12 +267,6 @@ class ReadOnlyInline(admin.TabularInline):
         return False
 
 
-class MemoryTrackInline(ReadOnlyInline):
-    model = MemoryTrack
-    fields = ["track", "state", "stability", "difficulty", "due_at", "last_review_at", "reps", "lapses"]
-    readonly_fields = fields
-
-
 class ReadOnlyAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
@@ -286,7 +280,6 @@ class UserWordAdmin(ReadOnlyAdmin):
     list_display = ["id", "user", "word", "source", "saved_at", "next_due_at", "recall_stability"]
     list_filter = ["source"]
     search_fields = ["user__username", "sense__word_display"]
-    inlines = [MemoryTrackInline]
 
     @admin.display(description="So‘z")
     def word(self, obj):

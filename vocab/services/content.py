@@ -5,7 +5,7 @@ import re
 
 from django.core.cache import cache
 from django.core.files.base import ContentFile
-from django.db import IntegrityError, transaction
+from django.db import transaction
 
 from vocab.models import ContextScene, DictionaryEntry, Illustration, Scenario, Sense, Source, VocabSettings
 
@@ -140,29 +140,3 @@ def _fill_missing_images(sense: Sense, user=None):
                                                  alt_uz=getattr(obj, "image_alt_uz", ""))
             obj.save(update_fields=["illustration"])
 
-
-def ensure_personal_scenario(sense: Sense, interest: str, user=None):
-    if Scenario.objects.filter(sense=sense, kind="personal", interest=interest).exists():
-        return None
-    lock = f"vocab:personal:{sense.pk}:{interest}"
-    if not cache.add(lock, 1, timeout=600):
-        return None
-    try:
-        data = generate.generate_personal_scenario(sense_info(sense), interest, user=user)
-        svg = generate.generate_svgs([(data["image_description"], sense.word_display)], user=user)[0]
-        ill = None
-        if svg:
-            ill = save_illustration(svg, kind=Illustration.Kind.SCENARIO, sense=sense,
-                                    alt_uz=data.get("image_alt_uz", ""), prompt=data["image_description"],
-                                    name_hint=f"{sense.word_display}-{interest}")
-        try:
-            scenario, _ = Scenario.objects.get_or_create(sense=sense, kind="personal", interest=interest,
-                                                         defaults=_scenario_defaults(data, ill))
-        except IntegrityError:
-            scenario = Scenario.objects.get(sense=sense, kind="personal", interest=interest)
-        return scenario
-    except AIError as exc:
-        logger.warning("Shaxsiy ssenariy yaratilmadi (%s, %s): %s", sense.pk, interest, exc)
-        return None
-    finally:
-        cache.delete(lock)

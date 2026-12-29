@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import crud, messages, users, views
+from . import crud, messages, notifications, users, views
 
 urlpatterns = [
     path("login/", views.LoginView.as_view()),
@@ -12,6 +12,8 @@ urlpatterns = [
     path("messages/unread/", messages.UnreadView.as_view()),
     path("messages/broadcast/", messages.BroadcastView.as_view()),
     path("dictionary/progress/", views.DictionaryProgressView.as_view()),
+    path("notifications/preview/", notifications.PreviewView.as_view()),
+    path("notifications/test/", notifications.TestView.as_view()),
     path("costs/", views.CostsView.as_view()),
     path("activity/", views.ActivityView.as_view()),
     path("search/", views.SearchView.as_view()),

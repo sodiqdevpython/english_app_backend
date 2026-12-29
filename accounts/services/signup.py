@@ -15,7 +15,8 @@ User = get_user_model()
 REGISTER_SALT = "accounts.telegram.register"
 REGISTER_MAX_AGE = 30 * 60
 TEST_TELEGRAM_ID = -1
-PROFILE_FIELDS = ("level", "daily_goal_minutes", "interests", "timezone")
+PROFILE_FIELDS = ("level", "daily_goal_minutes", "interests", "timezone", "vocab_new_per_day",
+                  "vocab_reminder_enabled", "vocab_reminder_time")
 
 
 class UsernameTaken(Exception):

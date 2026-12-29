@@ -100,17 +100,6 @@ class GenerationTests(VocabTestCase):
 
 
 class PersonalScenarioTests(VocabTestCase):
-    def test_generates_personal_scenario_once(self):
-        sense = make_sense("obvious")
-        fake = FakeClaude()
-        with patch_claude(fake):
-            sc = content.ensure_personal_scenario(sense, "Gaming")
-            again = content.ensure_personal_scenario(sense, "Gaming")
-        self.assertEqual((sc.kind, sc.interest), ("personal", "Gaming"))
-        self.assertIsNotNone(sc.illustration)
-        self.assertIsNone(again)
-        self.assertIn("video games", fake.calls[0][1])
-
     def test_ensure_sense_content_fills_missing(self):
         sense = make_sense("routine", "noun", "kundalik tartib", content=False)
         with patch_claude(FakeClaude()):
