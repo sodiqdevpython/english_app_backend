@@ -2,6 +2,7 @@
 
     python vocab/seed/packs_tool.py check vocab/seed/packs/0001.json [so'z ...]      # xatolar va ogohlantirishlar
     python vocab/seed/packs_tool.py sheet vocab/seed/packs/0001.json OUT [so'z ...]  # rasmlar jadvali: OUT-1.png, OUT-2.png …
+                                                    # faqat bitta rasm: 'site#2.funny' yoki 'site#2'
     python vocab/seed/packs_tool.py catalog                                          # vocab/art/CATALOG.md ni yangilash
     python vocab/seed/packs_tool.py manifest [--complete]                            # packs/manifest.json ni yangilash
 
@@ -10,6 +11,7 @@
 import hashlib
 import io
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -22,7 +24,32 @@ from vocab.services.pack_format import check_word, normalize_word  # noqa: E402
 PACKS = ROOT / "vocab/seed/packs"
 
 
+def lint(w):
+    """Agentlar ko'p adashadigan joylar — xato emas, qarab chiqish uchun eslatma."""
+    n_words = lambda s: len(re.findall(r"[\w’‘'-]+", s or ""))  # noqa: E731
+    word = w.get("word", "").lower()
+    for i, s in enumerate(w.get("senses", []), 1):
+        name = f"{word}#{i}"
+        uz = [re.sub(r"moq$", "", x.strip().lower()) for x in re.split(r"[,;()]", s.get("short", ""))]
+        uz = [x for x in uz if len(x) > 3]
+        parts = [(k, s.get(k) or {}, (s.get(k) or {}).get("en", ""), 20) for k in ("general", "funny")]
+        parts.append(("scene", s.get("scene") or {}, (s.get("scene") or {}).get("answer", ""), 26))
+        for k, b, en, limit in parts:
+            hl = b.get("hl") or word
+            if len(re.findall(rf"(?<!\w){re.escape(hl)}(?!\w)", en, re.I)) > 1:
+                yield f"{name} {k}: «{hl}» gapda ikki marta: {en}"
+            tip = (b.get("clue") or "") + (b.get("hint") or "")
+            for x in uz:
+                if re.search(rf"\b{re.escape(x)}", re.sub("^(Yordam: bu so‘zni avval|Rasmga yana qarang:)", "", tip).lower()):
+                    yield f"{name} {k}: ko'rsatmada tarjima bor («{x}»): {tip}"
+            if n_words(b.get("explain")) - 2 > limit + 3:
+                yield f"{name} {k}: explain uzun ({n_words(b['explain']) - 2} so'z)"
+        if n_words((s.get("scene") or {}).get("story")) > 27:
+            yield f"{name} scene: story uzun"
+
+
 def words_of(path, only):
+    only = {o.split("#")[0].split(".")[0] for o in only}
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     return [normalize_word(w) for w in data["words"] if not only or w.get("word") in only]
 
@@ -37,6 +64,8 @@ def check(path, only=()):
             print("XATO ", e)
         for e in warnings:
             print("diqqat", e)
+        for e in lint(w):
+            print("diqqat", e)
     senses = sum(len(w.get("senses", [])) for w in words)
     print(f"{len(words)} so'z, {senses} ma'no, {total} xato")
     return total
@@ -46,6 +75,7 @@ def sheet(path, out, only=(), cols=3, width=480, per=15):
     import cairosvg
     from PIL import Image, ImageDraw
 
+    pick = {o for o in only if "#" in o}  # "site#2.funny" yoki "site#2" — faqat shu rasm(lar)
     svgs = []
     for w in words_of(path, only):
         texts = []
@@ -54,6 +84,9 @@ def sheet(path, out, only=(), cols=3, width=480, per=15):
         pics = []
         check_word(w, pics)
         svgs += [(name, svg, text) for (name, svg), text in zip(pics, texts if len(pics) == len(texts) else [""] * len(pics))]
+    if pick:
+        whole = {o for o in only if "#" not in o}
+        svgs = [x for x in svgs if x[0].split("#")[0] in whole or x[0].replace(" ", ".") in pick or x[0].split(" ")[0] in pick]
     h = width * 3 // 4
     for page in range(0, len(svgs), per):
         part = svgs[page:page + per]
