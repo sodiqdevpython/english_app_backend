@@ -1,6 +1,6 @@
 {
  "version": 1,
- "words": 2050,
+ "words": 2100,
  "complete": false,
  "packs": {
   "0001.json": {
@@ -329,6 +329,14 @@
   },
   "0082.json": {
    "sha1": "1998b06568378ab64ebffe3c37ab3b929dede70b",
+   "words": 25
+  },
+  "0083.json": {
+   "sha1": "b51d7e832fa3a80f87a089afa755418bd4bafaa9",
+   "words": 25
+  },
+  "0084.json": {
+   "sha1": "f54c93f5fc1a016491b80aa189ea3dc2bbeeeaf7",
    "words": 25
   }
  }
