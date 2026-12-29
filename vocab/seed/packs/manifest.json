@@ -1,10 +1,14 @@
 {
  "version": 1,
- "words": 350,
+ "words": 550,
  "complete": false,
  "packs": {
   "0001.json": {
    "sha1": "6e8839e17ec6b1d944f9727d04fe5a8917017253",
+   "words": 25
+  },
+  "0002.json": {
+   "sha1": "00fd92993f73e97664dec78a478857e8bb601f14",
    "words": 25
   },
   "0003.json": {
@@ -13,6 +17,14 @@
   },
   "0007.json": {
    "sha1": "52dc525c185633ddfa4fab341063cce6a8beed70",
+   "words": 25
+  },
+  "0008.json": {
+   "sha1": "66cab55932f864b4b7d3a23eb1f12a47eec77388",
+   "words": 25
+  },
+  "0009.json": {
+   "sha1": "1aaa4e651497f807a81cbfca9985b7a827a08c12",
    "words": 25
   },
   "0010.json": {
@@ -27,8 +39,24 @@
    "sha1": "f575604bedcb231da01327b92860b3777b31f955",
    "words": 25
   },
+  "0013.json": {
+   "sha1": "b116fc88540f6021dbb349c891b1f9622718dd9e",
+   "words": 25
+  },
+  "0014.json": {
+   "sha1": "68661ff567a922c686abfaa8495788e3931f6a81",
+   "words": 25
+  },
   "0015.json": {
    "sha1": "1d7f4d621fdb7dc54f949a2c98d7aeaf0275f51e",
+   "words": 25
+  },
+  "0016.json": {
+   "sha1": "18ff9729635edce1b798a4cf13c2f92b84df08ae",
+   "words": 25
+  },
+  "0017.json": {
+   "sha1": "760e8eb12f4b82471a1abeb3681541b17aa41d01",
    "words": 25
   },
   "0018.json": {
@@ -45,6 +73,10 @@
   },
   "0021.json": {
    "sha1": "5758b318c07e8bf8c58d3ccc60a8199c36afa836",
+   "words": 25
+  },
+  "0022.json": {
+   "sha1": "97b65c44343889b1ee82430a5d29f8ba8ec186b7",
    "words": 25
   },
   "0023.json": {
