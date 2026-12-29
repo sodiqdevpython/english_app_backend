@@ -1,0 +1,2018 @@
+{
+ "words": [
+  {
+   "word": "rumour",
+   "ipa": "/ˈruː.mə/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "rumour",
+     "level": "A2",
+     "short": "mish-mish, ovoza",
+     "full": "mish-mish, ovoza (rostligi aniq bo‘lmagan gap)",
+     "def": "a story that people tell each other, but that may not be true",
+     "examples": [
+      [
+       "I heard a rumour about our school.",
+       "rumour",
+       "Maktabimiz haqida bir mish-mish eshitdim."
+      ],
+      [
+       "Don’t believe every rumour.",
+       "rumour",
+       "Har bir mish-mishga ishonavermang."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg office",
+       "woman 640 550 neutral read hold=document*1.2 look=down s=1.15 hair=long:blonde top=yellow bottom=navy",
+       "man 200 550 whisper look=right s=1.2 top=teal",
+       "woman 385 550 flip surprised gasp look=left s=1.15 top=coral hair=bob:dark",
+       "say 290 112 item=wedding-dress+ring w=190 h=140 to=240,240"
+      ],
+      "alt": "Idorada ikki kishi hamkasbi haqida pichirlashib gaplashyapti.",
+      "en": "There is a rumour that Kate is getting married.",
+      "hl": "rumour",
+      "uz": "Keyt turmushga chiqayotgan emish, degan mish-mish yuribdi.",
+      "explain": "Rasmdagi vaziyat: hamkasblar Keytning to‘yi haqida pichirlashyapti, lekin bu gap rostmi yoki yo‘qmi, hech kim bilmaydi.",
+      "clue": "Rasmga yana qarang: ikki hamkasb Keytning o‘zidan so‘ramay, pichirlashib gap tarqatyapti. Bunday tekshirilmagan gap nima deyiladi?"
+     },
+     "funny": {
+      "pic": [
+       "bg forest",
+       "mr-frog 640 550 confused shrug look=left s=1.3",
+       "mr-fox 190 550 whisper look=right s=1.4",
+       "mr-owl 390 550 flip surprised gasp look=left s=1.35",
+       "say 300 125 item=frog+elephant w=230 h=150 to=235,260"
+      ],
+      "alt": "O‘rmonda tulki boyqushga qurbaqa va fil haqida pichirlayapti, qurbaqa hayron.",
+      "en": "There is a rumour that the frog ate an elephant.",
+      "hl": "rumour",
+      "uz": "Qurbaqa filni yeb qo‘yganmish, degan mish-mish tarqalibdi.",
+      "explain": "Rasmdagi vaziyat: tulki boyqushning qulog‘iga aql bovar qilmaydigan gapni aytyapti, qurbaqaning esa hech narsadan xabari yo‘q.",
+      "clue": "Rasmga yana qarang: tulki aytayotgan gap rost bo‘lishi mumkinmi? Og‘izdan og‘izga o‘tadigan bunday gap nima deyiladi?"
+     },
+     "scene": {
+      "pic": [
+       "bg schoolyard",
+       "teacher 640 545 happy hips look=left s=1.15 man",
+       "girl 190 550 whisper look=right s=1.5 top=pink",
+       "boy 375 550 flip surprised gasp look=left s=1.5 top=green",
+       "say 285 125 item=astronaut+rocket w=200 h=150 to=240,260"
+      ],
+      "alt": "Maktab hovlisida bolalar yangi o‘qituvchi haqida pichirlashyapti.",
+      "story": "The children say that their new teacher was an astronaut. Nobody knows if it is true.",
+      "answer": "It is only a rumour.",
+      "hl": "rumour",
+      "explain": "Bu gapning rostligini hech kim bilmaydi, shuning uchun “rumour” mos: xuddi qurbaqa filni yebdi, degan gap kabi.",
+      "hint": "Yordam: bu so‘zni avval fil yegan qurbaqa haqida pichirlayotgan tulki rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "rat",
+   "ipa": "/ræt/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "rat",
+     "level": "A1",
+     "short": "kalamush",
+     "full": "kalamush (sichqonga o‘xshash, lekin undan ancha katta hayvon)",
+     "def": "an animal that looks like a big mouse with a long tail",
+     "examples": [
+      [
+       "I saw a rat behind the shop.",
+       "rat",
+       "Do‘kon orqasida kalamush ko‘rdim."
+      ],
+      [
+       "Rats can carry diseases.",
+       "Rats",
+       "Kalamushlar kasallik tarqatishi mumkin."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg street",
+       "trash-bin 600 545 s=1.7",
+       "trash-bag 720 550 s=1.2",
+       "bitten-apple 470 552 s=1",
+       "mouse 320 550 eat s=1.9 c=#8C8580"
+      ],
+      "alt": "Ko‘chada axlat qutisi yonida katta kulrang jonivor ovqat qidiryapti.",
+      "en": "A big rat is looking for food near the bin.",
+      "hl": "rat",
+      "uz": "Katta kalamush axlat qutisi yonida yegulik qidiryapti.",
+      "explain": "Rasmdagi vaziyat: uzun dumli katta kulrang jonivor axlat qutisi yonidan qolgan-qutgan ovqatni topib oldi.",
+      "clue": "Rasmga yana qarang: bu jonivor sichqonga o‘xshaydi, lekin undan ancha katta. U qaysi hayvon?"
+     },
+     "funny": {
+      "pic": [
+       "bg yard",
+       "speed 90 420 s=1",
+       "mouse 280 550 run angry s=3.1 c=#7D746E look=right",
+       "cat 660 550 run scared s=1.25 c=orange look=left"
+      ],
+      "alt": "Hovlida bahaybat kulrang jonivor qo‘rqib ketgan mushukni quvlayapti.",
+      "en": "A huge rat is chasing the poor cat.",
+      "hl": "rat",
+      "uz": "Bahaybat kalamush sho‘rlik mushukni quvlayapti.",
+      "explain": "Rasmdagi vaziyat: odatda mushuk quvlaydi, bu yerda esa uzun dumli ulkan jonivor mushukni qochiryapti.",
+      "clue": "Rasmga yana qarang: mushukni kim quvlayapti? U oddiy sichqondan ancha katta, dumi ham uzun. Bu qaysi hayvon?"
+     },
+     "scene": {
+      "pic": [
+       "bg kitchen",
+       "chair 220 550 s=1.1",
+       "woman 220 550 up=86 scared ears look=downright s=1.05 top=lilac",
+       "cheese 610 552 s=1.3",
+       "mouse 470 552 eat s=1.7 c=#8C8580 look=right"
+      ],
+      "alt": "Oshxonada ayol stul ustiga chiqib olgan, polda katta jonivor pishloq yeyapti.",
+      "story": "At night something eats our cheese. It looks like a mouse, but it is much bigger.",
+      "answer": "There is a rat in our kitchen.",
+      "hl": "rat",
+      "explain": "Bu jonivor sichqonga o‘xshaydi, lekin ancha katta, shuning uchun “rat” mos: xuddi mushukni quvlagan bahaybat jonivor kabi.",
+      "hint": "Yordam: bu so‘zni avval mushukni quvlayotgan bahaybat jonivor rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "concentrate",
+   "ipa": "/ˈkɒn.sən.treɪt/",
+   "senses": [
+    {
+     "pos": "verb",
+     "show": "concentrate",
+     "level": "A2",
+     "short": "diqqatini jamlamoq",
+     "full": "diqqatini jamlamoq, butun e’tiborini bir narsaga qaratmoq",
+     "def": "to think very carefully about what you are doing and nothing else",
+     "examples": [
+      [
+       "I can’t concentrate with this loud music.",
+       "concentrate",
+       "Bunday baland musiqada diqqatimni jamlay olmayman."
+      ],
+      [
+       "You must concentrate when you drive.",
+       "concentrate",
+       "Mashina haydaganda diqqatingizni jamlashingiz kerak."
+      ]
+     ],
+     "synonyms": [
+      "focus"
+     ],
+     "general": {
+      "pic": [
+       "bg room c=peach",
+       "chair 250 550 s=1.1",
+       "schoolgirl 250 550 sit write focus look=downright s=1.4 seat=84 rh=.8,.62",
+       "desk 350 560 s=1.05",
+       "<g><path d=\"M300 436L318 419H404L392 436Z\" fill=\"#FFFFFF\" stroke=\"#B9B4D0\" stroke-width=\"3\"/><path d=\"M327 425H388M321 431H370\" stroke=\"#8E89B5\" stroke-width=\"3\"/></g>",
+       "pencil 372 430 s=.75",
+       "books 465 434 s=.75",
+       "boy 650 545 shout happy cheer s=1.4 top=orange look=left",
+       "drum 650 552 s=1.4",
+       "music-notes 540 210 s=1"
+      ],
+      "alt": "Qiz dars qilyapti, yonida ukasi baraban chalyapti.",
+      "en": "Malika concentrates on her homework, although her brother is very noisy.",
+      "hl": "concentrates",
+      "uz": "Ukasi shovqin solayotgan bo‘lsa ham, Malika diqqatini uy vazifasiga jamlayapti.",
+      "explain": "Rasmdagi vaziyat: ukasi baraban chalib shovqin solyapti, Malika esa faqat daftariga qarab, vazifasini qilyapti.",
+      "clue": "Rasmga yana qarang: baraban ovozi Malikaga xalaqit beryaptimi? U butun fikrini faqat vazifasiga qaratib, nima qilyapti?"
+     },
+     "funny": {
+      "pic": [
+       "bg kindergarten",
+       "cube 560 552 s=.8 c=blue",
+       "cube 560 478 s=.8 c=yellow",
+       "cube 560 404 s=.8 c=red",
+       "cube 560 330 s=.8 c=green",
+       "toy-blocks 710 550 s=.9",
+       "mr-giraffe 330 550 focus look=right hold=cube*.6 rh=1.25,-.75 s=1.3"
+      ],
+      "alt": "Jirafa baland minoraning ustiga oxirgi kubikni qo‘ymoqchi.",
+      "en": "The giraffe concentrates and puts the last block on the tower.",
+      "hl": "concentrates",
+      "uz": "Jirafa diqqatini jamlab, minora ustiga oxirgi kubikni qo‘yyapti.",
+      "explain": "Rasmdagi vaziyat: jirafa minora qulab ketmasin deb, nafasini ichiga yutib, faqat kubikka qarab turibdi.",
+      "clue": "Rasmga yana qarang: jirafaning ko‘zi qayerda? Minora qulamasligi uchun u boshqa hech narsani o‘ylamay, nima qilyapti?"
+     },
+     "scene": {
+      "pic": [
+       "bg plain-mint",
+       "man 350 480 happy s=.95 look=right top=coral",
+       "woman 470 480 flip laugh s=.95 look=left top=yellow",
+       "say 412 120 dots w=130 to=380,220",
+       "chair 180 550 s=1.1",
+       "boy 180 550 sit think focus look=downright s=1.45 seat=84 top=blue",
+       "table 400 555 s=1.05",
+       "chess-board 400 428 s=1",
+       "chair 630 550 s=1.1 flip",
+       "grandpa 630 550 flip sit look=downleft s=1.05 seat=84"
+      ],
+      "alt": "Bola shaxmat o‘ynayapti, orqada odamlar gaplashib turibdi.",
+      "story": "People are talking all around, but Jasur looks only at the chess board and thinks.",
+      "answer": "He concentrates on the game.",
+      "hl": "concentrates",
+      "explain": "Jasur boshqa hech narsaga e’tibor bermayapti, shuning uchun “concentrate” mos: xuddi oxirgi kubikni qo‘yayotgan jirafa kabi.",
+      "hint": "Yordam: bu so‘zni avval kubiklardan minora qurayotgan jirafa rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "beg",
+   "ipa": "/beɡ/",
+   "senses": [
+    {
+     "pos": "verb",
+     "show": "beg",
+     "level": "A2",
+     "short": "yalinmoq, yolvormoq",
+     "full": "yalinmoq, yolvorib so‘ramoq; ba’zan: tilanchilik qilmoq",
+     "def": "to ask for something very strongly because you want or need it very much",
+     "examples": [
+      [
+       "I beg you, please help me!",
+       "beg",
+       "Yolvoraman, iltimos, yordam bering!"
+      ],
+      [
+       "She begged him to stay.",
+       "begged",
+       "U yigitga ketma, deb yalindi."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg park",
+       "boy 330 550 kneel pray sad look=right s=1.55 top=yellow",
+       "mother 570 550 crossed flip neutral look=left s=1.2 top=teal",
+       "say 170 170 item=ice-cream w=160 h=170 to=280,300"
+      ],
+      "alt": "Parkda bola tiz cho‘kib, onasidan muzqaymoq so‘rayapti.",
+      "en": "The boy begs his mother for an ice cream.",
+      "hl": "begs",
+      "uz": "Bola onasiga muzqaymoq olib bering, deb yalinyapti.",
+      "explain": "Rasmdagi vaziyat: bola shunchaki so‘ramayapti: tiz cho‘kib, qo‘llarini qovushtirib iltimos qilyapti.",
+      "clue": "Rasmga yana qarang: bola oddiygina so‘rayaptimi yoki tiz cho‘kib, qo‘llarini qovushtirib olganmi? U onasiga nima qilyapti?"
+     },
+     "funny": {
+      "pic": [
+       "bg barn-inside",
+       "man 270 550 kneel pray sad look=right s=1.35 hat=crown beard cape top=purple bottom=navy hair=short:dark",
+       "say 130 180 item=egg w=140 to=215,255",
+       "mr-chicken 530 550 flip crossed smug look=left s=1.4",
+       "eggs-nest 690 552 s=1.2"
+      ],
+      "alt": "Molxonada qirol tovuq oldida tiz cho‘kib turibdi.",
+      "en": "The hungry king begs the chicken for an egg.",
+      "hl": "begs",
+      "uz": "Och qolgan qirol tovuqqa bitta tuxum ber, deb yalinyapti.",
+      "explain": "Rasmdagi vaziyat: buyruq berishga o‘rgangan qirol bitta tuxum uchun tovuqning oldida tiz cho‘kib turibdi.",
+      "clue": "Rasmga yana qarang: qirol buyruq beryaptimi yoki tiz cho‘kib olganmi? U tovuqdan tuxum olish uchun nima qilyapti?"
+     },
+     "scene": {
+      "pic": [
+       "bg dining-room",
+       "chair 650 550 s=1.1 flip",
+       "man 650 550 flip sit happy hold=fork rh=1.0,.25 look=left s=1.2 seat=84 top=green",
+       "table 480 558 s=.95",
+       "steak 480 445 s=1.4",
+       "mr-dog 230 550 kneel pray sad look=right s=1.5"
+      ],
+      "alt": "It stol yonida tiz cho‘kib, go‘shtga termilib turibdi.",
+      "story": "Dad is eating a big steak. The dog looks at him with sad eyes and wants a piece.",
+      "answer": "The dog begs for some meat.",
+      "hl": "begs",
+      "explain": "It go‘shtni juda istab, iltijo bilan so‘rayapti, shuning uchun “beg” mos: xuddi tovuqdan tuxum so‘ragan qirol kabi.",
+      "hint": "Yordam: bu so‘zni avval tovuq oldida tiz cho‘kkan qirol rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "sake",
+   "ipa": "/seɪk/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "sake",
+     "level": "A2",
+     "short": "xotir, manfaat, hurmat",
+     "full": "xotir, manfaat, hurmat; “for the sake of” birikmasi: kimdir yoki nimadir uchun, uni deb",
+     "def": "the good of a person or thing that you do something for",
+     "examples": [
+      [
+       "They moved to the sea for the sake of their son.",
+       "sake",
+       "Ular o‘g‘lini o‘ylab, dengiz bo‘yiga ko‘chib o‘tishdi."
+      ],
+      [
+       "For your own sake, stop smoking.",
+       "sake",
+       "O‘zingizni o‘ylab bo‘lsa ham, chekishni tashlang."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg park",
+       "speed 170 400 s=1",
+       "grandpa 330 550 run happy sport look=right s=1.25 top=red bottom=navy",
+       "think 610 180 item=heart-organ+arm-muscle w=230 to=440,270"
+      ],
+      "alt": "Keksa kishi parkda yuguryapti va sog‘lom yurak haqida o‘ylayapti.",
+      "en": "Grandpa runs every morning for the sake of his health.",
+      "hl": "sake",
+      "uz": "Bobo sog‘lig‘ini o‘ylab, har kuni ertalab yuguradi.",
+      "explain": "Rasmdagi vaziyat: bobo shunchaki yugurmayapti, u yuragi sog‘lom, o‘zi baquvvat bo‘lishini o‘ylayapti.",
+      "clue": "Rasmga yana qarang: bobo yugurayotganda nimani o‘ylayapti? U buni sog‘lig‘i yo‘lida qilyapti. Bo‘sh joyga qaysi so‘z tushadi?"
+     },
+     "funny": {
+      "pic": [
+       "bg dining-room c=mint",
+       "chair 230 550 s=1.15",
+       "mr-lion 230 550 sit seat=88 worried hold=fork look=downright s=1.4",
+       "table 340 560 s=.95",
+       "salad 350 446 s=1.5",
+       "mr-rabbit 610 550 flip happy clap look=left s=1.35",
+       "hearts 560 190 s=1"
+      ],
+      "alt": "Sher istar-istamas salat yeyapti, quyon esa xursand qarsak chalyapti.",
+      "en": "The lion eats only salad for the sake of his friend, the rabbit.",
+      "hl": "sake",
+      "uz": "Sher do‘sti quyonning xotiri uchun faqat salat yeydi.",
+      "explain": "Rasmdagi vaziyat: sher go‘shtni yaxshi ko‘radi, lekin do‘sti quyon xafa bo‘lmasin deb, salat yeyapti.",
+      "clue": "Rasmga yana qarang: sher salatni o‘zi uchun yeyaptimi yoki do‘stining ko‘nglini o‘ylabmi? Bu ma’noda qaysi so‘z ishlatiladi?"
+     },
+     "scene": {
+      "pic": [
+       "bg room c=lilac",
+       "bed 200 550 s=1.05",
+       "baby 205 550 sleep up=38 s=1.45 ns",
+       "<rect x=\"205\" y=\"425\" width=\"140\" height=\"70\" rx=\"26\" fill=\"#8FB8FF\"/>",
+       "zzz 215 330 s=1",
+       "drawers 670 552 s=.85",
+       "tv-off 670 426 s=.9",
+       "father 470 550 worried hold=remote*1.1 rh=1,.25 look=left s=1.2 top=orange"
+      ],
+      "alt": "Karavotda chaqaloq uxlayapti, otasi televizorni pult bilan o‘chirdi.",
+      "story": "Dad wants to watch football, but the baby is sleeping. He turns off the TV.",
+      "answer": "He does it for the sake of the baby.",
+      "hl": "sake",
+      "explain": "Ota bu ishni bolasini o‘ylab qildi, shuning uchun “sake” mos: xuddi quyonni deb salat yegan sher kabi.",
+      "hint": "Yordam: bu so‘zni avval do‘sti quyonni deb salat yeyayotgan sher rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "grass",
+   "ipa": "/ɡrɑːs/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "grass",
+     "level": "A1",
+     "short": "o‘t, maysa",
+     "full": "o‘t, maysa (yerni qoplab o‘sadigan yashil o‘simlik)",
+     "def": "the thin green plant that covers the ground in parks and fields",
+     "examples": [
+      [
+       "Don’t walk on the grass.",
+       "grass",
+       "Maysani bosmang."
+      ],
+      [
+       "My father cuts the grass every Saturday.",
+       "grass",
+       "Otam har shanba kuni maysani o‘radi."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg park",
+       "boy 270 535 sit-floor laugh look=right s=1.6 top=orange",
+       "girl 530 535 sit-floor happy look=left s=1.6 top=pink",
+       "grass 90 580 n=6 dx=125 s=1.25"
+      ],
+      "alt": "Parkda bola va qiz yam-yashil yerda o‘tirishibdi.",
+      "en": "Ali and Laylo are sitting on the soft green grass.",
+      "hl": "grass",
+      "uz": "Ali bilan Laylo yumshoq yashil maysa ustida o‘tirishibdi.",
+      "explain": "Rasmdagi vaziyat: bolalar stulda emas, parkdagi yam-yashil, yumshoq o‘simlik ustida o‘tirishibdi.",
+      "clue": "Rasmga yana qarang: bolalar skameykada o‘tirishibdimi? Ularning tagidagi yerni qoplagan yashil o‘simlik nima deyiladi?"
+     },
+     "funny": {
+      "pic": [
+       "bg yard",
+       "grandpa 500 550 sit-floor surprised hair=bald:grey beard look=upleft s=1.5 top=blue",
+       "grass 500 296 s=.85",
+       "goat 230 550 happy look=right s=1.7"
+      ],
+      "alt": "Boboning kal boshida ko‘k narsa o‘sib chiqqan, echki uni yemoqchi.",
+      "en": "Grass grows on Grandpa’s head, and the goat wants to eat it.",
+      "hl": "Grass",
+      "uz": "Boboning boshida o‘t o‘sib chiqibdi, echki esa uni yemoqchi.",
+      "explain": "Rasmdagi vaziyat: boboning boshida soch o‘rniga yam-yashil o‘simlik o‘sgan, och echki shunga qarab turibdi.",
+      "clue": "Rasmga yana qarang: boboning boshida soch bormi? Echki yaxshi ko‘radigan bu yashil narsa nima?"
+     },
+     "scene": {
+      "pic": [
+       "bg hills-soft c=sky",
+       "cow 390 545 eat s=1.75",
+       "grass 90 580 n=6 dx=125 s=1.2",
+       "grass 610 550 s=1.5"
+      ],
+      "alt": "Yashil dalada sigir boshini egib ovqatlanyapti.",
+      "story": "All winter the cow ate dry hay. Now it is spring, and the fields are green.",
+      "answer": "The cow is eating fresh grass.",
+      "hl": "grass",
+      "explain": "Bahorda dalada yangi yashil o‘simlik o‘sadi, shuning uchun “grass” mos: xuddi boboning boshida o‘sib chiqqan narsa kabi.",
+      "hint": "Yordam: bu so‘zni avval echki boshiga ko‘z tikkan bobo rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "photographer",
+   "ipa": "/fəˈtɒɡ.rə.fə/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "photographer",
+     "level": "A2",
+     "short": "fotograf, suratkash",
+     "full": "fotograf, suratkash (kasbi suratga olish bo‘lgan odam)",
+     "def": "a person whose job is to take pictures with a camera",
+     "examples": [
+      [
+       "My aunt is a wedding photographer.",
+       "photographer",
+       "Xolam — to‘y fotografi."
+      ],
+      [
+       "The photographer asked us to smile.",
+       "photographer",
+       "Fotograf bizdan jilmayishimizni so‘radi."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg garden",
+       "bride 500 545 happy look=left s=1.2",
+       "groom 640 545 happy look=left s=1.2",
+       "man 190 550 hold hold=camera*1.4 smile look=right s=1.2 top=brown hat=cap:red",
+       "impact 300 330 s=.7 o=.8"
+      ],
+      "alt": "Bog‘da bir kishi kelin-kuyovni suratga olyapti.",
+      "en": "The photographer is taking a picture of the bride and groom.",
+      "hl": "photographer",
+      "uz": "Fotograf kelin-kuyovni suratga olyapti.",
+      "explain": "Rasmdagi vaziyat: qizil kepkali kishi to‘yda ishlayapti: u kelin-kuyovni kamera bilan suratga olyapti.",
+      "clue": "Rasmga yana qarang: qizil kepkali kishining qo‘lida nima bor? To‘yda shunday ishni qiladigan odam kim deyiladi?"
+     },
+     "funny": {
+      "pic": [
+       "bg stage-simple",
+       "mr-dog 560 540 proud hips suit hat=tophat look=left s=1.45 c=beige",
+       "mr-frog 220 550 hold hold=camera*1.5 happy look=right s=1.4",
+       "impact 345 370 s=.7 o=.8"
+      ],
+      "alt": "Sahnada qurbaqa kamera bilan yasanib olgan itni suratga olyapti.",
+      "en": "The photographer is a frog, and the dog is his model.",
+      "hl": "photographer",
+      "uz": "Fotograf — qurbaqa, uning modeli esa — it.",
+      "explain": "Rasmdagi vaziyat: qurbaqaning qo‘lida kamera bor, u silindr shlyapa kiygan itni suratga olyapti.",
+      "clue": "Rasmga yana qarang: qurbaqaning qo‘lidagi narsaga qarang. It unga jilmayib turibdi. Qurbaqaning kasbi nima?"
+     },
+     "scene": {
+      "pic": [
+       "bg jungle",
+       "tiger 570 550 sit flip happy look=left s=1.6",
+       "woman 220 550 hold hold=camera*1.4 happy look=right s=1.2 hat=straw top=beige bottom=brown"
+      ],
+      "alt": "O‘rmonda ayol yo‘lbarsni suratga olyapti.",
+      "story": "Dilnoza goes to the jungle with her camera. Magazines buy her pictures of wild animals.",
+      "answer": "She is a famous photographer.",
+      "hl": "photographer",
+      "explain": "Dilnozaning kasbi suratga olish, shuning uchun “photographer” mos: xuddi itni suratga olgan qurbaqa kabi.",
+      "hint": "Yordam: bu so‘zni avval kamera ushlagan qurbaqa rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "remote",
+   "ipa": "/rɪˈməʊt/",
+   "senses": [
+    {
+     "pos": "adjective",
+     "show": "remote",
+     "level": "A2",
+     "short": "olis, chekka",
+     "full": "olis, chekka (shahar va odamlardan uzoqda joylashgan)",
+     "def": "far away from towns and other people",
+     "examples": [
+      [
+       "They live on a remote farm.",
+       "remote",
+       "Ular chekka bir fermada yashaydi."
+      ],
+      [
+       "The doctor visits remote villages once a month.",
+       "remote",
+       "Shifokor olis qishloqlarga oyiga bir marta boradi."
+      ]
+     ],
+     "synonyms": [
+      "distant",
+      "isolated"
+     ],
+     "general": {
+      "pic": [
+       "bg mountains",
+       "village-houses 590 385 s=.38",
+       "<path d=\"M250 560C420 540 330 470 470 450S520 400 580 388\" stroke=\"#FFF3D6\" stroke-width=\"12\" fill=\"none\" stroke-linecap=\"round\" stroke-dasharray=\"22 20\"/>",
+       "man 190 555 bag point look=right tired s=1.2 top=orange hat=cap:blue"
+      ],
+      "alt": "Yo‘lovchi tog‘lar orasidagi uzoq qishloqni ko‘rsatyapti.",
+      "en": "Ali’s grandparents live in a remote village in the mountains.",
+      "hl": "remote",
+      "uz": "Alining bobosi bilan buvisi tog‘dagi olis qishloqda yashaydi.",
+      "explain": "Rasmdagi vaziyat: qishloq tog‘lar orasida, juda uzoqda: u yerga uzoq yo‘l bosib boriladi.",
+      "clue": "Rasmga yana qarang: qishloq shaharga yaqinmi? Unga borish uchun ancha yo‘l yurish kerak. U qanday qishloq?"
+     },
+     "funny": {
+      "pic": [
+       "bg space",
+       "earth 270 125 s=.6",
+       "<path d=\"M245 130C170 190 90 270 140 350\" stroke=\"#FFF3D6\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\" stroke-dasharray=\"16 16\"/>",
+       "planet 610 640 s=2.8",
+       "hut 650 318 s=.7",
+       "grandma 525 325 wave2 happy s=.55",
+       "astronaut 310 450 fly happy look=right hold=pizza*1.1 rh=1.05,0 s=1.15 ns"
+      ],
+      "alt": "Koinotda astronavt uzoq sayyoradagi kulbaga pitsa olib boryapti.",
+      "en": "The astronaut brings a pizza to a remote planet.",
+      "hl": "remote",
+      "uz": "Astronavt olis sayyoraga pitsa olib boryapti.",
+      "explain": "Rasmdagi vaziyat: Yer orqada kichkina nuqtadek qoldi, pitsa buyurtma qilgan buvi esa juda uzoqdagi sayyorada yashaydi.",
+      "clue": "Rasmga yana qarang: Yer qayerda qoldi, buvining uyi qayerda? Hamma narsadan uzoqdagi bunday sayyora qanday sayyora?"
+     },
+     "scene": {
+      "pic": [
+       "bg island",
+       "hut 500 470 s=.95",
+       "man 350 490 wave happy s=.95 top=red"
+      ],
+      "alt": "Dengiz o‘rtasidagi kichkina orolda bitta kulba va bitta odam bor.",
+      "story": "No ships go there, and the nearest city is two thousand kilometres away.",
+      "answer": "Tom lives on a remote island.",
+      "hl": "remote",
+      "explain": "Orol shaharlar va odamlardan juda uzoqda, shuning uchun “remote” mos: xuddi pitsa kutgan buvining sayyorasi kabi.",
+      "hint": "Yordam: bu so‘zni avval sayyoraga pitsa olib borayotgan astronavt rasmi bilan o‘rgangansiz."
+     }
+    },
+    {
+     "pos": "noun",
+     "show": "remote",
+     "level": "A2",
+     "short": "pult",
+     "full": "pult (televizor va boshqa qurilmalarni o‘tirgan joydan boshqaradigan moslama)",
+     "def": "a small thing with buttons that you use to control a TV from your chair",
+     "examples": [
+      [
+       "Give me the remote, please.",
+       "remote",
+       "Pultni berib yuboring, iltimos."
+      ],
+      [
+       "The remote needs new batteries.",
+       "remote",
+       "Pultga yangi batareya kerak."
+      ]
+     ],
+     "synonyms": [
+      "remote control"
+     ],
+     "general": {
+      "pic": [
+       "bg living-room",
+       "armchair 370 548 s=1.15",
+       "father 370 548 sit seat=88 happy hold=remote*1.5 rh=1.05,-.15 look=right s=1.2 top=green"
+      ],
+      "alt": "Ota kresloda o‘tirib, televizorga kichkina qurilmani to‘g‘rilab turibdi.",
+      "en": "Dad changes the channel with the remote.",
+      "hl": "remote",
+      "uz": "Dadam pult bilan kanalni almashtiryapti.",
+      "explain": "Rasmdagi vaziyat: ota televizor yoniga bormayapti, u o‘tirgan joyida tugmani bosib, kanalni almashtiryapti.",
+      "clue": "Rasmga yana qarang: ota o‘rnidan turmasdan kanalni almashtiryapti. Uning qo‘lidagi tugmali narsa nima deyiladi?"
+     },
+     "funny": {
+      "pic": [
+       "bg plain-lemon",
+       "baby 210 550 laugh hold=remote*1.05 rh=1.6,0 look=right s=2",
+       "policeman 590 550 dance surprised look=left s=1.25",
+       "notes 440 150 s=1.3",
+       "notes 710 190 s=1.1"
+      ],
+      "alt": "Chaqaloq qo‘lidagi qurilmaning tugmasini bosdi, politsiyachi raqsga tushyapti.",
+      "en": "With this remote, the baby makes the policeman dance.",
+      "hl": "remote",
+      "uz": "Chaqaloq mana shu pult bilan politsiyachini raqsga tushiryapti.",
+      "explain": "Rasmdagi vaziyat: chaqaloq televizorni emas, politsiyachini boshqaryapti: tugmani bossa, u raqsga tushadi.",
+      "clue": "Rasmga yana qarang: chaqaloqning qo‘lida tugmali narsa bor. Odatda u bilan televizor yoqiladi. Bu nima?"
+     },
+     "scene": {
+      "pic": [
+       "bg room c=peach",
+       "drawers 665 550 s=.95",
+       "tv-off 665 412 s=.95",
+       "girl 465 550 confused scratch look=right s=1.5 top=purple",
+       "think 420 130 item=remote w=150 to=460,235",
+       "dog 160 550 sit happy hold=remote*.95@90 look=right s=1.6"
+      ],
+      "alt": "Qiz o‘chiq televizor oldida nimanidir qidiryapti, it esa uni og‘zida ushlab turibdi.",
+      "story": "Lola wants to turn on the TV, but the small thing with buttons is not on the table.",
+      "answer": "She cannot find the remote.",
+      "hl": "remote",
+      "explain": "Lola televizorni shu tugmali narsa bilan yoqadi, shuning uchun “remote” mos: xuddi politsiyachini raqsga tushirgan chaqaloqning qo‘lidagi narsa kabi.",
+      "hint": "Yordam: bu so‘zni avval politsiyachini raqsga tushirgan chaqaloq rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "juice",
+   "ipa": "/dʒuːs/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "juice",
+     "level": "A1",
+     "short": "sharbat",
+     "full": "sharbat (meva yoki sabzavot suvi)",
+     "def": "a drink made from fruit or vegetables",
+     "examples": [
+      [
+       "Would you like some apple juice?",
+       "juice",
+       "Olma sharbati ichasizmi?"
+      ],
+      [
+       "This juice is too sweet for me.",
+       "juice",
+       "Bu sharbat menga juda shirinlik qiladi."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg kitchen",
+       "girl 250 550 happy hold=juice:orange*1.15 rh=1.1,.1 look=right s=1.55 top=lilac",
+       "table 550 555 s=1",
+       "orange 490 432 s=1.3",
+       "orange 640 432 s=1.3",
+       "orange-slice 565 432 s=1.3"
+      ],
+      "alt": "Oshxonada qiz bir stakan to‘q sariq ichimlik ushlab turibdi, stolda apelsinlar bor.",
+      "en": "Nodira drinks a glass of orange juice every morning.",
+      "hl": "juice",
+      "uz": "Nodira har kuni ertalab bir stakan apelsin sharbati ichadi.",
+      "explain": "Rasmdagi vaziyat: qizning stakanidagi to‘q sariq ichimlik stolda turgan apelsinlardan siqib tayyorlangan.",
+      "clue": "Rasmga yana qarang: stoldagi apelsinlarni siqsak, stakanda qanday ichimlik paydo bo‘ladi?"
+     },
+     "funny": {
+      "pic": [
+       "bg plain-sky",
+       "line 600 20 480 520 c=coral w=18",
+       "<path d=\"M215 130H585L545 555H255Z\" fill=\"#FFFFFF\" opacity=\".55\"/>",
+       "<path d=\"M234 320H566L545 550H255Z\" fill=\"#FFC46B\"/>",
+       "mr-penguin 400 475 laugh cheer s=1.4 ns",
+       "<path d=\"M236 350C290 333 340 367 400 350S510 333 564 350L545 550H255Z\" fill=\"#FFA63D\" opacity=\".9\"/>",
+       "<path d=\"M215 130L255 555H545L585 130\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"12\" stroke-linejoin=\"round\"/>",
+       "orange-slice 225 200 s=1.9"
+      ],
+      "alt": "Pingvin ulkan stakandagi apelsin ichimligida suzyapti.",
+      "en": "The penguin is swimming in a big glass of orange juice.",
+      "hl": "juice",
+      "uz": "Pingvin katta stakandagi apelsin sharbatida suzyapti.",
+      "explain": "Rasmdagi vaziyat: pingvin dengizda emas, apelsindan qilingan shirin ichimlik to‘la ulkan stakanda suzyapti.",
+      "clue": "Rasmga yana qarang: stakanning chetida apelsin bo‘lagi bor. Pingvin suvda suzyaptimi yoki meva ichimligidami? Bu ichimlik nima?"
+     },
+     "scene": {
+      "pic": [
+       "bg garden",
+       "table 490 555 s=1.25",
+       "blender 420 402 s=1.35 c=lime c2=yellow",
+       "juice 540 402 s=1.3 c=yellow",
+       "juice 625 402 s=1.3 c=yellow",
+       "grandpa 210 550 happy hold=apple*1.4 rh=.9,.0 look=right s=1.2 hat=straw",
+       "apple 640 555 s=1.1",
+       "apple 700 560 s=1.1"
+      ],
+      "alt": "Bobo bog‘da olmalardan ichimlik tayyorlayapti.",
+      "story": "Grandpa has many apples. He puts them in a machine, and a sweet yellow drink comes out.",
+      "answer": "He is making fresh apple juice.",
+      "hl": "juice",
+      "explain": "Bobo olmadan shirin ichimlik tayyorlayapti, shuning uchun “juice” mos: xuddi pingvin suzgan stakandagi ichimlik kabi.",
+      "hint": "Yordam: bu so‘zni avval ulkan stakanda suzayotgan pingvin rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "summary",
+   "ipa": "/ˈsʌm.ər.i/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "summary",
+     "level": "A2",
+     "short": "qisqacha mazmun, xulosa",
+     "full": "qisqacha mazmun, xulosa (matnning faqat eng muhim fikrlari)",
+     "def": "a short text that gives only the most important ideas",
+     "examples": [
+      [
+       "Read the text and write a summary.",
+       "summary",
+       "Matnni o‘qing va uning qisqacha mazmunini yozing."
+      ],
+      [
+       "There is a summary at the end of each chapter.",
+       "summary",
+       "Har bir bob oxirida qisqacha xulosa bor."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg library",
+       "dictionary 190 550 s=3",
+       "arrow 325 400 415 400 c=coral w=16",
+       "girl 640 550 flip hold=document*1.7 rh=1.0,.2 happy look=left s=1.6 top=yellow"
+      ],
+      "alt": "Kutubxonada qalin kitob turibdi, qiz bir varaq qog‘oz ushlab olgan.",
+      "en": "Aziza read a long book and wrote a one-page summary.",
+      "hl": "summary",
+      "uz": "Aziza qalin kitobni o‘qib, uning bir varaqlik qisqacha mazmunini yozdi.",
+      "explain": "Rasmdagi vaziyat: qalin kitobdagi eng muhim fikrlar endi bitta varaqqa jo bo‘lgan.",
+      "clue": "Rasmga yana qarang: kitob juda qalin, qizning qo‘lida esa bitta varaq. Bu varaqda kitobning nimasi yozilgan?"
+     },
+     "funny": {
+      "pic": [
+       "bg plain-mint",
+       "book 165 550 s=4.1 c=coral",
+       "arrow 240 170 640 215 bend=-90 c=yellow w=14",
+       "wizard 420 550 happy hold=magic-wand rh=1.0,-.2 look=right s=1.2",
+       "glow 680 370 w=230 c=yellow",
+       "document 680 440 s=1.7",
+       "sparkles 690 250 s=1.2"
+      ],
+      "alt": "Sehrgar tayoqchasi bilan ulkan kitobni bitta varaqqa aylantirdi.",
+      "en": "The wizard turns a giant book into a one-page summary.",
+      "hl": "summary",
+      "uz": "Sehrgar bahaybat kitobni bir varaqlik qisqacha mazmunga aylantirdi.",
+      "explain": "Rasmdagi vaziyat: sehrgar odamdek katta kitobni o‘qishga erinib, uning eng muhim joylarini bitta varaqqa sig‘diribdi.",
+      "clue": "Rasmga yana qarang: kitob odamdek katta, sehrdan keyin esa bitta varaq qoldi. Bu varaqda faqat muhim gaplar bor. U nima?"
+     },
+     "scene": {
+      "pic": [
+       "bg meeting-room",
+       "secretary 260 550 give hold=document*1.5 rh=1.05,.1 happy look=right s=1.2",
+       "boss 580 550 flip offer happy look=left s=1.2"
+      ],
+      "alt": "Majlis xonasida kotiba boshliqqa bir varaq qog‘oz beryapti.",
+      "story": "The boss missed a four-hour meeting. He has only two minutes and wants to know the main ideas.",
+      "answer": "His secretary gives him a short summary.",
+      "hl": "summary",
+      "explain": "Bir varaqda to‘rt soatlik majlisning faqat muhim gaplari bor, shuning uchun “summary” mos: xuddi sehrgar kitobdan yasagan varaq kabi.",
+      "hint": "Yordam: bu so‘zni avval ulkan kitobni bitta varaqqa aylantirgan sehrgar rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "poster",
+   "ipa": "/ˈpəʊ.stə/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "poster",
+     "level": "A1",
+     "short": "plakat, afisha",
+     "full": "plakat, afisha (devorga ilinadigan katta qog‘ozdagi rasm yoki e’lon)",
+     "def": "a large picture or notice that you put on a wall",
+     "examples": [
+      [
+       "I bought a poster of my favourite singer.",
+       "poster",
+       "Sevimli xonandamning plakatini sotib oldim."
+      ],
+      [
+       "We made a poster for the school concert.",
+       "poster",
+       "Maktab konserti uchun afisha tayyorladik."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg room c=sky",
+       "poster-blank 540 425 s=2.05",
+       "athlete 530 385 kick happy s=.85 top=red ns",
+       "football 625 350 s=.7 ns",
+       "boy 230 550 proud point look=right s=1.6 top=green"
+      ],
+      "alt": "Bola xonasining devoridagi katta futbolchi rasmini ko‘rsatyapti.",
+      "en": "Bobur has a big football poster on his bedroom wall.",
+      "hl": "poster",
+      "uz": "Boburning xonasidagi devorda katta futbol plakati bor.",
+      "explain": "Rasmdagi vaziyat: bola devorga yopishtirilgan katta qog‘ozdagi futbolchi rasmini faxr bilan ko‘rsatyapti.",
+      "clue": "Rasmga yana qarang: devorga yopishtirilgan bu katta qog‘ozli rasm nima deyiladi?"
+     },
+     "funny": {
+      "pic": [
+       "bg port",
+       "wall-brick 560 552 s=1.55",
+       "poster-blank 570 545 s=1.4 c=cream",
+       "parrot 570 500 s=1.4 ns",
+       "pirate 260 552 sad point look=right s=1.2",
+       "parrot 262 205 s=.85"
+      ],
+      "alt": "Qaroqchi yo‘qolgan to‘tisining rasmini devorga yopishtirdi, to‘ti esa uning shlyapasida o‘tiribdi.",
+      "en": "The sad pirate puts up a poster of his lost parrot.",
+      "hl": "poster",
+      "uz": "G‘amgin qaroqchi yo‘qolgan to‘tisining plakatini devorga yopishtirdi.",
+      "explain": "Rasmdagi vaziyat: qaroqchi to‘tisini topish uchun devorga katta rasmli e’lon yopishtiribdi, to‘ti esa boshida o‘tiribdi.",
+      "clue": "Rasmga yana qarang: to‘ti yo‘qolmagan, u shlyapa ustida. Qaroqchi uni topaman deb devorga nima yopishtirdi?"
+     },
+     "scene": {
+      "pic": [
+       "bg street",
+       "wall-brick 540 552 s=1.75",
+       "poster-blank 560 540 s=1.55 c=cream",
+       "circus-tent 560 420 s=.38 ns",
+       "clown 560 525 cheer happy s=.42 ns",
+       "girl 130 555 happy clap look=right s=1.4 top=pink",
+       "boy 310 555 surprised point look=right s=1.4 top=blue"
+      ],
+      "alt": "Ko‘chada bolalar devordagi masxaraboz tasvirlangan katta qog‘ozga qarashyapti.",
+      "story": "The circus is coming to our town. There is a big picture of a clown and a tent on the wall.",
+      "answer": "The children are looking at the circus poster.",
+      "hl": "poster",
+      "explain": "Devordagi katta qog‘oz sirk haqida xabar beryapti, shuning uchun “poster” mos: xuddi qaroqchi to‘tisi uchun yopishtirgan qog‘oz kabi.",
+      "hint": "Yordam: bu so‘zni avval to‘tisini qidirayotgan qaroqchi rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "fence",
+   "ipa": "/fens/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "fence",
+     "level": "A2",
+     "short": "panjara, to‘siq",
+     "full": "panjara, to‘siq (hovli yoki bog‘ atrofini o‘rab turadi)",
+     "def": "something made of wood or metal that goes around a garden or a field",
+     "examples": [
+      [
+       "The ball flew over the fence.",
+       "fence",
+       "To‘p panjara ustidan uchib o‘tib ketdi."
+      ],
+      [
+       "We need a new fence around the garden.",
+       "fence",
+       "Bog‘ atrofiga yangi panjara kerak."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg hills-soft",
+       "apple-tree 640 440 s=1",
+       "apple-tree 180 440 s=1",
+       "fence 300 545 s=1.55 c=white",
+       "fence 700 545 s=1.55 c=wood",
+       "paint-bucket 640 580 s=1 c=white",
+       "man 420 565 happy hold=paintbrush:white rh=.95,.15 look=right s=1.25 overalls top=blue"
+      ],
+      "alt": "Bir kishi bog‘ atrofidagi yog‘och to‘siqni bo‘yayapti.",
+      "en": "Dad is painting the wooden fence around the garden.",
+      "hl": "fence",
+      "uz": "Dadam bog‘ atrofidagi yog‘och panjarani bo‘yayapti.",
+      "explain": "Rasmdagi vaziyat: ota bo‘yoq va mo‘yqalam olib, bog‘ni o‘rab turgan taxtalarni bo‘yayapti.",
+      "clue": "Rasmga yana qarang: yonma-yon qoqilgan taxtalar bog‘ni o‘rab turibdi. Ota nimani bo‘yayapti?"
+     },
+     "funny": {
+      "pic": [
+       "bg park",
+       "mr-elephant 510 545 scared look=left s=1.75",
+       "fence 510 555 s=1.1",
+       "boy 190 550 laugh point look=right s=1.45 top=orange"
+      ],
+      "alt": "Ulkan fil pastakkina yog‘och to‘siq ortiga berkinmoqchi, bola esa kulyapti.",
+      "en": "The elephant is hiding behind a very small fence.",
+      "hl": "fence",
+      "uz": "Fil juda pastak panjara orqasiga yashirinib olibdi.",
+      "explain": "Rasmdagi vaziyat: fil bekinmachoq o‘ynayapti, lekin pastak yog‘och to‘siq uning faqat oyoqlarini yashiryapti.",
+      "clue": "Rasmga yana qarang: fil yog‘och taxtalar orqasiga berkinibdi. Odatda hovlini o‘rab turadigan bunday narsa nima deyiladi?"
+     },
+     "scene": {
+      "pic": [
+       "bg farm",
+       "dog 420 525 stand angry s=1.8 look=downright",
+       "fence 140 545 s=1.15",
+       "fence 435 545 s=1.15",
+       "fence 730 545 s=1.15",
+       "chicken 230 590 s=1.1",
+       "chicken 620 592 s=1.1 flip"
+      ],
+      "alt": "It tovuqlar tomon o‘tolmayapti, orada yog‘och to‘siq turibdi.",
+      "story": "A big dog wants to catch our chickens, but it cannot get into the yard.",
+      "answer": "There is a strong fence around the yard.",
+      "hl": "fence",
+      "explain": "Hovli atrofi yog‘och bilan o‘ralgani uchun it kirolmaydi, shuning uchun “fence” mos: xuddi fil berkingan pastak yog‘ochlar kabi.",
+      "hint": "Yordam: bu so‘zni avval bekinmachoq o‘ynayotgan fil rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "potato",
+   "ipa": "/pəˈteɪ.təʊ/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "potato",
+     "level": "A1",
+     "short": "kartoshka",
+     "full": "kartoshka (yer ostida o‘sadigan sabzavot)",
+     "def": "a round brown vegetable that grows under the ground",
+     "examples": [
+      [
+       "I had fish and potatoes for dinner.",
+       "potatoes",
+       "Kechki ovqatga baliq bilan kartoshka yedim."
+      ],
+      [
+       "Can you wash this potato, please?",
+       "potato",
+       "Mana bu kartoshkani yuvib bera olasizmi?"
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg kitchen",
+       "grandma 380 540 happy hold=knife rh=.75,.35 look=downright s=1.3",
+       "table 430 565 s=1.45",
+       "cutting-board-flat 480 387 s=1.1",
+       "potato 480 374 s=1.25",
+       "potato 290 387 s=1.2",
+       "potato 350 390 s=1.1",
+       "pot 610 387 s=1.1"
+      ],
+      "alt": "Oshxonada buvi sho‘rva uchun sabzavot to‘g‘rayapti.",
+      "en": "Grandma is cutting a potato for the soup.",
+      "hl": "potato",
+      "uz": "Buvim sho‘rva uchun kartoshka to‘g‘rayapti.",
+      "explain": "Rasmdagi vaziyat: buvi taxta ustida dumaloq jigarrang sabzavotni to‘g‘rayapti, yonida qozon turibdi.",
+      "clue": "Rasmga yana qarang: taxta ustidagi jigarrang sabzavotga qarang: undan fri ham qilinadi. Bu nima?"
+     },
+     "funny": {
+      "pic": [
+       "bg beach",
+       "<rect x=\"180\" y=\"505\" width=\"440\" height=\"60\" rx=\"26\" fill=\"#F59CBB\"/>",
+       "line 250 440 190 330 c=#B98A4E w=14",
+       "line 555 440 625 420 c=#B98A4E w=14",
+       "potato 400 550 s=4.1",
+       "sunglasses 400 440 s=2",
+       "<path d=\"M360 470Q400 510 440 470\" stroke=\"#5A3A22\" stroke-width=\"9\" fill=\"none\" stroke-linecap=\"round\"/>",
+       "juice 655 450 s=1.2 c=orange"
+      ],
+      "alt": "Plyajda qora ko‘zoynak taqqan ulkan sabzavot yotibdi.",
+      "en": "The potato is lying on the beach in sunglasses.",
+      "hl": "potato",
+      "uz": "Kartoshka qora ko‘zoynak taqib, plyajda yotibdi.",
+      "explain": "Rasmdagi vaziyat: dumaloq jigarrang sabzavot dam olishga chiqib, oftobda jilmayib yotibdi.",
+      "clue": "Rasmga yana qarang: ko‘zoynak taqqan bu jigarrang sabzavotdan fri va pyure tayyorlanadi. Uning nomi nima?"
+     },
+     "scene": {
+      "pic": [
+       "bg field",
+       "farmer 230 550 happy hold=shovel rh=.85,.25 look=right s=1.25",
+       "potato 460 480 s=1.4",
+       "potato 560 478 s=1.4",
+       "potato 510 462 s=1.5",
+       "basket 510 552 s=1.75",
+       "potato 360 575 s=1.2",
+       "potato 670 570 s=1.3"
+      ],
+      "alt": "Dalada dehqon belkurak bilan turibdi, savati jigarrang sabzavotga to‘la.",
+      "story": "Uncle Karim digs the ground and finds brown vegetables. We can make chips from them.",
+      "answer": "He has a basket full of potatoes.",
+      "hl": "potatoes",
+      "explain": "Bu sabzavot yer ostida o‘sadi va undan fri qilinadi, shuning uchun “potato” mos: xuddi plyajda yotgan ko‘zoynakli sabzavot kabi.",
+      "hint": "Yordam: bu so‘zni avval plyajda ko‘zoynak taqib yotgan sabzavot rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "annoying",
+   "ipa": "/əˈnɔɪ.ɪŋ/",
+   "senses": [
+    {
+     "pos": "adjective",
+     "show": "annoying",
+     "level": "A2",
+     "short": "asabga tegadigan, g‘ashni keltiradigan",
+     "full": "asabga tegadigan, g‘ashni keltiradigan, jonga tegadigan",
+     "def": "making you feel a little angry",
+     "examples": [
+      [
+       "My phone has an annoying sound.",
+       "annoying",
+       "Telefonimning ovozi asabga tegadi."
+      ],
+      [
+       "It is annoying when people are late.",
+       "annoying",
+       "Odamlar kechikib kelsa, g‘ashim keladi."
+      ]
+     ],
+     "synonyms": [
+      "irritating"
+     ],
+     "general": {
+      "pic": [
+       "bg room c=navy",
+       "<rect x=\"80\" y=\"102\" width=\"150\" height=\"151\" fill=\"#39427A\"/>",
+       "moon 192 180 s=.5 ns",
+       "<path d=\"M155 100V250M78 175H232\" stroke=\"#E9EBFA\" stroke-width=\"9\"/>",
+       "bed 380 555 s=1.5",
+       "man 360 555 sit-floor angry ears up=94 look=upright s=1.35 pajamas",
+       "mosquito 640 250 s=1.7 flip",
+       "line 700 160 740 120 c=white w=6",
+       "line 715 205 760 190 c=white w=6"
+      ],
+      "alt": "Kechasi karavotda o‘tirgan kishining tepasida chivin uchib yuribdi.",
+      "en": "The annoying mosquito does not let Tom sleep.",
+      "hl": "annoying",
+      "uz": "Asabga tegadigan chivin Tomni uxlatmayapti.",
+      "explain": "Rasmdagi vaziyat: chivin tinmay g‘ing‘illayapti, Tom esa jahli chiqib, qulog‘ini berkitib olgan.",
+      "clue": "Rasmga yana qarang: Tom nega quloqlarini berkitib, jahl bilan qarayapti? Unga tinchlik bermayotgan chivin qanday chivin?"
+     },
+     "funny": {
+      "pic": [
+       "bg park",
+       "trumpet 385 335 s=1.45",
+       "clown 230 550 happy rh=1.0,.1 look=right s=1.25",
+       "mr-bear 620 550 ears angry look=left s=1.55",
+       "notes 430 150 s=1.4",
+       "anger 730 200 s=1.4"
+      ],
+      "alt": "Masxaraboz ayiqning qulog‘i ostida karnay chalyapti, ayiq jahli chiqib qulog‘ini berkitgan.",
+      "en": "An annoying clown is playing the trumpet next to the bear.",
+      "hl": "annoying",
+      "uz": "Jonga tekkan masxaraboz ayiqning yonida karnay chalyapti.",
+      "explain": "Rasmdagi vaziyat: masxaraboz to‘xtamay karnay chalyapti, ayiqning esa jahli chiqib, sabri tugayapti.",
+      "clue": "Rasmga yana qarang: ayiqqa bu musiqa yoqyaptimi? Uning yuziga va qulog‘iga qarang. Masxaraboz unga qanday tuyulyapti?"
+     },
+     "scene": {
+      "pic": [
+       "bg classroom",
+       "boy 180 550 laugh throw look=right s=1.45 top=orange",
+       "chair 520 550 s=1.1",
+       "schoolgirl 520 550 sit write angry look=left s=1.4 seat=84 rh=.8,.62",
+       "desk 620 560 s=1.05",
+       "<g><path d=\"M570 436L588 419H674L662 436Z\" fill=\"#FFFFFF\" stroke=\"#B9B4D0\" stroke-width=\"3\"/><path d=\"M597 425H658M591 431H640\" stroke=\"#8E89B5\" stroke-width=\"3\"/></g>",
+       "pencil 642 430 s=.75",
+       "paper-crumpled 370 240 s=1.1",
+       "paper-crumpled 430 555 s=1",
+       "paper-crumpled 330 565 s=1"
+      ],
+      "alt": "Sinfda bola yozayotgan qizga g‘ijimlangan qog‘oz otyapti.",
+      "story": "Anna is writing, but the boy behind her throws paper balls at her every minute.",
+      "answer": "He is really annoying.",
+      "hl": "annoying",
+      "explain": "Bola Annaning jahlini chiqaryapti, shuning uchun “annoying” mos: xuddi ayiqning yonida karnay chalgan masxaraboz kabi.",
+      "hint": "Yordam: bu so‘zni avval karnay chalayotgan masxaraboz va jahldor ayiq rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "downtown",
+   "ipa": "/ˌdaʊnˈtaʊn/",
+   "senses": [
+    {
+     "pos": "adverb",
+     "show": "downtown",
+     "level": "A2",
+     "short": "shahar markazida, shahar markaziga",
+     "full": "shahar markazida, shahar markaziga (ko‘proq Amerika ingliz tilida)",
+     "def": "in or to the centre of a city, where the big shops and offices are",
+     "examples": [
+      [
+       "We went downtown last night.",
+       "downtown",
+       "Kecha kechqurun shahar markaziga bordik."
+      ],
+      [
+       "My sister lives downtown.",
+       "downtown",
+       "Opam shahar markazida yashaydi."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg city",
+       "skyscraper 590 520 s=.95",
+       "businessman 270 550 walk happy hold=briefcase look=right s=1.25"
+      ],
+      "alt": "Portfel ko‘targan kishi baland binolar orasida ishga ketyapti.",
+      "en": "Dad works downtown in a very tall building.",
+      "hl": "downtown",
+      "uz": "Dadam shahar markazida, juda baland binoda ishlaydi.",
+      "explain": "Rasmdagi vaziyat: ota osmono‘par binolar va idoralar joylashgan eng gavjum joyga ishga ketyapti.",
+      "clue": "Rasmga yana qarang: atrofda osmono‘par binolar va idoralar bor. Ota shaharning qaysi qismida ishlaydi?"
+     },
+     "funny": {
+      "pic": [
+       "bg city",
+       "dinosaur 430 550 s=1.55 c=lime",
+       "shopping-bag 640 555 s=1.3 c=pink",
+       "shopping-bag 720 558 s=1.1 c=yellow",
+       "man 120 555 run scared look=right flip s=.95"
+      ],
+      "alt": "Shahar o‘rtasidagi baland binolar orasida dinozavr xarid qilib yuribdi.",
+      "en": "The dinosaur goes downtown to do some shopping.",
+      "hl": "downtown",
+      "uz": "Dinozavr xarid qilgani shahar markaziga boribdi.",
+      "explain": "Rasmdagi vaziyat: dinozavr o‘rmonda emas, katta do‘konlar va baland binolar joylashgan joyda xarid qilyapti.",
+      "clue": "Rasmga yana qarang: dinozavr atrofida baland binolar va katta do‘konlar bor. U xarid qilgani shaharning qayeriga boribdi?"
+     },
+     "scene": {
+      "pic": [
+       "bg street",
+       "bus 540 548 s=1.0 c=coral",
+       "woman 140 555 happy wave look=right s=1.2 top=teal hold2=handbag",
+       "say 300 120 item=skyline w=260 h=150 to=180,240"
+      ],
+      "alt": "Ayol avtobusga chiqmoqchi, u baland binolar bor joyga boryapti.",
+      "story": "Lola lives in a quiet street. Today she wants to visit the big shops in the city centre.",
+      "answer": "She takes the bus downtown.",
+      "hl": "downtown",
+      "explain": "Katta do‘konlar shaharning markaziy qismida, shuning uchun “downtown” mos: xuddi xarid qilgani borgan dinozavr kabi.",
+      "hint": "Yordam: bu so‘zni avval xarid qilib yurgan dinozavr rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "rugby",
+   "ipa": "/ˈrʌɡ.bi/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "rugby",
+     "level": "A2",
+     "short": "regbi",
+     "full": "regbi (cho‘zinchoq to‘pni qo‘lda olib yuguriladigan jamoaviy o‘yin)",
+     "def": "a game in which two teams carry, kick or throw an oval ball",
+     "examples": [
+      [
+       "He plays rugby for his school.",
+       "rugby",
+       "U maktab jamoasida regbi o‘ynaydi."
+      ],
+      [
+       "Rugby is very popular in New Zealand.",
+       "Rugby",
+       "Regbi Yangi Zelandiyada juda mashhur."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg park",
+       "<g stroke=\"#FFFFFF\" stroke-width=\"12\" stroke-linecap=\"round\"><path d=\"M560 120V430M720 120V430M560 300H720\"/></g>",
+       "man 560 545 run happy s=1.1 sport top=red look=left",
+       "man 270 550 run happy hold=egg:#A8562F*1.7@70 rh=.75,.25 s=1.25 sport top=blue look=right"
+      ],
+      "alt": "Parkda ikki kishi cho‘zinchoq to‘p bilan o‘ynayapti.",
+      "en": "Tom plays rugby with his friend every Saturday.",
+      "hl": "rugby",
+      "uz": "Tom har shanba kuni do‘sti bilan regbi o‘ynaydi.",
+      "explain": "Rasmdagi vaziyat: to‘p dumaloq emas, cho‘zinchoq, Tom uni oyoq bilan tepmay, qo‘lida olib yuguryapti.",
+      "clue": "Rasmga yana qarang: to‘pning shakliga qarang: u tuxumga o‘xshaydi. Uni qo‘lda olib yugurishadi. Bu qaysi o‘yin?"
+     },
+     "funny": {
+      "pic": [
+       "bg stadium",
+       "speed 150 380 s=1.1",
+       "man 590 550 sit-floor dizzy s=1.2 sport top=red",
+       "man 720 500 sit-floor dizzy s=1 sport top=red",
+       "grandma 320 550 run laugh hold=egg:#A8562F*1.7@70 rh=.8,.2 look=right s=1.3"
+      ],
+      "alt": "Stadionda buvi cho‘zinchoq to‘pni olib chopyapti, baquvvat yigitlar yerda qolgan.",
+      "en": "Grandma plays rugby better than all the strong men.",
+      "hl": "rugby",
+      "uz": "Buvim regbini hamma baquvvat yigitlardan ham yaxshi o‘ynaydi.",
+      "explain": "Rasmdagi vaziyat: buvi cho‘zinchoq to‘pni qo‘ltiqlab chopyapti, yigitlar esa uni to‘xtatolmay yiqilib qolishdi.",
+      "clue": "Rasmga yana qarang: buvining qo‘lidagi to‘p dumaloqmi yoki tuxumdek cho‘zinchoqmi? U qaysi o‘yinni o‘ynayapti?"
+     },
+     "scene": {
+      "pic": [
+       "bg stadium",
+       "<g stroke=\"#FFFFFF\" stroke-width=\"12\" stroke-linecap=\"round\"><path d=\"M580 120V400M740 120V400M580 300H740\"/></g>",
+       "man 190 550 run angry s=1.15 sport top=blue look=right",
+       "man 440 550 run excited hold=egg:#A8562F*1.7@70 rh=.75,.25 s=1.25 sport top=red look=right"
+      ],
+      "alt": "Stadionda o‘yinchi cho‘zinchoq to‘pni olib qochyapti, raqibi uni quvlayapti.",
+      "story": "The ball looks like a big egg. The players carry it in their hands and run.",
+      "answer": "They are playing rugby.",
+      "hl": "rugby",
+      "explain": "To‘p cho‘zinchoq va uni qo‘lda olib yugurishadi, shuning uchun “rugby” mos: xuddi yigitlarni yiqitgan buvining o‘yini kabi.",
+      "hint": "Yordam: bu so‘zni avval to‘pni olib chopayotgan buvi rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "sudden",
+   "ipa": "/ˈsʌd.ən/",
+   "senses": [
+    {
+     "pos": "adjective",
+     "show": "sudden",
+     "level": "A2",
+     "short": "to‘satdan bo‘lgan, kutilmagan",
+     "full": "to‘satdan bo‘lgan, kutilmagan (birdan sodir bo‘lgan)",
+     "def": "happening quickly, when you do not expect it",
+     "examples": [
+      [
+       "We heard a sudden noise in the garden.",
+       "sudden",
+       "Bog‘dan to‘satdan shovqin eshitildi."
+      ],
+      [
+       "There was a sudden change in the weather.",
+       "sudden",
+       "Ob-havo kutilmaganda o‘zgarib qoldi."
+      ]
+     ],
+     "synonyms": [
+      "unexpected"
+     ],
+     "general": {
+      "pic": [
+       "bg rain",
+       "woman 250 550 run surprised look=up s=1.2 top=yellow rh=.45,-1.0",
+       "newspaper 300 238 s=1.7 r=-8",
+       "man 550 550 run worried look=up s=1.2 top=orange hold=briefcase*.9 rh=.7,.7 hat=cap:navy",
+       "rain"
+      ],
+      "alt": "Parkda ikki kishi yomg‘ir ostida yugurib ketyapti, ayol boshini gazeta bilan to‘sib olgan.",
+      "en": "The sudden rain surprised everyone in the park.",
+      "hl": "sudden",
+      "uz": "To‘satdan yog‘ib ketgan yomg‘ir parkdagi hammani shoshirib qo‘ydi.",
+      "explain": "Rasmdagi vaziyat: odamlarda soyabon yo‘q, chunki yomg‘ir birdan, hech kim kutmaganda boshlandi.",
+      "clue": "Rasmga yana qarang: nega hech kimda soyabon yo‘q? Ular yomg‘ir yog‘ishini bilishganmi? Bu qanday yomg‘ir?"
+     },
+     "funny": {
+      "pic": [
+       "bg room c=lilac",
+       "bed 330 555 s=1.4",
+       "mr-koala 330 405 jump surprised s=1.3 pajamas look=right",
+       "nightstand 650 555 s=1.3",
+       "impact 650 380 s=1.7",
+       "alarm-clock 650 440 s=1.35"
+      ],
+      "alt": "Budilnik jiringlashi bilan koala karavotdan sakrab ketdi.",
+      "en": "The sudden sound of the alarm clock makes the koala jump.",
+      "hl": "sudden",
+      "uz": "Budilnikning kutilmagan ovozidan koala sakrab ketdi.",
+      "explain": "Rasmdagi vaziyat: koala tinch uxlayotgan edi, budilnik birdan jiringlab, uni karavotdan otilib turishga majbur qildi.",
+      "clue": "Rasmga yana qarang: koala budilnik jiringlashini kutganmidi? Uning ko‘zlariga qarang. Budilnikning ovozi qanday edi?"
+     },
+     "scene": {
+      "pic": [
+       "bg hills-soft",
+       "pine 90 470 s=.8",
+       "pine 720 470 s=.8",
+       "rect -30 470 860 180 c=#8D8AA0",
+       "line 0 480 800 480 c=white w=5",
+       "line 20 582 800 582 c=white w=7 dash",
+       "dustcloud 60 545 s=.9",
+       "car 245 555 s=1.15 c=blue",
+       "exclamation 480 230 s=1.1 c=red",
+       "deer 620 555 stand flip scared look=left s=1.15"
+      ],
+      "alt": "Yo‘lda mashina oldidan bug‘u chiqib qoldi.",
+      "story": "A car is going along a quiet road. Then a deer runs out in front of it.",
+      "answer": "The driver makes a sudden stop.",
+      "hl": "sudden",
+      "explain": "Haydovchi bug‘uni kutmagan edi va birdan to‘xtadi, shuning uchun “sudden” mos: xuddi koalani sakratgan budilnik ovozi kabi.",
+      "hint": "Yordam: bu so‘zni avval budilnikdan cho‘chib sakragan koala rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "toilet",
+   "ipa": "/ˈtɔɪ.lət/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "toilet",
+     "level": "A1",
+     "short": "hojatxona, unitaz",
+     "full": "hojatxona; hojatxonadagi unitaz",
+     "def": "the seat with water in the bathroom, or the small room where it is",
+     "examples": [
+      [
+       "Excuse me, where is the toilet?",
+       "toilet",
+       "Kechirasiz, hojatxona qayerda?"
+      ],
+      [
+       "Please clean the toilet today.",
+       "toilet",
+       "Iltimos, bugun unitazni tozalab qo‘ying."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg room c=sky",
+       "puddle 480 572 s=1.2",
+       "toilet 550 550 s=1.9",
+       "father 260 550 kneel hold=wrench*1.1 rh=1.0,0 look=right s=1.4 top=orange",
+       "toolbox 700 560 s=.9"
+      ],
+      "alt": "Hammomda ota kalit bilan suv oqayotgan oq chanoqni tuzatyapti.",
+      "en": "Dad is repairing the old toilet in the bathroom.",
+      "hl": "toilet",
+      "uz": "Dadam hammomdagi eski unitazni tuzatyapti.",
+      "explain": "Rasmdagi vaziyat: hammomdagi oq o‘rindiqli chanoqdan suv oqyapti, ota esa uni tuzatyapti.",
+      "clue": "Rasmga yana qarang: ota tuzatayotgan oq narsa hammomda turadi, qopqog‘i va suvi bor. U nima?"
+     },
+     "funny": {
+      "pic": [
+       "bg castle-hall",
+       "toilet 400 552 s=1.75 c=gold c2=yellow",
+       "queen 425 552 sit seat=146 hold hold=newspaper*1.5 rh=.45,.7 lh=.1,.75 smug look=down s=1.25",
+       "sparkles 250 330 s=1.2",
+       "sparkles 610 330 s=1.2"
+      ],
+      "alt": "Saroyda qirolicha oltin chanoqda gazeta o‘qib o‘tiribdi.",
+      "en": "The queen is reading a newspaper on her golden toilet.",
+      "hl": "toilet",
+      "uz": "Qirolicha oltin unitazda gazeta o‘qib o‘tiribdi.",
+      "explain": "Rasmdagi vaziyat: qirolicha taxtda emas, hammomda turadigan, lekin oltindan yasalgan o‘rindiqda o‘tiribdi.",
+      "clue": "Rasmga yana qarang: qirolicha taxtda o‘tiribdimi? Bu o‘rindiq odatda hammomda bo‘ladi. U nima?"
+     },
+     "scene": {
+      "pic": [
+       "bg airport-hall",
+       "door 610 545 s=1.05 c=sky",
+       "<g fill=\"#2C4A8C\"><circle cx=\"580\" cy=\"292\" r=\"12\"/><rect x=\"567\" y=\"308\" width=\"26\" height=\"46\" rx=\"9\"/><circle cx=\"640\" cy=\"292\" r=\"12\"/><path d=\"M640 306L662 354H618Z\"/></g>",
+       "boy 300 550 run worried rh=.25,.95 lh=-.1,.95 look=right s=1.6 top=yellow bag",
+       "water-bottle 130 560 s=.9 r=85"
+      ],
+      "alt": "Aeroportda bola erkak va ayol belgisi bor eshik tomon shoshyapti.",
+      "story": "Jasur is at the airport. He drank two bottles of water, and now he cannot wait.",
+      "answer": "He is running to the toilet.",
+      "hl": "toilet",
+      "explain": "Jasur ko‘p suv ichgan va o‘sha eshik tomon chopyapti, shuning uchun “toilet” mos: xuddi qirolichaning oltin o‘rindig‘i kabi.",
+      "hint": "Yordam: bu so‘zni avval oltin o‘rindiqda gazeta o‘qiyotgan qirolicha rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "cookie",
+   "ipa": "/ˈkʊk.i/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "cookie",
+     "level": "A1",
+     "short": "pechenye",
+     "full": "pechenye (kichkina, yassi shirin pishiriq)",
+     "def": "a small, flat, sweet cake, often with chocolate in it",
+     "examples": [
+      [
+       "Can I have another cookie?",
+       "cookie",
+       "Yana bitta pechenye olsam bo‘ladimi?"
+      ],
+      [
+       "She made cookies for her friends.",
+       "cookies",
+       "U do‘stlariga pechenye pishirdi."
+      ]
+     ],
+     "synonyms": [
+      "biscuit"
+     ],
+     "general": {
+      "pic": [
+       "bg kitchen",
+       "girl 250 550 happy hold=cookie*1.5 rh=1.0,-.1 look=right s=1.6 top=teal",
+       "table 540 555 s=1.05",
+       "plate 540 428 s=1.9",
+       "cookie 495 402 s=1.1",
+       "cookie 585 402 s=1.1",
+       "cookie 540 385 s=1.1"
+      ],
+      "alt": "Oshxonada qiz likopchadan dumaloq shokoladli shirinlik oldi.",
+      "en": "Sara takes a chocolate cookie from the plate.",
+      "hl": "cookie",
+      "uz": "Sara likopchadan shokoladli pechenye oldi.",
+      "explain": "Rasmdagi vaziyat: likopchada shokolad bo‘lakchalari bor dumaloq pishiriqlar turibdi, qiz bittasini oldi.",
+      "clue": "Rasmga yana qarang: qizning qo‘lidagi dumaloq, yassi pishiriqda shokolad bo‘lakchalari bor. U nima?"
+     },
+     "funny": {
+      "pic": [
+       "bg road",
+       "speed 170 420 s=1.1",
+       "mr-monkey 352 550 ride seat=142 laugh rh=1.2,.45 lh=1.1,.6 lean=18 look=right s=1.35 hat=bike:teal ns",
+       "cookie 300 550 s=2.25",
+       "cookie 500 550 s=2.25",
+       "<g transform=\"translate(400 548) scale(1.35)\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M-74 -48L-10 -46L-32 -116L-74 -48ZM-28 -104L44 -116L-10 -46M74 -48L40 -128\" stroke=\"#E8596A\" stroke-width=\"9\"/><path d=\"M-32 -114L-36 -130M40 -128L36 -146\" stroke=\"#8C8CA6\" stroke-width=\"7\"/><path d=\"M-62 -138C-48 -142 -30 -140 -14 -134C-14 -128 -22 -128 -34 -128C-48 -126 -62 -128 -62 -138Z\" fill=\"#4A4763\"/><path d=\"M36 -146C50 -156 66 -152 66 -142C64 -132 54 -132 48 -134\" stroke=\"#8C8CA6\" stroke-width=\"7\"/><circle cx=\"-10\" cy=\"-46\" r=\"13\" stroke=\"#4A4763\" stroke-width=\"6\"/><circle cx=\"-74\" cy=\"-48\" r=\"7\" fill=\"#4A4763\"/><circle cx=\"74\" cy=\"-48\" r=\"7\" fill=\"#4A4763\"/></g>"
+      ],
+      "alt": "Maymun g‘ildiraklari dumaloq shirin pishiriqdan yasalgan velosipedda ketyapti.",
+      "en": "Each wheel of the monkey’s bike is a giant cookie.",
+      "hl": "cookie",
+      "uz": "Maymun velosipedining har bir g‘ildiragi — ulkan pechenye.",
+      "explain": "Rasmdagi vaziyat: velosipedning g‘ildiraklari rezinadan emas, shokoladli ulkan shirin pishiriqdan yasalgan.",
+      "clue": "Rasmga yana qarang: velosipedning g‘ildiraklariga qarang: ularda shokolad bo‘lakchalari bor. Ular nimadan yasalgan?"
+     },
+     "scene": {
+      "pic": [
+       "bg living-room",
+       "boy 320 550 eat happy hold=cookie*.75 s=1.7 top=blue look=right",
+       "table 550 555 s=.9",
+       "glass-water 610 445 s=1.6 c=white",
+       "plate 500 445 s=1.3",
+       "cookie 482 428 s=1",
+       "cookie 520 428 s=1"
+      ],
+      "alt": "Bola shokoladli pishiriq yeyapti, stolda bir stakan sut turibdi.",
+      "story": "Grandma baked something small, round and sweet with chocolate in it. Tim likes it with milk.",
+      "answer": "He is eating a cookie.",
+      "hl": "cookie",
+      "explain": "Buvi pishirgan narsa kichkina, dumaloq va shirin, shuning uchun “cookie” mos: xuddi maymun velosipedining g‘ildiraklari kabi.",
+      "hint": "Yordam: bu so‘zni avval g‘ildiraklari shirin velosiped mingan maymun rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "fancy",
+   "ipa": "/ˈfæn.si/",
+   "senses": [
+    {
+     "pos": "adjective",
+     "show": "fancy",
+     "level": "A2",
+     "short": "hashamatli, bezakdor",
+     "full": "hashamatli, bezakdor, oddiy emas",
+     "def": "not simple; expensive or with a lot of decoration",
+     "examples": [
+      [
+       "She drives a fancy new car.",
+       "fancy",
+       "U hashamatli yangi mashina haydaydi."
+      ],
+      [
+       "This hotel is too fancy for us.",
+       "fancy",
+       "Bu mehmonxona biz uchun haddan tashqari hashamatli."
+      ]
+     ],
+     "synonyms": [
+      "posh",
+      "luxurious"
+     ],
+     "general": {
+      "pic": [
+       "bg restaurant",
+       "chair 220 545 s=1.1",
+       "woman 220 545 sit seat=84 happy look=right s=1.25 gown top=magenta hair=bun:dark",
+       "chair 580 545 s=1.1 flip",
+       "man 580 545 flip sit seat=84 happy look=left s=1.25 suit",
+       "<path d=\"M285 425H515L535 560H265Z\" fill=\"#FFFFFF\"/>",
+       "<rect x=\"275\" y=\"415\" width=\"250\" height=\"20\" rx=\"8\" fill=\"#F3EDFF\"/>",
+       "candle-holder 400 418 s=1.0",
+       "rose 480 418 s=.9"
+      ],
+      "alt": "Yasangan er-xotin shamlar yonib turgan bezatilgan restoranda o‘tiribdi.",
+      "en": "Sardor takes his wife to a fancy restaurant.",
+      "hl": "fancy",
+      "uz": "Sardor rafiqasini hashamatli restoranga olib bordi.",
+      "explain": "Rasmdagi vaziyat: oq dasturxon, shamlar, gul va bayramona kiyimlar: bu oddiy oshxona emas.",
+      "clue": "Rasmga yana qarang: oq dasturxon, shamlar va kiyimlarga qarang. Bu oddiy oshxonami? Bu qanday restoran?"
+     },
+     "funny": {
+      "pic": [
+       "bg spotlight-dark c=navy",
+       "peacock 400 238 s=.75",
+       "mr-pig 400 585 proud hips suit s=1.5 look=up c=pink",
+       "hat 400 264 s=1.9 c=purple",
+       "flowers 400 222 s=.8",
+       "diamond 400 257 s=.7",
+       "feather 310 242 s=.9 r=-25",
+       "feather 490 242 s=.9 r=25",
+       "parrot 400 160 s=.85"
+      ],
+      "alt": "Cho‘chqacha gul, pat va olmos bilan bezatilgan baland shlyapa kiyib olgan.",
+      "en": "The pig is wearing a very fancy hat.",
+      "hl": "fancy",
+      "uz": "Cho‘chqacha juda bezakdor shlyapa kiyib olibdi.",
+      "explain": "Rasmdagi vaziyat: shlyapa oddiy emas: unga gullar, patlar, olmos va hatto to‘tiqush taqilgan.",
+      "clue": "Rasmga yana qarang: shlyapada gullar, patlar va olmos bor. Bu oddiy shlyapami? U qanday shlyapa?"
+     },
+     "scene": {
+      "pic": [
+       "bg shop c=peach",
+       "table 420 555 s=1.6",
+       "cupcake 260 357 s=.9",
+       "cupcake 330 357 s=.9",
+       "cake 500 357 s=1.55 c=pink c2=white",
+       "cake 500 222 s=1.0 c=pink c2=white",
+       "flower 415 357 s=.8",
+       "flower 590 357 s=.8",
+       "star-gold 500 150 s=.6",
+       "girl 120 555 surprised gasp look=right s=1.3 top=teal"
+      ],
+      "alt": "Do‘konda oddiy kekslar yonida gul va yulduz bilan bezatilgan baland tort turibdi, qiz unga hayrat bilan qarayapti.",
+      "story": "Most cakes in this shop are small and simple. This one is tall, with flowers and a gold star.",
+      "answer": "It is a very fancy cake.",
+      "hl": "fancy",
+      "explain": "Bu tort oddiy emas, juda ko‘p bezatilgan, shuning uchun “fancy” mos: xuddi cho‘chqachaning shlyapasi kabi.",
+      "hint": "Yordam: bu so‘zni avval gulli va patli shlyapa kiygan cho‘chqacha rasmi bilan o‘rgangansiz."
+     }
+    },
+    {
+     "pos": "verb",
+     "show": "fancy",
+     "level": "B1",
+     "short": "xohlamoq, istamoq",
+     "full": "xohlamoq, istamoq, ko‘ngli tusamoq (og‘zaki, Britaniya ingliz tilida)",
+     "def": "to want to have or do something",
+     "examples": [
+      [
+       "I don’t fancy pizza tonight.",
+       "fancy",
+       "Bugun kechqurun pitsa yegim yo‘q."
+      ],
+      [
+       "Do you fancy going to the cinema?",
+       "fancy",
+       "Kinoga borishni xohlaysizmi?"
+      ]
+     ],
+     "synonyms": [
+      "want"
+     ],
+     "general": {
+      "pic": [
+       "bg room c=mint",
+       "armchair 590 550 s=1.15",
+       "man 590 550 sit seat=88 happy look=left s=1.2 top=orange",
+       "woman 260 550 give hold=mug-steam*1.1 rh=1.1,.25 happy look=right s=1.25 top=purple",
+       "say 200 100 item=teapot+question w=190 h=135 to=245,205"
+      ],
+      "alt": "Ayol kresloda o‘tirgan erkakka bir krujka issiq choy taklif qilyapti.",
+      "en": "“Do you fancy a cup of tea?” asks Nodira.",
+      "hl": "fancy",
+      "uz": "“Choy ichishni xohlaysizmi?” — deb so‘rayapti Nodira.",
+      "explain": "Rasmdagi vaziyat: Nodira mehmonga choy uzatib, uning ko‘ngli choy tusayaptimi, deb so‘rayapti.",
+      "clue": "Rasmga yana qarang: Nodira choyni uzatib, mehmondan nimani bilmoqchi? Bo‘sh joyga qaysi so‘z tushadi?"
+     },
+     "funny": {
+      "pic": [
+       "bg snow",
+       "snowman 290 555 s=1.45",
+       "think 540 170 item=ice-cream w=240 to=380,280",
+       "boy 640 555 surprised shrug coat hat=beanie:red look=left s=1.35"
+      ],
+      "alt": "Qorda turgan qorbobo muzqaymoqni o‘ylayapti, bola esa hayron.",
+      "en": "It is freezing, but the snowman fancies an ice cream.",
+      "hl": "fancies",
+      "uz": "Havo juda sovuq, lekin qorboboning muzqaymoq yegisi kelyapti.",
+      "explain": "Rasmdagi vaziyat: qorboboning o‘yida faqat muzqaymoq: sovuq bo‘lsa ham, ko‘ngli shuni tusayapti.",
+      "clue": "Rasmga yana qarang: qorbobo nimani o‘ylab turibdi? Uning ko‘ngli muzqaymoq tusayapti. Buni qaysi so‘z bilan aytamiz?"
+     },
+     "scene": {
+      "pic": [
+       "bg beach",
+       "boy 300 555 happy point-up swimwear look=right s=1.5 rh=1.05,-.35 hair=short:dark",
+       "boy 520 555 flip happy hold=swim-ring*1.0 rh=.9,.5 swimwear look=left s=1.5 hair=curly:ginger",
+       "say 220 130 item=wave+question w=190 h=135 to=290,260"
+      ],
+      "alt": "Plyajda bir bola ikkinchisini dengizga chaqiryapti.",
+      "story": "It is a very hot day. Ali points to the blue sea and asks Tom a question.",
+      "answer": "“Do you fancy a swim?” he says.",
+      "hl": "fancy",
+      "explain": "Ali Tomdan cho‘milgisi bor-yo‘qligini so‘rayapti, shuning uchun “fancy” mos: xuddi muzqaymoqni o‘ylagan qorbobo kabi.",
+      "hint": "Yordam: bu so‘zni avval muzqaymoqni o‘ylab turgan qorbobo rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "bake",
+   "ipa": "/beɪk/",
+   "senses": [
+    {
+     "pos": "verb",
+     "show": "bake",
+     "level": "A2",
+     "short": "pishirmoq, yopmoq",
+     "full": "pishirmoq, yopmoq (non, tort, pishiriqni pechda yoki tandirda)",
+     "def": "to cook bread, cakes or other food in an oven",
+     "examples": [
+      [
+       "My mother bakes bread at home.",
+       "bakes",
+       "Onam uyda non yopadi."
+      ],
+      [
+       "Let’s bake a cake for Dad.",
+       "bake",
+       "Kel, dadamga tort pishiramiz."
+      ]
+     ],
+     "synonyms": [
+      "make"
+     ],
+     "general": {
+      "pic": [
+       "bg room c=peach",
+       "stove 590 550 s=1.65",
+       "buvi 280 550 happy hold hold=uzbek-bread*1.1 look=right s=1.35",
+       "uzbek-bread 530 332 s=.9",
+       "uzbek-bread 640 332 s=.9",
+       "steam 530 255 s=.8",
+       "steam 640 255 s=.8"
+      ],
+      "alt": "Buvi pech yonida issiq dumaloq non ushlab turibdi.",
+      "en": "Grandma bakes fresh bread every Sunday.",
+      "hl": "bakes",
+      "uz": "Buvim har yakshanba yangi non yopadi.",
+      "explain": "Rasmdagi vaziyat: buvi xamirni pechga solib, undan qip-qizil issiq non tayyorladi.",
+      "clue": "Rasmga yana qarang: buvining qo‘lidagi issiq non pechdan hozir chiqdi. Buvi har yakshanba nima qiladi?"
+     },
+     "funny": {
+      "pic": [
+       "bg cave",
+       "dragon 250 550 s=1.3",
+       "table 610 555 s=.95",
+       "cake 610 440 s=1.5",
+       "<path d=\"M424 268C480 232 560 262 600 330C566 318 566 352 530 340C520 318 500 330 486 312C462 306 440 292 424 268Z\" fill=\"#FF8A3D\"/>",
+       "<path d=\"M432 270C480 252 536 274 566 318C540 306 536 324 514 314C494 300 456 294 432 270Z\" fill=\"#FFD25E\"/>"
+      ],
+      "alt": "G‘orda ajdar og‘zidan olov purkab tort tayyorlayapti.",
+      "en": "The dragon bakes a cake with the fire from its mouth.",
+      "hl": "bakes",
+      "uz": "Ajdar og‘zidan chiqqan olovda tort pishiryapti.",
+      "explain": "Rasmdagi vaziyat: ajdarga pech kerak emas: tort uning og‘zidan chiqqan olovda tayyor bo‘lyapti.",
+      "clue": "Rasmga yana qarang: ajdarning olovi pech o‘rnini bosyapti. U shu olov bilan tortni nima qilyapti?"
+     },
+     "scene": {
+      "pic": [
+       "bg kitchen",
+       "father 220 550 happy apron hat=chef hold=whisk*1.1 rh=1.0,.1 look=right s=1.25 top=teal",
+       "table 540 558 s=1.25",
+       "flour-bag 430 405 s=1",
+       "cake 545 405 s=1.25",
+       "egg-carton 665 405 s=.8"
+      ],
+      "alt": "Oshxonada oshpaz qalpoqli ota turibdi, stolda un, tuxum va tayyor tort bor.",
+      "story": "Tomorrow is Lola’s birthday. Her father mixes eggs, flour and sugar and turns on the oven.",
+      "answer": "He bakes a cake for her.",
+      "hl": "bakes",
+      "explain": "Ota xamirni pechga solib tort tayyorlayapti, shuning uchun “bake” mos: xuddi tortga olov purkagan ajdar kabi.",
+      "hint": "Yordam: bu so‘zni avval tortga olov purkayotgan ajdar rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "abroad",
+   "ipa": "/əˈbrɔːd/",
+   "senses": [
+    {
+     "pos": "adverb",
+     "show": "abroad",
+     "level": "A2",
+     "short": "chet elda, chet elga",
+     "full": "chet elda, chet elga, xorijda",
+     "def": "in or to another country",
+     "examples": [
+      [
+       "Have you ever been abroad?",
+       "abroad",
+       "Hech chet elda bo‘lganmisiz?"
+      ],
+      [
+       "Many students want to study abroad.",
+       "abroad",
+       "Ko‘p talabalar chet elda o‘qishni xohlaydi."
+      ]
+     ],
+     "synonyms": [
+      "overseas"
+     ],
+     "general": {
+      "pic": [
+       "bg airport-hall",
+       "suitcase 210 555 s=1.15 c=coral",
+       "man 350 550 happy hold=passport*1.5 rh=.95,.35 look=upright bag s=1.25 top=teal",
+       "think 640 180 item=university w=230 to=430,240"
+      ],
+      "alt": "Aeroportda yigit chamadon va pasport bilan turibdi, u universitetni o‘ylayapti.",
+      "en": "Aziz is flying abroad to study at a university.",
+      "hl": "abroad",
+      "uz": "Aziz universitetda o‘qish uchun chet elga uchyapti.",
+      "explain": "Rasmdagi vaziyat: Azizning qo‘lida pasport bor, u samolyotda boshqa davlatga o‘qishga ketyapti.",
+      "clue": "Rasmga yana qarang: Azizga pasport nega kerak? U o‘qish uchun qayerga uchib ketyapti?"
+     },
+     "funny": {
+      "pic": [
+       "bg snow",
+       "suitcase 190 555 s=1.2 c=coral",
+       "mr-camel 380 555 cheer excited look=up s=1.4",
+       "penguin 630 555 s=1.6"
+      ],
+      "alt": "Tuya chamadoni bilan qorli yurtga kelib, xursandligidan qo‘llarini ko‘tardi.",
+      "en": "The camel goes abroad and sees snow for the first time.",
+      "hl": "abroad",
+      "uz": "Tuya chet elga borib, umrida birinchi marta qor ko‘rdi.",
+      "explain": "Rasmdagi vaziyat: tuya issiq cho‘lidan chamadon olib chiqib, qorli boshqa bir mamlakatga sayohatga keldi.",
+      "clue": "Rasmga yana qarang: tuyaning vatanida qor yog‘maydi. U chamadon bilan qayerga sayohat qilgan?"
+     },
+     "scene": {
+      "pic": [
+       {
+        "panel": "left",
+        "items": [
+         "bg room c=peach",
+         "uzbek-flag 300 500 s=.95",
+         "mother 430 550 hold=phone*.8 rh=.68,-.2 happy s=1.25 atlas"
+        ]
+       },
+       {
+        "panel": "right",
+        "items": [
+         "bg spring",
+         "temple 460 500 s=.8",
+         "woman 340 555 hold=phone*.8 rh=.68,-.2 happy s=1.25 top=teal hair=long:dark"
+        ]
+       }
+      ],
+      "alt": "Bir tomonda onasi telefonda gaplashyapti, boshqa tomonda qizi Yaponiyada turibdi.",
+      "story": "Malika left Uzbekistan last year. She has a job in Japan now and calls her mother every evening.",
+      "answer": "She is working abroad.",
+      "hl": "abroad",
+      "explain": "Malika boshqa davlatda ishlayapti, shuning uchun “abroad” mos: xuddi qorli yurtga sayohat qilgan tuya kabi.",
+      "hint": "Yordam: bu so‘zni avval chamadon bilan qor ko‘rgani borgan tuya rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "bye",
+   "ipa": "/baɪ/",
+   "senses": [
+    {
+     "pos": "interjection",
+     "show": "bye",
+     "level": "A1",
+     "short": "xayr",
+     "full": "xayr, ko‘rishguncha (ketayotganda aytiladi)",
+     "def": "a word that you say when you leave someone or when someone leaves",
+     "examples": [
+      [
+       "Bye, Mum! I’m going to school.",
+       "Bye",
+       "Xayr, oyi! Men maktabga ketdim."
+      ],
+      [
+       "He said bye and closed the door.",
+       "bye",
+       "U “xayr” deb, eshikni yopdi."
+      ]
+     ],
+     "synonyms": [
+      "goodbye"
+     ],
+     "general": {
+      "pic": [
+       "bg schoolyard",
+       "girl 250 550 wave happy bag look=right s=1.55 top=pink",
+       "boy 560 550 flip wave happy bag look=left s=1.55 top=green"
+      ],
+      "alt": "Maktab hovlisida bolalar bir-biriga qo‘l silkityapti.",
+      "en": "“Bye! See you tomorrow!” says Anna.",
+      "hl": "Bye",
+      "uz": "“Xayr! Ertaga ko‘rishamiz!” — deydi Anna.",
+      "explain": "Rasmdagi vaziyat: darslar tugadi, bolalar uyga ketish oldidan bir-biriga qo‘l silkityapti.",
+      "clue": "Rasmga yana qarang: darslar tugadi, bolalar uyga ketyapti. Ular bir-biriga qo‘l silkitib, nima deyishyapti?"
+     },
+     "funny": {
+      "pic": [
+       "bg farm",
+       "farmer 150 550 sad wave look=upright s=1.15",
+       "mr-cow 450 530 float laugh s=1.2 look=downleft rh=.75,-.75 lh=-.95,-.55 ns",
+       "balloons 525 235 s=.8"
+      ],
+      "alt": "Sigir sharlar bilan osmonga uchib ketyapti, fermer xafa bo‘lib qo‘l silkityapti.",
+      "en": "“Bye!” says the cow and flies away with the balloons.",
+      "hl": "Bye",
+      "uz": "“Xayr!” — dedi sigir va sharlar bilan uchib ketdi.",
+      "explain": "Rasmdagi vaziyat: sigir fermani tashlab, sharlar bilan uchib ketyapti va pastdagi fermerga qo‘l silkityapti.",
+      "clue": "Rasmga yana qarang: sigir uchib ketyapti va fermerga qo‘l silkityapti. U ketayotib nima deydi?"
+     },
+     "scene": {
+      "pic": [
+       "bg station",
+       "grandma 580 550 wave happy look=left s=1.2 flip",
+       "suitcase 705 555 s=1 c=purple",
+       "uzbek-boy 260 550 wave sad look=right s=1.55"
+      ],
+      "alt": "Bekatda bola poyezdga chiqayotgan buvisiga qo‘l silkityapti.",
+      "story": "Grandma is getting on the train. Timur will see her again next summer.",
+      "answer": "“Bye, Grandma!” he shouts.",
+      "hl": "Bye",
+      "explain": "Buvi ketyapti, Timur u bilan ajrashyapti, shuning uchun “bye” mos: xuddi sharlar bilan uchib ketgan sigir aytgani kabi.",
+      "hint": "Yordam: bu so‘zni avval sharlar bilan uchib ketayotgan sigir rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "silly",
+   "ipa": "/ˈsɪl.i/",
+   "senses": [
+    {
+     "pos": "adjective",
+     "show": "silly",
+     "level": "A2",
+     "short": "bema’ni, ahmoqona, tentak",
+     "full": "bema’ni, ahmoqona, tentak (jiddiy emas, ko‘pincha kulgili)",
+     "def": "not clever or not serious, often in a funny way",
+     "examples": [
+      [
+       "It is silly to be angry about this.",
+       "silly",
+       "Shunga jahl chiqarish bema’nilik."
+      ],
+      [
+       "I made a silly mistake in the test.",
+       "silly",
+       "Testda bema’ni xato qilib qo‘yibman."
+      ]
+     ],
+     "synonyms": [
+      "stupid",
+      "foolish"
+     ],
+     "general": {
+      "pic": [
+       "bg living-room",
+       "baby 580 555 sit-floor laugh look=left s=2",
+       "man 310 575 tongue rh=.5,-.5 lh=-.5,-.5 look=right s=1.55 top=orange"
+      ],
+      "alt": "Tom tilini chiqarib, qo‘llarini qulog‘iga qo‘yib turibdi, chaqaloq kulyapti.",
+      "en": "Tom makes a silly face, and the baby laughs.",
+      "hl": "silly",
+      "uz": "Tom tentaklarcha aftini qiyshaytirdi, chaqaloq esa kulib yubordi.",
+      "explain": "Rasmdagi vaziyat: Tom katta odam bo‘lsa ham, tilini chiqarib, chaqaloqni kuldiryapti.",
+      "clue": "Rasmga yana qarang: Tom katta odam, lekin yosh boladek tilini chiqaryapti. Jiddiy odam shunday qiladimi? Tomning afti qanday?"
+     },
+     "funny": {
+      "pic": [
+       "bg rain",
+       "flowers 590 555 s=1.5",
+       "mr-donkey 270 550 happy hold=watering-can*1.2 rh=1.05,.2 look=right s=1.5",
+       "rain"
+      ],
+      "alt": "Kuchli yomg‘irda eshak gullarga suv quyyapti.",
+      "en": "The silly donkey is watering the flowers in the rain.",
+      "hl": "silly",
+      "uz": "Tentak eshak yomg‘irda gullarga suv quyyapti.",
+      "explain": "Rasmdagi vaziyat: yomg‘ir gullarni sug‘orib turibdi, eshak esa o‘ylamasdan ularga yana suv quyyapti.",
+      "clue": "Rasmga yana qarang: yomg‘ir yog‘ayotganda gullarga suv quyish kerakmi? Bunday ish qilgan eshak qanday eshak?"
+     },
+     "scene": {
+      "pic": [
+       "bg winter-street",
+       "boy 290 555 happy wave swimwear hold2=swim-ring lh=-.75,.75 look=right s=1.4",
+       "mother 570 555 coat hips angry hat=beanie:red look=left s=1.3"
+      ],
+      "alt": "Qor yog‘yapti, bola esa cho‘milish kiyimida ko‘chaga chiqib olgan, onasi undan norozi.",
+      "story": "It is snowing and very cold. Mark goes out in his swimming shorts and wants to swim.",
+      "answer": "“Don’t be silly, Mark!” says his mother.",
+      "hl": "silly",
+      "explain": "Qorda cho‘milish kiyimida yurish aqlli ish emas, shuning uchun “silly” mos: xuddi yomg‘irda gulga suv quygan eshak kabi.",
+      "hint": "Yordam: bu so‘zni avval yomg‘irda gulga suv quyayotgan eshak rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  },
+  {
+   "word": "runner",
+   "ipa": "/ˈrʌn.ə/",
+   "senses": [
+    {
+     "pos": "noun",
+     "show": "runner",
+     "level": "A2",
+     "short": "yuguruvchi",
+     "full": "yuguruvchi (yugurish bilan shug‘ullanadigan yoki poygada qatnashadigan odam)",
+     "def": "a person who runs in a race or for sport",
+     "examples": [
+      [
+       "She is the fastest runner in our class.",
+       "runner",
+       "U sinfimizdagi eng tez yuguruvchi."
+      ],
+      [
+       "The runners were tired after the race.",
+       "runners",
+       "Poygadan keyin yuguruvchilar charchagan edi."
+      ]
+     ],
+     "synonyms": [],
+     "general": {
+      "pic": [
+       "bg stadium",
+       "finish-ribbon 560 545 s=1.25",
+       "man 170 535 run worried sport top=blue look=right s=1.1",
+       "man 440 550 run excited cheer sport top=red look=right s=1.25"
+      ],
+      "alt": "Stadionda qizil kiyimli sportchi marraga birinchi bo‘lib yetib keldi.",
+      "en": "The runner in the red shirt wins the race.",
+      "hl": "runner",
+      "uz": "Qizil kiyimli yuguruvchi poygada g‘olib chiqdi.",
+      "explain": "Rasmdagi vaziyat: qizil kiyimli sportchi marraga hammadan oldin yetib keldi.",
+      "clue": "Rasmga yana qarang: qizil kiyimli sportchi marraga birinchi yetib keldi. Poygada qatnashadigan bunday sportchi kim deyiladi?"
+     },
+     "funny": {
+      "pic": [
+       "bg stadium",
+       "man 130 540 run worried sport top=blue look=right s=1.05",
+       "mr-horse 330 545 run worried sport top=red look=right s=1.3",
+       "mr-chicken 600 555 run laugh sport top=yellow look=right s=1.5"
+      ],
+      "alt": "Stadionda tovuq ot va sportchidan o‘zib, oldinda chopyapti.",
+      "en": "The fastest runner in the race is a chicken.",
+      "hl": "runner",
+      "uz": "Poygadagi eng tez yuguruvchi — tovuq.",
+      "explain": "Rasmdagi vaziyat: tovuq sport kiyimida poygada qatnashyapti, ot ham, sportchi ham unga yetolmayapti.",
+      "clue": "Rasmga yana qarang: poygada hammadan oldinda kim chopyapti? Musobaqada shunday chopadigan ishtirokchi kim deyiladi?"
+     },
+     "scene": {
+      "pic": [
+       "bg park",
+       "speed 200 390 s=1.1",
+       "woman 400 550 run happy sport top=pink hair=ponytail:dark look=right s=1.35"
+      ],
+      "alt": "Yosh ayol ertalab parkda chopyapti.",
+      "story": "Every morning Madina puts on her trainers and does ten kilometres in the park.",
+      "answer": "She is a very good runner.",
+      "hl": "runner",
+      "explain": "Madina har kuni o‘n kilometr chopadi, shuning uchun “runner” mos: xuddi poygada otdan o‘zib ketgan tovuq kabi.",
+      "hint": "Yordam: bu so‘zni avval poygada otdan o‘zib ketgan tovuq rasmi bilan o‘rgangansiz."
+     }
+    }
+   ]
+  }
+ ]
+}
