@@ -31,7 +31,7 @@ export const CONTENT: NavGroup[] = [
     icon: Mic,
     resources: ['conversations', 'reports', 'practice-topics', 'practice-phrases', 'ielts-topics', 'ielts-questions', 'topics'],
   },
-  { label: 'Lug‘at', icon: Languages, resources: ['entries', 'senses', 'scenarios', 'context-scenes', 'illustrations'] },
+  { label: 'Lug‘at', icon: Languages, resources: ['entries', 'senses', 'scenarios', 'context-scenes', 'illustrations', 'packs'] },
   { label: 'Shadowing', icon: Clapperboard, resources: ['videos', 'segments'] },
 ]
 export const SYSTEM: NavGroup[] = [
