@@ -535,7 +535,7 @@ prop("pliers", 72, 144, """
 <circle cx="0" cy="-80" r="13" fill="{c2}"/><circle cx="0" cy="-80" r="6" fill="{c2--}"/><circle cx="-2" cy="-82" r="2" fill="{c2++}"/>
 """, hold=(0, -30), c="red", c2="#A2A9C4", desc="ombir (ploskogubsi)")
 
-prop("ladder", 120, 306, """
+prop("stepladder", 120, 306, """
 <path d="M28 -296L56 -5" stroke="{c--}" stroke-width="9" stroke-linecap="round"/><path d="M30 -132L44 -126" stroke="#8E94B0" stroke-width="5"/>
 <path d="M-24 -250H18M-28 -204H22M-34 -158H26M-38 -112H30M-43 -66H34M-48 -22H38" stroke="{c-}" stroke-width="12"/><path d="M-24 -254H18M-28 -208H22M-34 -162H26M-38 -116H30M-43 -70H34M-48 -26H38" stroke="{c+}" stroke-width="5"/>
 <path d="M-20 -296L-50 -5M16 -296L42 -5" stroke="{c}" stroke-width="10" stroke-linecap="round"/><rect x="-32" y="-306" width="70" height="15" rx="5" fill="{c2}"/><path d="M22 -306H33Q38 -306 38 -301V-296Q38 -291 33 -291H22Z" fill="{c2-}"/>
@@ -725,7 +725,7 @@ prop("tape-measure", 142, 88, """
 <path d="M-62 0Q-70 0 -70 -8V-46C-70 -70 -54 -82 -32 -82H-14C10 -82 24 -66 24 -44V-6Q24 0 18 0Z" fill="{c}"/><path d="M-2 -81C14 -76 24 -62 24 -44V-6Q24 0 18 0H-4C10 -24 12 -56 -2 -81Z" fill="{c-}"/><circle cx="-25" cy="-42" r="26" fill="{c3}"/><circle cx="-25" cy="-42" r="16" fill="{c2}"/><path d="M-60 -48C-59 -60 -52 -69 -42 -73" stroke="{c++}" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="-8" y="-88" width="20" height="10" rx="4" fill="{c3}" transform="translate(0 2)"/>
 """, hold=(-24, -42), c="red", c2="yellow", c3="charcoal", desc="o'lchov tasmasi (ruletka)")
 
-prop("spanner-gears", 146, 138, """
+prop("spanner-gears", 154, 138, """
 <g transform="translate(-14 -80)"><g fill="{c}"><path d="M-11 -58H11L14 58H-14ZM58 -11V11L-58 14V-14Z"/><path d="M-11 -58H11L14 58H-14ZM58 -11V11L-58 14V-14Z" transform="rotate(45)"/><circle r="45"/></g><path d="M18 -41A45 45 0 0 1 -26 37C16 34 32 -8 18 -41Z" fill="{c-}"/><circle r="27" fill="{c-}"/><circle r="19" fill="{c++}"/></g>
 <g transform="translate(50 -28)"><g fill="{c3}"><path d="M-6 -28H6L8 28H-8ZM28 -6V6L-28 8V-8Z"/><path d="M-6 -28H6L8 28H-8ZM28 -6V6L-28 8V-8Z" transform="rotate(45)"/><circle r="21"/></g><circle r="9" fill="{c3++}"/></g>
 <g transform="translate(-54 -8) rotate(43)"><path d="M-8 -96H8L7 -12H-7Z" fill="{c2}"/><path d="M2 -96H8L7 -12H2Z" fill="{c2-}"/><path d="M-9 -138V-118L0 -111L9 -118V-138C21 -132 26 -119 22 -108C18 -98 11 -93 5 -90H-5C-11 -93 -18 -98 -22 -108C-26 -119 -21 -132 -9 -138Z" fill="{c2}"/><circle cx="0" cy="-8" r="13" fill="{c2}"/><circle cx="0" cy="-8" r="5" fill="{c2--}"/></g>
